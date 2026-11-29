@@ -136,7 +136,7 @@ export default function Header({ categories }: { categories: Category[] }) {
     <>
       <header
         ref={headerRef}
-        style={{ backgroundImage: "linear-gradient(225deg, #C94B83 0%, #E879A8 52%, #F5B6CF 100%)" }} className="site-header sticky top-0 z-40 border-b border-[#EAB4C9]/70 shadow-[var(--shadow-header)] backdrop-blur-md"
+        style={{ backgroundImage: "radial-gradient(ellipse at 18% 20%, rgba(255,190,215,0.72) 0%, transparent 34%), radial-gradient(ellipse at 82% 85%, rgba(190,25,105,0.58) 0%, transparent 38%), linear-gradient(112deg, transparent 0%, rgba(224,65,137,0.82) 18%, transparent 34%, rgba(248,151,190,0.78) 48%, transparent 63%, rgba(198,35,112,0.76) 78%, transparent 92%), linear-gradient(28deg, #A92C68 0%, #D83E86 38%, #EA78A8 68%, #F4AFCB 100%)" }} className="site-header sticky top-0 z-40 border-b border-[#EAB4C9]/70 shadow-[var(--shadow-header)] backdrop-blur-md"
       >
         {/* Main row: brand, working product search, and customer actions */}
         <div dir="ltr" className="container relative mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 pr-[220px] sm:px-4 sm:pr-[220px] lg:gap-4 2xl:gap-5 xl:pr-4">
