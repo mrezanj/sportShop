@@ -361,7 +361,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             )}
           </nav>
 
-          <Link href="/" className="order-5 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98] max-md:absolute max-md:left-1/2 max-md:-translate-x-1/2" aria-label="صفحه اصلی مادوان">
+          <Link href="/" className="order-5 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98] max-md:absolute max-md:right-14 max-md:left-auto max-md:translate-x-0" aria-label="صفحه اصلی مادوان">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
