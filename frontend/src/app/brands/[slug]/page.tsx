@@ -11,7 +11,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   const products = await fetchProducts({ brand: slug });
   return (
     <main className="min-h-screen bg-page" dir="rtl">
-      <header className="border-b border-pink-100 bg-gradient-to-br from-pink-100 via-pink-50 to-white">
+      <header className="border-b border-pink-400/50 bg-gradient-to-br from-[#F7A8C4] via-[#F28FB5] to-[#E879A6]">
         <div className="container mx-auto px-4 py-12">
           <h1 className="text-3xl font-extrabold text-pink-950">{brand.name}</h1>
           {brand.description && <p className="mt-3 max-w-3xl leading-8 text-gray-700 whitespace-pre-line">{brand.description}</p>}
