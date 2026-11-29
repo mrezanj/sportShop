@@ -42,6 +42,13 @@ export interface ShippingPreviewResponse {
   shipping: {
     base_cost: number;
     additional_weight_cost: number;
+    dimension_surcharge_cost: number;
+    dimension_surcharges: {
+      rule_id: number;
+      dimension: 'length' | 'width' | 'height';
+      threshold_cm: string;
+      surcharge_cost: string;
+    }[];
     cold_shipping_cost: number;
     is_free: boolean;
     billable_weight_grams: number;
