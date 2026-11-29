@@ -157,7 +157,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               <div className="hidden items-center gap-1 rounded-xl border border-white/70 bg-white/55 p-1 shadow-sm sm:flex">
                 <Link
                   href="/account"
-                  className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-pink-50 hover:text-slate-800"
+                  className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#fff06292] hover:text-pink-950"
                 >
                   <span className="relative flex h-3 w-3 flex-shrink-0 items-center justify-center" aria-label="وضعیت آنلاین"><span className="absolute h-3 w-3 animate-ping rounded-full bg-emerald-400 opacity-50" /><span className="relative h-2.5 w-2.5 rounded-full border border-white bg-emerald-500 shadow-[0_0_0_2px_rgba(16,185,129,0.16)]" /></span>
                   <span className="truncate">{profileName || 'حساب کاربری'}</span>
@@ -228,7 +228,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'brands' || pathname.startsWith('/brands')
                     ? 'is-active font-bold text-pink-950'
-                    : 'text-slate-700 hover:bg-pink-50 hover:text-slate-800')
+                    : 'text-slate-700 hover:bg-[#fff06292] hover:text-pink-950')
                 }
               >
                 برندها
@@ -247,7 +247,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                           key={brand.id}
                           href={'/brands/' + brand.slug}
                           onClick={closeMenus}
-                          className="rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-200 hover:text-slate-950 hover:shadow-sm"
+                          className="rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#fff06292] hover:text-pink-950 hover:shadow-sm"
                         >
                           {brand.name}
                         </Link>
@@ -269,8 +269,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'categories'
-                    ? 'bg-pink-50 font-bold text-slate-800'
-                    : 'text-slate-700 hover:bg-pink-50 hover:text-slate-800')
+                    ? 'bg-[#fff06292] font-bold text-pink-950'
+                    : 'text-slate-700 hover:bg-[#fff06292] hover:text-pink-950')
                 }
               >
                 دسته‌بندی کالاها
@@ -312,8 +312,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'services'
-                    ? 'bg-pink-50 font-bold text-slate-800'
-                    : 'text-slate-700 hover:bg-pink-50 hover:text-slate-800')
+                    ? 'bg-[#fff06292] font-bold text-pink-950'
+                    : 'text-slate-700 hover:bg-[#fff06292] hover:text-pink-950')
                 }
               >
                 خدمات مادوان
@@ -323,7 +323,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 <div className="absolute right-0 top-full z-50 mt-2 w-[340px] rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-white to-pink-50/80 p-3 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
                   <p className="px-3 pb-2 pt-1 text-xs font-bold text-slate-800">امکانات در حال توسعه</p>
                   {futureServices.map((service) => (
-                    <div key={service.title} className="group flex items-start justify-between gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-gradient-to-l hover:from-pink-100 hover:to-rose-50 hover:shadow-sm">
+                    <div key={service.title} className="group flex items-start justify-between gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-[#fff06292] hover:shadow-sm">
                       <div>
                         <p className="text-sm font-semibold text-slate-800">{service.title}</p>
                         <p className="mt-1 text-xs text-gray-500">{service.description}</p>
@@ -350,10 +350,10 @@ export default function Header({ categories }: { categories: Category[] }) {
                 {openMenu === 'management' && (
                   <div className="absolute right-0 top-full z-50 mt-2 min-w-[210px] rounded-xl border border-pink-100 bg-white p-2 text-right shadow-xl">
                     {user?.can_manage_staff && (
-                      <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-slate-200 hover:text-slate-950">مدیریت کارکنان</Link>
+                      <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#fff06292] hover:text-pink-950">مدیریت کارکنان</Link>
                     )}
                     {(user?.is_superuser || user?.is_employee) && (
-                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-pink-50 hover:text-slate-800">پنل انبار</Link>
+                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-[#fff06292] hover:text-pink-950">پنل انبار</Link>
                     )}
                   </div>
                 )}
@@ -394,7 +394,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-200"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-[#fff06292]"
                 aria-label="بستن منو"
               >
                 <CloseIcon />
@@ -442,12 +442,12 @@ export default function Header({ categories }: { categories: Category[] }) {
               <MobileAccordion title="خدمات مادوان" open={openMobileSection === 'services'} onToggle={() => setOpenMobileSection((current) => current === 'services' ? null : 'services')} badge="به‌زودی">
                 <div className="space-y-1 rounded-xl bg-slate-100/80 p-2">
                   {futureServices.map((service) => (
-                    <div key={service.title} className="flex items-start justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-slate-200">
+                    <div key={service.title} className="flex items-start justify-between gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[#fff06292]">
                       <div>
                         <p className="text-sm font-semibold text-slate-800">{service.title}</p>
                         <p className="mt-1 text-xs text-gray-500">{service.description}</p>
                       </div>
-                      <span className="mt-0.5 flex-shrink-0 rounded-full bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700">به‌زودی</span>
+                      <span className="mt-0.5 flex-shrink-0 rounded-full bg-[#fff06292] px-2 py-1 text-[10px] font-semibold text-pink-900">به‌زودی</span>
                     </div>
                   ))}
                 </div>
@@ -512,7 +512,7 @@ function DesktopCategoryBranch({
         href={'/products?category=' + category.slug}
         onClick={onNavigate}
         className={
-          'block rounded-lg px-2 py-1.5 transition-colors hover:bg-pink-50 hover:text-slate-800 ' +
+          'block rounded-lg px-2 py-1.5 transition-colors hover:bg-[#fff06292] hover:text-pink-950 ' +
           (depth === 0 ? 'text-sm font-bold text-slate-800' : 'text-xs text-gray-600')
         }
       >
@@ -552,7 +552,7 @@ function MobileCategoryBranch({
         <Link
           href={'/products?category=' + category.slug}
           onClick={onNavigate}
-          className={'min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-slate-200 hover:text-slate-950 ' + (depth === 0 ? 'font-bold text-slate-800' : 'text-slate-700')}
+          className={'min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 hover:bg-[#fff06292] hover:text-pink-950 ' + (depth === 0 ? 'font-bold text-slate-800' : 'text-slate-700')}
         >
           {category.name}
         </Link>
@@ -589,7 +589,7 @@ function NavLink({
       href={href}
       className={
         'nav-underline inline-flex h-10 items-center rounded-lg px-2 transition-colors ' + (compact ? 'px-2' : 'px-3') +
-        (active ? 'bg-pink-50 font-bold text-slate-800' : 'text-slate-700 hover:bg-pink-50 hover:text-slate-800')
+        (active ? 'bg-[#fff06292] font-bold text-pink-950' : 'text-slate-700 hover:bg-[#fff06292] hover:text-pink-950')
       }
     >
       {children}
@@ -621,8 +621,8 @@ function MobileLink({
         (compact ? 'py-2 text-xs' : 'py-3 text-sm') +
         (strong ? ' font-bold' : ' font-medium') +
         (active
-          ? ' border-slate-300 bg-slate-200 text-slate-950 shadow-sm'
-          : ' border-transparent text-slate-700 hover:-translate-y-0.5 hover:border-pink-100 hover:bg-slate-200 hover:text-slate-950 hover:shadow-sm')
+          ? ' border-[#f06292] bg-[#fff06292] text-pink-950 shadow-sm'
+          : ' border-transparent text-slate-700 hover:-translate-y-0.5 hover:border-pink-100 hover:bg-[#fff06292] hover:text-pink-950 hover:shadow-sm')
       }
     >
       {children}
@@ -644,8 +644,8 @@ function MobileAccordion({
   badge?: string;
 }) {
   return (
-    <section className={'overflow-hidden rounded-xl border transition-all duration-200 ' + (open ? 'border-slate-300 bg-slate-100 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm')}>
-      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3 py-3 text-right transition-colors hover:bg-slate-200">
+    <section className={'overflow-hidden rounded-xl border transition-all duration-200 ' + (open ? 'border-[#f06292] bg-[#fff06292] shadow-sm' : 'border-slate-200 bg-white hover:border-[#f06292] hover:shadow-sm')}>
+      <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-3 py-3 text-right transition-colors hover:bg-[#fff06292]">
         <span className="flex items-center gap-2 text-sm font-bold text-slate-800">
           {title}
           {badge && <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-semibold text-pink-700">{badge}</span>}
