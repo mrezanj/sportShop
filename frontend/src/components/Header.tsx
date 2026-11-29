@@ -385,7 +385,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             onClick={() => setMenuOpen(false)}
             aria-label="بستن منو"
           />
-          <aside className="absolute inset-y-0 right-0 flex w-[min(360px,88vw)] max-w-[88vw] flex-col bg-[#f3f4f6] shadow-2xl">
+          <aside className="absolute inset-y-0 right-0 flex w-[min(360px,88vw)] max-w-[88vw] flex-col bg-gradient-to-b from-[#F5D0DF] via-[#F0B2CA] to-[#E88FB2] shadow-2xl">
             <div className="flex flex-shrink-0 items-center justify-between border-b border-slate-200 p-4">
               <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
