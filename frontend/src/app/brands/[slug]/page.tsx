@@ -22,7 +22,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
         {products.results.length === 0 ? <p className="rounded-xl border border-pink-100 bg-white p-8 text-center text-gray-600">در حال حاضر محصول فعالی برای این برند ثبت نشده است.</p> : (
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.results.map((product) => (
-              <Link key={product.id} href={`/products/${product.slug}`} className="overflow-hidden rounded-xl border border-pink-100 bg-white transition hover:-translate-y-1 hover:shadow-lg">
+              <Link key={product.id} href={`/products/${product.slug}`} className="overflow-hidden rounded-xl border border-pink-200 bg-white shadow-[0_3px_12px_rgba(157,23,77,0.09)] ring-1 ring-pink-100/80 transition-all duration-200 hover:-translate-y-1 hover:border-pink-300 hover:shadow-[0_10px_24px_rgba(157,23,77,0.16)]">
                 <div className="aspect-square bg-pink-50">
                   {product.primary_image ? (
                     // eslint-disable-next-line @next/next/no-img-element
