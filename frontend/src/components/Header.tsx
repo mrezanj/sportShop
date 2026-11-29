@@ -5,9 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
-import { fetchProfile, type Category } from '@/lib/api';
+import { fetchBrands, fetchProfile, type Brand, type Category } from '@/lib/api';
 
-type OpenMenu = 'categories' | 'services' | 'management' | null;
+type OpenMenu = 'categories' | 'brands' | 'services' | 'management' | null;
 
 type CategoryNode = Category & { children: CategoryNode[] };
 
@@ -43,12 +43,21 @@ export default function Header({ categories }: { categories: Category[] }) {
   const { totalItems } = useCart();
   const { user, token, loading, isAuthenticated, logout } = useAuth();
   const [profileName, setProfileName] = useState('');
+  const [brands, setBrands] = useState<Brand[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const headerRef = useRef<HTMLElement>(null);
 
   const categoryGroups = useMemo(() => buildCategoryTree(categories), [categories]);
+
+  useEffect(() => {
+    let active = true;
+    fetchBrands().then((items) => {
+      if (active) setBrands(items);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -125,10 +134,10 @@ export default function Header({ categories }: { categories: Category[] }) {
     <>
       <header
         ref={headerRef}
-        className="site-header sticky top-0 z-40 border-b border-[#f0dce5] bg-[#fffafc]/95 shadow-[var(--shadow-header)] backdrop-blur-md"
+        className="site-header sticky top-0 z-40 border-b border-[#e7cbd8] bg-[#f7edf2]/95 shadow-[var(--shadow-header)] backdrop-blur-md"
       >
         {/* Main row: brand, working product search, and customer actions */}
-        <div className="container mx-auto flex min-h-[76px] items-center gap-2 px-3 py-2 sm:px-4 lg:gap-3 2xl:gap-4">
+        <div className="container mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 sm:px-4 lg:gap-4 2xl:gap-5">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -148,10 +157,49 @@ export default function Header({ categories }: { categories: Category[] }) {
             />
           </Link>
 
-          <nav className="hidden flex-shrink-0 items-center gap-0.5 whitespace-nowrap text-[12px] font-medium xl:flex 2xl:gap-1">
-            <NavLink href="/" active={pathname === '/'} compact>خانه</NavLink>
+          <nav className="hidden flex-shrink-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium xl:flex 2xl:gap-3">
             <NavLink href="/products" active={pathname === '/products'} compact>همه محصولات</NavLink>
-            <NavLink href="/brands" active={pathname.startsWith('/brands')} compact>برندها</NavLink>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('brands')}
+                aria-expanded={openMenu === 'brands'}
+                aria-haspopup="true"
+                className={
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  (openMenu === 'brands' || pathname.startsWith('/brands')
+                    ? 'is-active font-bold text-pink-950'
+                    : 'text-gray-700')
+                }
+              >
+                برندها
+                <ChevronIcon rotated={openMenu === 'brands'} />
+              </button>
+              {openMenu === 'brands' && (
+                <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,520px)] w-[min(320px,85vw)] overflow-y-auto rounded-2xl border border-pink-100 bg-white p-3 text-right shadow-2xl">
+                  <div className="mb-2 flex items-center justify-between border-b border-pink-100 px-2 pb-3">
+                    <p className="text-sm font-bold text-pink-950">برندهای فروشگاه</p>
+                    <Link href="/products" onClick={closeMenus} className="text-xs font-semibold text-pink-800 hover:text-pink-950">همه محصولات</Link>
+                  </div>
+                  {brands.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-1">
+                      {brands.map((brand) => (
+                        <Link
+                          key={brand.id}
+                          href={'/brands/' + brand.slug}
+                          onClick={closeMenus}
+                          className="rounded-lg px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-pink-50 hover:text-pink-900"
+                        >
+                          {brand.name}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="px-3 py-5 text-center text-xs text-gray-500">در حال حاضر برندی برای نمایش موجود نیست.</p>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="relative">
               <button
@@ -160,7 +208,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-expanded={openMenu === 'categories'}
                 aria-haspopup="true"
                 className={
-                  'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'categories'
                     ? 'bg-pink-50 font-bold text-pink-900'
                     : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
@@ -235,7 +283,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   onClick={() => toggleMenu('management')}
                   aria-expanded={openMenu === 'management'}
                   aria-haspopup="true"
-                  className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-gray-600 transition-colors hover:bg-gray-50 hover:text-pink-900"
+                  className="nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 text-gray-600 transition-colors"
                 >
                   مدیریت
                   <ChevronIcon rotated={openMenu === 'management'} />
@@ -258,7 +306,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             action="/products"
             method="get"
             role="search"
-            className="mx-auto hidden min-w-0 max-w-[360px] flex-1 md:block"
+            className="ml-auto mr-2 hidden min-w-0 max-w-[300px] flex-1 md:block xl:ml-0 xl:mr-0"
           >
             <label className="relative block">
               <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
@@ -368,7 +416,27 @@ export default function Header({ categories }: { categories: Category[] }) {
             <nav className="flex-1 space-y-1 overflow-y-auto p-3">
               <MobileLink href="/" active={pathname === '/'} onClick={() => setMenuOpen(false)}>خانه</MobileLink>
               <MobileLink href="/products" active={pathname === '/products'} onClick={() => setMenuOpen(false)}>همه محصولات</MobileLink>
-              <MobileLink href="/brands" active={pathname.startsWith('/brands')} onClick={() => setMenuOpen(false)}>برندها</MobileLink>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => toggleMenu('brands')}
+                  aria-expanded={openMenu === 'brands'}
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-pink-50 hover:text-pink-900"
+                >
+                  برندها
+                  <ChevronIcon rotated={openMenu === 'brands'} />
+                </button>
+                {openMenu === 'brands' && (
+                  <div className="mr-3 border-r border-pink-100 pr-2">
+                    {brands.map((brand) => (
+                      <MobileLink key={brand.id} href={'/brands/' + brand.slug} active={pathname === '/brands/' + brand.slug} onClick={() => setMenuOpen(false)} compact>
+                        {brand.name}
+                      </MobileLink>
+                    ))}
+                    {brands.length === 0 && <p className="px-3 py-2 text-xs text-gray-500">برندی برای نمایش موجود نیست.</p>}
+                  </div>
+                )}
+              </div>
 
               <div className="mt-4 border-t border-pink-100 pt-4">
                 <p className="mb-2 px-3 text-xs font-bold text-pink-800">دسته‌بندی کالاها</p>
@@ -524,7 +592,7 @@ function NavLink({
     <Link
       href={href}
       className={
-        'inline-flex h-9 items-center rounded-lg transition-colors ' + (compact ? 'px-2' : 'px-3') +
+        'nav-underline inline-flex h-10 items-center rounded-lg px-2 transition-colors ' + (compact ? 'px-2' : 'px-3') +
         (active ? 'bg-pink-50 font-bold text-pink-900' : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
       }
     >
