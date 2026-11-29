@@ -47,6 +47,7 @@ export interface ShippingPreviewResponse {
       rule_id: number;
       dimension: 'length' | 'width' | 'height';
       threshold_cm: string;
+      quantity: number;
       surcharge_cost: string;
     }[];
     cold_shipping_cost: number;
