@@ -320,6 +320,56 @@ class ShippingCalculationTests(
             Decimal("70000"),
         )
 
+    def test_weight_tiers_can_be_disabled_by_leaving_all_three_fields_empty(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = None
+        self.rate.additional_weight_cost = None
+        self.rate.save(update_fields=[
+            "included_weight_grams",
+            "additional_weight_step_grams",
+            "additional_weight_cost",
+        ])
+
+        heavy_variant = self.create_product_variant(weight=5000)
+        result = self.calculate(self.method, self.city, heavy_variant)
+
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
+        self.assertEqual(result["snapshot"]["additional_weight_steps"], 0)
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "0")
+        self.assertIsNone(result["snapshot"]["included_weight_grams"])
+        self.assertIsNone(result["snapshot"]["additional_weight_step_grams"])
+
+    def test_weight_tiers_can_be_disabled_when_additional_cost_is_zero(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = None
+        self.rate.additional_weight_cost = Decimal("0")
+        self.rate.save(update_fields=[
+            "included_weight_grams",
+            "additional_weight_step_grams",
+            "additional_weight_cost",
+        ])
+
+        heavy_variant = self.create_product_variant(weight=5000)
+        result = self.calculate(self.method, self.city, heavy_variant)
+
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "0")
+
+    def test_positive_extra_weight_cost_requires_both_weight_thresholds(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = 500
+        self.rate.additional_weight_cost = Decimal("10000")
+        self.rate.save(update_fields=[
+            "included_weight_grams",
+            "additional_weight_step_grams",
+            "additional_weight_cost",
+        ])
+
+        heavy_variant = self.create_product_variant(weight=5000)
+
+        with self.assertRaises(ShippingCalculationError):
+            self.calculate(self.method, self.city, heavy_variant)
+
     def test_cold_shipping_cost_is_added_once_per_order(self):
         self.rate.included_weight_grams = 5000
         self.rate.save(update_fields=["included_weight_grams"])
