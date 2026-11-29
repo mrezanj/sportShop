@@ -143,7 +143,7 @@ export default function Header({ categories }: { categories: Category[] }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="order-6 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-slate-800 transition-all duration-200 hover:bg-[#FCE4EC] hover:text-pink-950 active:scale-95 max-xl:absolute max-xl:right-3 max-xl:top-1/2 max-xl:-translate-y-1/2 xl:hidden"
+            className="order-6 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-slate-800 transition-all duration-200 hover:bg-[#F4AFC7] hover:text-pink-950 active:scale-95 max-xl:absolute max-xl:right-3 max-xl:top-1/2 max-xl:-translate-y-1/2 xl:hidden"
             aria-label="باز کردن منو"
             aria-expanded={menuOpen}
           >
@@ -235,7 +235,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 <ChevronIcon rotated={openMenu === 'brands'} />
               </button>
               {openMenu === 'brands' && (
-                <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,520px)] w-[min(320px,85vw)] overflow-y-auto rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-white to-pink-50/80 p-3 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
+                <div className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,520px)] w-[min(320px,85vw)] overflow-y-auto rounded-2xl border border-pink-200 bg-gradient-to-br from-[#FFF5F8] via-[#FCE4EC] to-[#FAD1DF] p-3 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
                   <div className="mb-2 flex items-center justify-between border-b border-pink-100 px-2 pb-3">
                     <p className="text-sm font-bold text-pink-950">برندهای فروشگاه</p>
                     <Link href="/products" onClick={closeMenus} className="text-xs font-semibold text-slate-700 hover:text-pink-950">همه محصولات</Link>
@@ -278,7 +278,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               </button>
 
               {openMenu === 'categories' && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[min(760px,85vw)] rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-white to-pink-50/80 p-5 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
+                <div className="absolute right-0 top-full z-50 mt-2 w-[min(760px,85vw)] rounded-2xl border border-pink-200 bg-gradient-to-br from-[#FFF5F8] via-[#FCE4EC] to-[#FAD1DF] p-5 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
                   <div className="mb-4 flex items-center justify-between border-b border-pink-100 pb-3">
                     <div>
                       <p className="font-bold text-pink-950">دسته‌بندی محصولات</p>
@@ -320,7 +320,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 <ChevronIcon rotated={openMenu === 'services'} />
               </button>
               {openMenu === 'services' && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-white to-pink-50/80 p-3 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
+                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] rounded-2xl border border-pink-200 bg-gradient-to-br from-[#FFF5F8] via-[#FCE4EC] to-[#FAD1DF] p-3 text-right shadow-[0_18px_45px_rgba(131,24,67,0.16)] ring-1 ring-pink-100/70">
                   <p className="px-3 pb-2 pt-1 text-xs font-bold text-slate-800">امکانات در حال توسعه</p>
                   {futureServices.map((service) => (
                     <div key={service.title} className="group flex items-start justify-between gap-3 rounded-xl px-3 py-3 transition-all duration-200 hover:bg-[#F8BBD0] hover:shadow-sm">
@@ -348,7 +348,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   <ChevronIcon rotated={openMenu === 'management'} />
                 </button>
                 {openMenu === 'management' && (
-                  <div className="absolute right-0 top-full z-50 mt-2 min-w-[210px] rounded-xl border border-pink-100 bg-white p-2 text-right shadow-xl">
+                  <div className="absolute right-0 top-full z-50 mt-2 min-w-[210px] rounded-xl border border-pink-200 bg-[#FFF1F5] p-2 text-right shadow-xl">
                     {user?.can_manage_staff && (
                       <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#F8BBD0] hover:text-pink-950">مدیریت کارکنان</Link>
                     )}
@@ -513,7 +513,7 @@ function DesktopCategoryBranch({
         onClick={onNavigate}
         className={
           'block rounded-lg px-2 py-1.5 transition-colors ' +
-          (depth === 0 ? 'hover:bg-[#F8BBD0] text-sm font-bold text-slate-800' : 'hover:bg-[#FCE4EC] text-xs text-gray-600') + ' hover:text-pink-950'
+          (depth === 0 ? 'hover:bg-[#F8BBD0] text-sm font-bold text-slate-800' : 'hover:bg-[#F4AFC7] text-xs text-gray-600') + ' hover:text-pink-950'
         }
       >
         {category.name}
@@ -552,12 +552,12 @@ function MobileCategoryBranch({
         <Link
           href={'/products?category=' + category.slug}
           onClick={onNavigate}
-          className={'min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ' + (depth === 0 ? 'hover:bg-[#F8BBD0] font-bold text-slate-800' : 'hover:bg-[#FCE4EC] text-slate-700') + ' hover:text-pink-950'}
+          className={'min-w-0 flex-1 rounded-lg px-3 py-2.5 text-sm transition-all duration-200 ' + (depth === 0 ? 'hover:bg-[#F8BBD0] font-bold text-slate-800' : 'hover:bg-[#F4AFC7] text-slate-700') + ' hover:text-pink-950'}
         >
           {category.name}
         </Link>
         {hasChildren && (
-          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-label={'نمایش زیرمجموعه‌های ' + category.name} className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-slate-700 transition-all hover:bg-[#FCE4EC] hover:text-pink-950">
+          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} aria-label={'نمایش زیرمجموعه‌های ' + category.name} className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-slate-700 transition-all hover:bg-[#F4AFC7] hover:text-pink-950">
             <ChevronIcon rotated={expanded} />
           </button>
         )}
