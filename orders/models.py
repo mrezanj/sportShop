@@ -123,21 +123,30 @@ class ShippingRate(models.Model):
         verbose_name="هزینه پایه ارسال (تومان)",
     )
     included_weight_grams = models.PositiveIntegerField(
-        default=1000,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(1)],
         verbose_name="وزن مشمول هزینه پایه (گرم)",
+        help_text="فقط زمانی لازم است که هزینه اضافه‌وزن فعال باشد؛ برای غیرفعال‌کردن اضافه‌وزن خالی بگذارید.",
     )
     additional_weight_step_grams = models.PositiveIntegerField(
-        default=1000,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(1)],
         verbose_name="هر پله وزن اضافه (گرم)",
+        help_text="فقط زمانی لازم است که هزینه اضافه‌وزن فعال باشد؛ برای غیرفعال‌کردن اضافه‌وزن خالی بگذارید.",
     )
     additional_weight_cost = models.DecimalField(
         max_digits=12,
         decimal_places=0,
-        default=0,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(0)],
         verbose_name="هزینه هر پله وزن اضافه (تومان)",
+        help_text="برای غیرفعال‌کردن محاسبه پله‌ای وزن، این فیلد و دو فیلد وزن را خالی بگذارید یا هزینه را صفر کنید.",
     )
     cold_shipping_cost = models.DecimalField(
         max_digits=12,
@@ -176,12 +185,17 @@ class ShippingRate(models.Model):
                 name="shipping_rate_cold_cost_nonnegative",
             ),
             models.CheckConstraint(
-                condition=models.Q(included_weight_grams__gt=0),
-                name="shipping_rate_included_weight_positive",
-            ),
-            models.CheckConstraint(
-                condition=models.Q(additional_weight_step_grams__gt=0),
-                name="shipping_rate_weight_step_positive",
+                condition=(
+                    models.Q(additional_weight_cost__isnull=True)
+                    | models.Q(additional_weight_cost=0)
+                    | (
+                        models.Q(included_weight_grams__isnull=False)
+                        & models.Q(included_weight_grams__gt=0)
+                        & models.Q(additional_weight_step_grams__isnull=False)
+                        & models.Q(additional_weight_step_grams__gt=0)
+                    )
+                ),
+                name="shipping_rate_weight_tiers_valid_when_costed",
             ),
         ]
 
@@ -192,6 +206,23 @@ class ShippingRate(models.Model):
             raise ValidationError({
                 "city": "شهر انتخاب‌شده متعلق به استان این تعرفه نیست."
             })
+
+        additional_cost = self.additional_weight_cost or 0
+        if additional_cost > 0:
+            errors = {}
+            if not self.included_weight_grams or self.included_weight_grams <= 0:
+                errors["included_weight_grams"] = (
+                    "برای دریافت هزینه اضافه‌وزن، وزن مشمول هزینه پایه را وارد کنید."
+                )
+            if (
+                not self.additional_weight_step_grams
+                or self.additional_weight_step_grams <= 0
+            ):
+                errors["additional_weight_step_grams"] = (
+                    "برای دریافت هزینه اضافه‌وزن، اندازه هر پله را وارد کنید."
+                )
+            if errors:
+                raise ValidationError(errors)
 
     def __str__(self):
         location = self.get_province_display()
