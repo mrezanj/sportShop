@@ -20,6 +20,12 @@ type VariantForm = {
   shipping_width_cm:string;shipping_height_cm:string;requires_special_packaging:boolean;
   special_packaging_cost:string;is_active:boolean;
 };
+const formatShippingWeight = (grams:number) =>
+  (grams / 1000).toLocaleString('fa-IR', {maximumFractionDigits:2});
+
+const formatShippingDimension = (centimeters:number) =>
+  (centimeters / 100).toLocaleString('fa-IR', {maximumFractionDigits:2});
+
 const blankVariant:VariantForm = {
   flavor:'',weight:'',servings:'',size:'',color:'',attributes:[{key:'',value:''}],sku:'',initial_price:'',
   shipping_weight_grams:'',shipping_length_cm:'',shipping_width_cm:'',shipping_height_cm:'',
@@ -168,7 +174,7 @@ export default function CatalogAssetsPage() {
             <label className="space-y-1 text-sm">تعداد سروینگ<input type="number" min="1" className={input} value={variantForm.servings} onChange={e=>setVariantForm({...variantForm,servings:e.target.value})}/></label>
             <label className="space-y-1 text-sm">سایز<input className={input} value={variantForm.size} onChange={e=>setVariantForm({...variantForm,size:e.target.value})}/></label>
             <label className="space-y-1 text-sm">رنگ<input className={input} value={variantForm.color} onChange={e=>setVariantForm({...variantForm,color:e.target.value})}/></label>
-            <label className="space-y-1 text-sm">وزن ارسال (گرم)<input type="number" min="1" className={input} value={variantForm.shipping_weight_grams} onChange={e=>setVariantForm({...variantForm,shipping_weight_grams:e.target.value})}/></label>
+            <label className="space-y-1 text-sm">وزن ارسال (گرم)<input type="number" min="1" step="1" className={input} value={variantForm.shipping_weight_grams} onChange={e=>setVariantForm({...variantForm,shipping_weight_grams:e.target.value})}/>{variantForm.shipping_weight_grams.trim() && Number.isFinite(Number(variantForm.shipping_weight_grams)) && Number(variantForm.shipping_weight_grams)>0 && <span className="block text-xs text-emerald-700">معادل {formatShippingWeight(Number(variantForm.shipping_weight_grams))} کیلوگرم</span>}</label>
           </div>
           <section className="space-y-2 rounded-xl border p-3">
             <div className="flex items-center justify-between"><h3 className="text-sm font-bold">ویژگی‌های سفارشی</h3><button type="button" onClick={()=>setVariantForm({...variantForm,attributes:[...variantForm.attributes,{key:'',value:''}]})} className="rounded-lg border px-3 py-1 text-sm font-bold text-pink-800">+ افزودن ویژگی</button></div>
@@ -180,9 +186,9 @@ export default function CatalogAssetsPage() {
             {!variantForm.attributes.length&&<p className="text-xs text-gray-500">ویژگی سفارشی ثبت نشده است.</p>}
           </section>
           <div className="grid grid-cols-3 gap-2">
-            <label className="space-y-1 text-xs">طول (cm)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_length_cm} onChange={e=>setVariantForm({...variantForm,shipping_length_cm:e.target.value})}/></label>
-            <label className="space-y-1 text-xs">عرض (cm)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_width_cm} onChange={e=>setVariantForm({...variantForm,shipping_width_cm:e.target.value})}/></label>
-            <label className="space-y-1 text-xs">ارتفاع (cm)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_height_cm} onChange={e=>setVariantForm({...variantForm,shipping_height_cm:e.target.value})}/></label>
+            <label className="space-y-1 text-xs">طول (سانتی‌متر)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_length_cm} onChange={e=>setVariantForm({...variantForm,shipping_length_cm:e.target.value})}/>{variantForm.shipping_length_cm.trim() && Number.isFinite(Number(variantForm.shipping_length_cm)) && Number(variantForm.shipping_length_cm)>0 && <span className="block text-[11px] text-emerald-700">معادل {formatShippingDimension(Number(variantForm.shipping_length_cm))} متر</span>}</label>
+            <label className="space-y-1 text-xs">عرض (سانتی‌متر)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_width_cm} onChange={e=>setVariantForm({...variantForm,shipping_width_cm:e.target.value})}/>{variantForm.shipping_width_cm.trim() && Number.isFinite(Number(variantForm.shipping_width_cm)) && Number(variantForm.shipping_width_cm)>0 && <span className="block text-[11px] text-emerald-700">معادل {formatShippingDimension(Number(variantForm.shipping_width_cm))} متر</span>}</label>
+            <label className="space-y-1 text-xs">ارتفاع (سانتی‌متر)<input type="number" step="0.01" min="0.01" className={input} value={variantForm.shipping_height_cm} onChange={e=>setVariantForm({...variantForm,shipping_height_cm:e.target.value})}/>{variantForm.shipping_height_cm.trim() && Number.isFinite(Number(variantForm.shipping_height_cm)) && Number(variantForm.shipping_height_cm)>0 && <span className="block text-[11px] text-emerald-700">معادل {formatShippingDimension(Number(variantForm.shipping_height_cm))} متر</span>}</label>
           </div>
           <label className="block space-y-1 text-sm">هزینه بسته‌بندی ویژه (تومان)<input type="number" min="0" className={input} value={variantForm.special_packaging_cost} onChange={e=>setVariantForm({...variantForm,special_packaging_cost:e.target.value})}/></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={variantForm.requires_special_packaging} onChange={e=>setVariantForm({...variantForm,requires_special_packaging:e.target.checked})}/>نیازمند بسته‌بندی ویژه</label>
