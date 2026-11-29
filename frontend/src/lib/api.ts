@@ -104,6 +104,17 @@ export interface ProductDetail {
   updated_at: string;
 }
 
+export async function fetchBrands(): Promise<Brand[]> {
+  try {
+    const res = await fetch(`${API_URL}/brands/`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : (data.results ?? []);
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchBrandBySlug(slug: string): Promise<Brand> {
   const res = await fetch(`${API_URL}/brands/${slug}/`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Brand not found');
