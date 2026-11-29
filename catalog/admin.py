@@ -3,7 +3,7 @@ from django.contrib import admin
 
 from jalali_suite.admin import JalaliDateModelAdmin
 
-from .forms import ProductVariantForm
+from .forms import ProductAdminForm, ProductVariantForm
 from .models import (
     Brand, Category, Product, ProductImage, ProductVariant,
     ProductVariantPriceHistory,
@@ -89,6 +89,8 @@ class BrandAdmin(JalaliDateModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(JalaliDateModelAdmin):
+    form = ProductAdminForm
+
     class Media:
         js = ("catalog/admin/json-list-editors.js",)
     list_display = ["name_fa", "brand", "category", "is_active", "created_at"]
