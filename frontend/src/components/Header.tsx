@@ -143,14 +143,14 @@ export default function Header({ categories }: { categories: Category[] }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="order-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-all duration-200 hover:bg-pink-100 hover:text-pink-950 active:scale-95 xl:hidden"
+            className="order-3 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-all duration-200 hover:bg-pink-100 hover:text-pink-950 active:scale-95 xl:hidden"
             aria-label="باز کردن منو"
             aria-expanded={menuOpen}
           >
             <MenuIcon />
           </button>
 
-          <div dir="rtl" className="order-3 flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+          <div dir="rtl" className="order-1 flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
             {loading ? (
               <span className="px-2 text-xs text-gray-400">...</span>
             ) : isAuthenticated && user ? (
@@ -361,7 +361,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             )}
           </nav>
 
-          <Link href="/" className="order-2 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98] md:order-5" aria-label="صفحه اصلی مادوان">
+          <Link href="/" className="order-5 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98]" aria-label="صفحه اصلی مادوان">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
