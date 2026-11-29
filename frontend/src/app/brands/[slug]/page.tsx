@@ -11,11 +11,13 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
   const products = await fetchProducts({ brand: slug });
   return (
     <main className="min-h-screen bg-page" dir="rtl">
-      <header className="border-b border-pink-400/50 bg-gradient-to-t from-[#E88FB2] via-[#F0B2CA] to-[#F5D0DF]">
-        <div className="container mx-auto px-4 py-12">
-          <h1 className="text-3xl font-extrabold text-pink-950">{brand.name}</h1>
-          {brand.description && <p className="mt-3 max-w-3xl leading-8 text-gray-700 whitespace-pre-line">{brand.description}</p>}
-          <p className="mt-4 text-sm text-gray-600">{products.count.toLocaleString('fa-IR')} محصول</p>
+      <header className="relative isolate overflow-hidden border-b border-[#B94F85] bg-gradient-to-bl from-[#A83E78] via-[#D65F91] to-[#F3A17F]">
+        <div className="pointer-events-none absolute -right-24 -top-36 h-80 w-80 rounded-full bg-[#FFC0CB]/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-[#F9C784]/30 blur-3xl" />
+        <div className="relative container mx-auto px-4 py-12">
+          <h1 className="text-3xl font-extrabold text-white drop-shadow-sm">{brand.name}</h1>
+          {brand.description && <p className="mt-3 max-w-3xl leading-8 text-white/90 whitespace-pre-line">{brand.description}</p>}
+          <p className="mt-4 text-sm font-medium text-white/85">{products.count.toLocaleString('fa-IR')} محصول</p>
         </div>
       </header>
       <section className="container mx-auto px-4 py-10">
