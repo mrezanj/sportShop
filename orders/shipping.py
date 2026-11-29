@@ -242,30 +242,41 @@ def calculate_shipping(
 
     included_weight = rate.included_weight_grams
     additional_weight_step = rate.additional_weight_step_grams
-
-    if included_weight <= 0 or additional_weight_step <= 0:
-        raise ShippingCalculationError(
-            "تنظیمات وزن تعرفه ارسال معتبر نیست."
-        )
+    configured_additional_weight_cost = _decimal(
+        rate.additional_weight_cost or 0
+    )
 
     additional_steps = 0
+    additional_weight_cost = Decimal("0")
 
-    if billable_weight > included_weight:
-        extra_weight = billable_weight - included_weight
+    # Extra-weight tiers are optional. They are enabled only when a
+    # positive per-step cost is configured; then both thresholds are required.
+    if configured_additional_weight_cost > 0:
+        if (
+            included_weight is None
+            or included_weight <= 0
+            or additional_weight_step is None
+            or additional_weight_step <= 0
+        ):
+            raise ShippingCalculationError(
+                "برای هزینه اضافه‌وزن، وزن پایه و اندازه هر پله باید معتبر باشند."
+            )
 
-        additional_steps = int(
-            (
-                Decimal(extra_weight)
-                / Decimal(additional_weight_step)
-            ).to_integral_value(rounding=ROUND_CEILING)
+        if billable_weight > included_weight:
+            extra_weight = billable_weight - included_weight
+
+            additional_steps = int(
+                (
+                    Decimal(extra_weight)
+                    / Decimal(additional_weight_step)
+                ).to_integral_value(rounding=ROUND_CEILING)
+            )
+
+        additional_weight_cost = (
+            Decimal(additional_steps) * configured_additional_weight_cost
         )
 
     base_shipping_cost = _decimal(rate.cost)
-
-    additional_weight_cost = (
-        Decimal(additional_steps)
-        * _decimal(rate.additional_weight_cost)
-    )
 
     # هزینه هر قانون ابعاد به تعداد واحدهای واجد شرط اعمال می‌شود؛
     # قوانین ابعاد و هزینه اضافه وزن با یکدیگر جمع می‌شوند.
