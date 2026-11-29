@@ -456,7 +456,7 @@ class ShippingCalculationTests(
 
     def test_dimension_surcharges_are_added_to_extra_weight_cost(self):
         variant = self.create_product_variant(
-            weight=1501,
+            weight=1500,
             length=101,
             width=51,
             height=41,
