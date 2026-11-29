@@ -399,8 +399,8 @@ export default function Header({ categories }: { categories: Category[] }) {
             onClick={() => setMenuOpen(false)}
             aria-label="بستن منو"
           />
-          <aside className="absolute inset-y-0 right-0 flex w-[min(360px,88vw)] max-w-[88vw] flex-col bg-gradient-to-b from-[#F5D0DF] via-[#F0B2CA] to-[#E88FB2] shadow-2xl">
-            <div className="flex flex-shrink-0 items-center justify-between border-b border-slate-200 p-4">
+          <aside className="absolute inset-y-0 right-0 flex w-[min(360px,88vw)] max-w-[88vw] flex-col bg-gradient-to-br from-[#F8DDE8] via-[#F0B6CC] to-[#D96B96] shadow-2xl">
+            <div className="flex flex-shrink-0 items-center justify-between border-b border-[#D98BA9]/45 p-4">
               <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/logo.png" alt="مادوان" className="h-10 w-auto max-w-[130px] object-contain" />
@@ -408,14 +408,14 @@ export default function Header({ categories }: { categories: Category[] }) {
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-700 hover:bg-[#EFA3C1]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#71364F] transition-colors hover:bg-[#E9A0BA] hover:text-[#682442]"
                 aria-label="بستن منو"
               >
                 <CloseIcon />
               </button>
             </div>
 
-            <div className="border-b border-slate-200 p-3">
+            <div className="border-b border-[#D98BA9]/45 p-3">
               <form action="/products" method="get" role="search" className="relative">
                 <label className="sr-only" htmlFor="mobile-product-search">جستجوی محصولات</label>
                 <input
@@ -493,7 +493,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               )}
             </nav>
 
-            <div className="flex-shrink-0 border-t border-slate-200 p-4">
+            <div className="flex-shrink-0 border-t border-[#D98BA9]/45 p-4">
               {isAuthenticated && user ? (
                 <div className="space-y-3">
                   <Link href="/account" onClick={() => setMenuOpen(false)} className="block rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-800 shadow-sm transition-all hover:border-slate-400 hover:bg-[#F0AFC8]">
