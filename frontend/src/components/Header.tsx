@@ -143,7 +143,7 @@ export default function Header({ categories }: { categories: Category[] }) {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="order-3 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-all duration-200 hover:bg-pink-100 hover:text-pink-950 active:scale-95 xl:hidden"
+            className="order-6 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-all duration-200 hover:bg-pink-100 hover:text-pink-950 active:scale-95 xl:hidden"
             aria-label="باز کردن منو"
             aria-expanded={menuOpen}
           >
