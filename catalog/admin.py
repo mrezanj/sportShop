@@ -48,7 +48,7 @@ class ProductVariantInline(admin.StackedInline):
                     "shipping_weight_grams",
                     ("shipping_length_cm", "shipping_width_cm", "shipping_height_cm"),
                 ),
-                "description": "وزن و ابعاد واقعی بسته آماده ارسال را وارد کنید. هر سه بُعد باید با هم تکمیل شوند.",
+                "description": "همه فیلدها اختیاری‌اند و می‌توان هر بُعد را مستقل ثبت کرد. وزن و ابعاد بسته آماده ارسال را در صورت نیاز محاسبه هزینه حمل وارد کنید.",
             },
         ),
         (
