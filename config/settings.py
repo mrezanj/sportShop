@@ -174,6 +174,33 @@ USE_I18N = True
 USE_TZ = True
 
 
+# Celery
+
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://127.0.0.1:6379/2" if DEBUG else "",
+).strip()
+
+if not CELERY_BROKER_URL:
+    raise ImproperlyConfigured(
+        "CELERY_BROKER_URL must be configured when DEBUG is False."
+    )
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_ENABLE_UTC = USE_TZ
+
+CELERY_BEAT_SCHEDULE = {
+    "expire-unpaid-orders-every-minute": {
+        "task": "orders.expire_unpaid_orders",
+        "schedule": 60.0,
+    },
+}
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
