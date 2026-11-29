@@ -19,7 +19,10 @@ class ProductImageInline(admin.TabularInline):
 
 class ProductVariantInline(admin.StackedInline):
     class Media:
-        js = ("catalog/admin/shipping-unit-conversions.js",)
+        js = (
+            "catalog/admin/shipping-unit-conversions.js",
+            "catalog/admin/json-list-editors.js",
+        )
 
     model = ProductVariant
     form = ProductVariantForm
@@ -86,6 +89,8 @@ class BrandAdmin(JalaliDateModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(JalaliDateModelAdmin):
+    class Media:
+        js = ("catalog/admin/json-list-editors.js",)
     list_display = ["name_fa", "brand", "category", "is_active", "created_at"]
     list_filter = ["is_active", "brand", "category", "requires_cold_shipping"]
     search_fields = ["name_fa", "name_en", "brand__name"]
