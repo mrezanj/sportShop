@@ -278,9 +278,9 @@ class ShippingCalculationTests(
     def test_volumetric_weight_and_additional_weight_cost(self):
         variant = self.create_product_variant(
             weight=1000,
-            length=200,
-            width=200,
-            height=200,
+            length=20,
+            width=20,
+            height=20,
         )
 
         self.rate.included_weight_grams = 1000
@@ -320,6 +320,20 @@ class ShippingCalculationTests(
             result["shipping_cost"],
             Decimal("70000"),
         )
+
+    def test_volumetric_weight_converts_kilograms_to_grams(self):
+        variant = self.create_product_variant(
+            weight=1000,
+            length=60,
+            width=40,
+            height=30,
+        )
+
+        result = self.calculate(self.method, self.city, variant)
+
+        # 60 × 40 × 30 / 5000 = 14.4 kg = 14,400 grams.
+        self.assertEqual(result["shipping_volumetric_weight_grams"], 14400)
+        self.assertEqual(result["shipping_billable_weight_grams"], 14400)
 
     def test_weight_tiers_can_be_disabled_by_leaving_all_three_fields_empty(self):
         self.rate.included_weight_grams = None
@@ -500,9 +514,9 @@ class ShippingCalculationTests(
     def test_dimension_surcharges_are_added_to_extra_weight_cost(self):
         variant = self.create_product_variant(
             weight=1500,
-            length=101,
-            width=51,
-            height=41,
+            length=11,
+            width=6,
+            height=1,
         )
         self.rate.additional_weight_step_grams = 500
         self.rate.additional_weight_cost = Decimal("10000")
@@ -510,13 +524,13 @@ class ShippingCalculationTests(
         ShippingSurchargeRule.objects.create(
             rate=self.rate,
             dimension="length",
-            threshold_cm=100,
+            threshold_cm=10,
             surcharge_cost=Decimal("70000"),
         )
         ShippingSurchargeRule.objects.create(
             rate=self.rate,
             dimension="width",
-            threshold_cm=50,
+            threshold_cm=5,
             surcharge_cost=Decimal("30000"),
         )
 
