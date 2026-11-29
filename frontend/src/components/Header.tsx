@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -40,6 +40,8 @@ const futureServices = [
 
 export default function Header({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const isAllProductsActive = pathname === '/products' && !searchParams.has('category');
   const { totalItems } = useCart();
   const { user, token, loading, isAuthenticated, logout } = useAuth();
   const [profileName, setProfileName] = useState('');
@@ -231,7 +233,7 @@ export default function Header({ categories }: { categories: Category[] }) {
           </form>
 
           <nav dir="rtl" className="order-4 hidden flex-shrink-0 items-center gap-3 whitespace-nowrap text-[13px] font-medium xl:flex 2xl:gap-4">
-            <NavLink href="/products" active={pathname === '/products'} compact>همه محصولات</NavLink>
+            <NavLink href="/products" active={isAllProductsActive} compact>همه محصولات</NavLink>
             <div className="relative">
               <button
                 type="button"
