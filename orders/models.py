@@ -200,6 +200,58 @@ class ShippingRate(models.Model):
         return f"{self.method.name} - {location} - {self.cost}"
 
 
+class ShippingSurchargeRule(models.Model):
+    DIMENSION_CHOICES = [
+        ("length", "طول"),
+        ("width", "عرض"),
+        ("height", "ارتفاع"),
+    ]
+
+    rate = models.ForeignKey(
+        ShippingRate,
+        on_delete=models.CASCADE,
+        related_name="dimension_surcharge_rules",
+        verbose_name="تعرفه ارسال",
+    )
+    dimension = models.CharField(
+        max_length=10,
+        choices=DIMENSION_CHOICES,
+        verbose_name="بُعد بسته",
+    )
+    threshold_cm = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        verbose_name="حد آستانه (سانتی‌متر)",
+        help_text="اگر بُعد انتخاب‌شده از این مقدار بیشتر باشد، هزینه اضافه اعمال می‌شود.",
+    )
+    surcharge_cost = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        validators=[MinValueValidator(0)],
+        verbose_name="هزینه اضافه (تومان)",
+    )
+    is_active = models.BooleanField(default=True, verbose_name="فعال")
+
+    class Meta:
+        verbose_name = "قانون هزینه اضافه ابعاد"
+        verbose_name_plural = "قوانین هزینه اضافه ابعاد"
+        ordering = ["dimension", "threshold_cm", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(threshold_cm__gte=0),
+                name="shipping_dimension_threshold_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(surcharge_cost__gte=0),
+                name="shipping_dimension_surcharge_nonnegative",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_dimension_display()} > {self.threshold_cm} cm: {self.surcharge_cost}"
+
+
 class ShippingConfiguration(models.Model):
     singleton_key = models.PositiveSmallIntegerField(
         default=1,
