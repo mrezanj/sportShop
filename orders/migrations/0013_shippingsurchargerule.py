@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("dimension", models.CharField(choices=[("length", "طول"), ("width", "عرض"), ("height", "ارتفاع")], max_length=10, verbose_name="بُعد بسته")),
                 ("threshold_cm", models.DecimalField(decimal_places=2, max_digits=8, validators=[django.core.validators.MinValueValidator(0)], verbose_name="حد آستانه (سانتی‌متر)", help_text="اگر بُعد انتخاب‌شده از این مقدار بیشتر باشد، هزینه اضافه اعمال می‌شود.")),
-                ("surcharge_cost", models.DecimalField(decimal_places=0, max_digits=12, validators=[django.core.validators.MinValueValidator(0)], verbose_name="هزینه اضافه (تومان)")),
+                ("surcharge_cost", models.DecimalField(decimal_places=0, max_digits=12, validators=[django.core.validators.MinValueValidator(0)], verbose_name="هزینه اضافه هر واحد (تومان)", help_text="این مبلغ برای هر واحد محصولی که از حد بُعد تعیین‌شده عبور کند، اضافه می‌شود.")),
                 ("is_active", models.BooleanField(default=True, verbose_name="فعال")),
                 ("rate", models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name="dimension_surcharge_rules", to="orders.shippingrate", verbose_name="تعرفه ارسال")),
             ],
