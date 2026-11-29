@@ -18,6 +18,9 @@ class ProductImageInline(admin.TabularInline):
 
 
 class ProductVariantInline(admin.StackedInline):
+    class Media:
+        js = ("catalog/admin/shipping-unit-conversions.js",)
+
     model = ProductVariant
     form = ProductVariantForm
     extra = 1
