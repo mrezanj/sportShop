@@ -204,10 +204,13 @@
   }
 
   function scan(root) {
-    if (root.matches && root.matches('textarea[name="attributes"]')) bindAttributes(root);
-    if (root.matches && root.matches('textarea[name="consumption_goals"]')) bindGoals(root);
-    root.querySelectorAll?.('textarea[name="attributes"]').forEach(bindAttributes);
-    root.querySelectorAll?.('textarea[name="consumption_goals"]').forEach(bindGoals);
+    const attributeSelector = 'textarea[name="attributes"], textarea[name$="-attributes"]';
+    const goalsSelector = 'textarea[name="consumption_goals"]';
+
+    if (root.matches && root.matches(attributeSelector)) bindAttributes(root);
+    if (root.matches && root.matches(goalsSelector)) bindGoals(root);
+    root.querySelectorAll?.(attributeSelector).forEach(bindAttributes);
+    root.querySelectorAll?.(goalsSelector).forEach(bindGoals);
   }
 
   function init() {
