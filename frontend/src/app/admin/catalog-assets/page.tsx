@@ -15,7 +15,7 @@ type Variant = {
 };
 type ImageRow = {id:number;image_url:string;alt_text:string;is_primary:boolean;order:number};
 type VariantForm = {
-  flavor:string;weight:string;servings:string;size:string;color:string;attributes:Array<{key:string;value:string}>;
+  flavor:string;weight:string;servings:string;size:string;color:string;attributes:Array<{key:string;value:string;originalValue?:string|number|boolean}>;
   sku:string;initial_price:string;shipping_weight_grams:string;shipping_length_cm:string;
   shipping_width_cm:string;shipping_height_cm:string;requires_special_packaging:boolean;
   special_packaging_cost:string;is_active:boolean;
@@ -80,7 +80,7 @@ export default function CatalogAssetsPage() {
     setEditingVariant(v.id);
     setVariantForm({
       flavor:v.flavor||'',weight:v.weight||'',servings:v.servings===null?'':String(v.servings),
-      size:v.size||'',color:v.color||'',attributes:Object.entries(v.attributes||{}).map(([key,value])=>({key,value:String(value)})),
+      size:v.size||'',color:v.color||'',attributes:Object.entries(v.attributes||{}).map(([key,value])=>({key,value:String(value),originalValue:value})),
       sku:v.sku,initial_price:'',shipping_weight_grams:v.shipping_weight_grams===null?'':String(v.shipping_weight_grams),
       shipping_length_cm:v.shipping_length_cm||'',shipping_width_cm:v.shipping_width_cm||'',
       shipping_height_cm:v.shipping_height_cm||'',requires_special_packaging:v.requires_special_packaging,
@@ -93,7 +93,7 @@ export default function CatalogAssetsPage() {
     if(attributeRows.some(row=>!row.key.trim()||!row.value.trim())) {setError('برای هر ویژگی، هر دو فیلد کلید و مقدار را تکمیل کنید.');return;}
     const keys = attributeRows.map(row=>row.key.trim());
     if(new Set(keys).size!==keys.length) {setError('کلید ویژگی‌های سفارشی نباید تکراری باشد.');return;}
-    const attributes = Object.fromEntries(attributeRows.map(row=>[row.key.trim(),row.value.trim()]));
+    const attributes = Object.fromEntries(attributeRows.map(row=>[row.key.trim(),row.originalValue!==undefined&&String(row.originalValue)===row.value.trim()?row.originalValue:row.value.trim()]));
     const payload = {
       flavor:variantForm.flavor,weight:variantForm.weight,
       servings:variantForm.servings?Number(variantForm.servings):null,
@@ -173,8 +173,8 @@ export default function CatalogAssetsPage() {
           <section className="space-y-2 rounded-xl border p-3">
             <div className="flex items-center justify-between"><h3 className="text-sm font-bold">ویژگی‌های سفارشی</h3><button type="button" onClick={()=>setVariantForm({...variantForm,attributes:[...variantForm.attributes,{key:'',value:''}]})} className="rounded-lg border px-3 py-1 text-sm font-bold text-pink-800">+ افزودن ویژگی</button></div>
             {variantForm.attributes.map((row,index)=><div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-              <input className={input} placeholder="کلید (مثلاً جنس)" value={row.key} onChange={e=>setVariantForm({...variantForm,attributes:variantForm.attributes.map((item,i)=>i===index?{...item,key:e.target.value}:item)})}/>
-              <input className={input} placeholder="مقدار (مثلاً پلی‌استر)" value={row.value} onChange={e=>setVariantForm({...variantForm,attributes:variantForm.attributes.map((item,i)=>i===index?{...item,value:e.target.value}:item)})}/>
+              <input className={input} placeholder="کلید (مثلاً جنس)" value={row.key} onChange={e=>setVariantForm({...variantForm,attributes:variantForm.attributes.map((item,i)=>i===index?{...item,key:e.target.value,originalValue:undefined}:item)})}/>
+              <input className={input} placeholder="مقدار (مثلاً پلی‌استر)" value={row.value} onChange={e=>setVariantForm({...variantForm,attributes:variantForm.attributes.map((item,i)=>i===index?{...item,value:e.target.value,originalValue:undefined}:item)})}/>
               <button type="button" onClick={()=>setVariantForm({...variantForm,attributes:variantForm.attributes.filter((_,i)=>i!==index)})} className="px-2 font-bold text-red-700" aria-label="حذف ویژگی">حذف</button>
             </div>)}
             {!variantForm.attributes.length&&<p className="text-xs text-gray-500">ویژگی سفارشی ثبت نشده است.</p>}
