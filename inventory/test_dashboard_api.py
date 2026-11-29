@@ -65,6 +65,48 @@ class InventoryDashboardAPITests(TestCase):
         )
         self.client = APIClient()
 
+    def test_purchase_item_requires_positive_unit_cost(self):
+        creator_permission = Permission.objects.get(
+            codename="can_create_inventory_document"
+        )
+        self.user.user_permissions.add(creator_permission)
+        self.client.force_authenticate(self.user)
+        created = self.client.post(
+            "/api/inventory/documents/create/",
+            {
+                "document_number": "DASH-PURCHASE-COST-REQUIRED",
+                "document_type": "purchase",
+            },
+            format="json",
+        )
+        self.assertEqual(created.status_code, 201)
+        document_id = created.data["id"]
+
+        for unit_cost in (None, "0"):
+            response = self.client.post(
+                f"/api/inventory/documents/{document_id}/items/",
+                {
+                    "variant": self.variant.id,
+                    "quantity": 1,
+                    "direction": "inbound",
+                    "unit_cost": unit_cost,
+                },
+                format="json",
+            )
+            self.assertEqual(response.status_code, 400)
+
+        accepted = self.client.post(
+            f"/api/inventory/documents/{document_id}/items/",
+            {
+                "variant": self.variant.id,
+                "quantity": 1,
+                "direction": "inbound",
+                "unit_cost": "1",
+            },
+            format="json",
+        )
+        self.assertEqual(accepted.status_code, 201)
+
     def test_document_create_endpoint_remains_backward_compatible(self):
         creator_permission = Permission.objects.get(codename="can_create_inventory_document")
         self.user.user_permissions.add(creator_permission)
@@ -538,6 +580,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 3,
                 "direction": "inbound",
                 "new_batch_number": f"{document_number}-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
@@ -583,6 +626,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 2,
                 "direction": "inbound",
                 "new_batch_number": "DASH-CREATOR-REVIEW-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
@@ -672,6 +716,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 3,
                 "direction": "inbound",
                 "new_batch_number": "DASH-EXECUTIVE-SELF-REVIEW-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
@@ -747,6 +792,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 4,
                 "direction": "inbound",
                 "new_batch_number": "DASH-CEO-FULL-CYCLE-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
@@ -827,6 +873,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 3,
                 "direction": "inbound",
                 "new_batch_number": "DASH-BOARD-FULL-CYCLE-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
@@ -908,6 +955,7 @@ class InventoryDashboardAPITests(TestCase):
                 "quantity": 4,
                 "direction": "inbound",
                 "new_batch_number": "DASH-REJECT-NO-STOCK-BATCH",
+            "unit_cost": "1000",
             },
             format="json",
         )
