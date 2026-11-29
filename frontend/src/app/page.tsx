@@ -286,7 +286,7 @@ export default async function HomePage() {
       {/* ===== CATEGORIES ===== */}
       {data.categories.length > 0 && (
         <section className="container mx-auto px-4 py-6 md:py-8">
-          <div className="rounded-3xl border border-pink-300/90 bg-[#f1b6cf] shadow-[0_10px_30px_rgba(131,24,67,0.12)] px-4 md:px-7 py-8 md:py-10">
+          <div className="rounded-3xl border border-pink-300/90 bg-gradient-to-br from-[#F08AAF] via-[#F5A6B8] to-[#F7C18B] shadow-[0_12px_32px_rgba(190,55,105,0.20)] px-4 md:px-7 py-8 md:py-10">
           <div className="flex items-end justify-between mb-8">
             <div>
               <p className="section-label">دسته‌بندی</p>
@@ -356,6 +356,7 @@ export default async function HomePage() {
           label="محبوب مشتریان"
           title="پرفروش‌ترین‌ها"
           products={data.bestsellers}
+          tone="bestsellers"
         />
       )}
 
@@ -454,6 +455,7 @@ export default async function HomePage() {
           label="تازه رسیده"
           title="جدیدترین محصولات"
           products={data.new_products}
+          tone="new"
         />
       )}
 
@@ -617,14 +619,19 @@ function ProductSection({
   label,
   title,
   products,
+  tone,
 }: {
   label: string;
   title: string;
   products: Product[];
+  tone: "bestsellers" | "new";
 }) {
+  const sectionTone = tone === "bestsellers"
+    ? "border-[#E65B91] bg-gradient-to-br from-[#E85D91] via-[#EF78A8] to-[#F3A1B8] shadow-[0_12px_32px_rgba(190,35,95,0.22)]"
+    : "border-[#C77ACB] bg-gradient-to-br from-[#C06BCB] via-[#DD82B5] to-[#F19AB0] shadow-[0_12px_32px_rgba(145,55,145,0.20)]";
   return (
     <section className="container mx-auto px-4 py-6 md:py-8">
-      <div className="rounded-3xl border border-pink-300/90 bg-[#f5c2d8] shadow-[0_10px_30px_rgba(131,24,67,0.14)] px-4 md:px-7 py-8 md:py-10">
+      <div className={`rounded-3xl border px-4 md:px-7 py-8 md:py-10 ${sectionTone}`}>
       <div className="flex items-end justify-between mb-8">
         <div>
           <p className="section-label">{label}</p>
