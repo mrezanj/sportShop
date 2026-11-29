@@ -154,7 +154,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             {loading ? (
               <span className="px-2 text-xs text-gray-400">...</span>
             ) : isAuthenticated && user ? (
-              <div className="hidden items-center gap-1 rounded-xl border border-white/70 bg-white/55 p-1 shadow-sm sm:flex">
+              <div className="hidden items-center gap-1 rounded-xl border border-[#E8A6BF]/70 bg-[#FCE8EF]/85 p-1 shadow-sm sm:flex">
                 <Link
                   href="/account"
                   className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-[#EFA3C1] hover:text-pink-950"
@@ -208,7 +208,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="جستجوی محصول، برند یا دسته‌بندی..."
-                className="h-11 w-full rounded-xl border border-pink-200 bg-gray-50/80 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none transition placeholder:text-gray-400 focus:border-pink-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
+                className="h-11 w-full rounded-xl border border-[#E9A5BE] bg-[#FFF0F3]/95 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none transition placeholder:text-[#9F7182] focus:border-[#D85B8D] focus:bg-[#FFF7F2] focus:ring-2 focus:ring-[#EFA6C0]/45"
               />
               <button
                 type="submit"
@@ -241,8 +241,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'brands' || pathname.startsWith('/brands')
-                    ? 'is-active bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
-                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
+                    ? 'is-active bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
+                    : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
                 }
               >
                 برندها
@@ -283,7 +283,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'categories'
-                    ? 'bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
+                    ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
                     : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
                 }
               >
@@ -425,7 +425,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="جستجوی محصول..."
-                  className="h-11 w-full rounded-xl border border-pink-200 bg-gray-50 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none focus:border-pink-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
+                  className="h-11 w-full rounded-xl border border-[#E9A5BE] bg-[#FFF0F3]/95 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none focus:border-[#D85B8D] focus:bg-[#FFF7F2] focus:ring-2 focus:ring-[#EFA6C0]/45"
                 />
                 <button
                   type="submit"
@@ -619,7 +619,7 @@ function NavLink({
       href={href}
       className={
         'nav-underline inline-flex h-10 items-center rounded-lg px-2 transition-colors ' + (compact ? 'px-2' : 'px-3') +
-        (active ? 'bg-[#F8BBD0] font-bold text-pink-950' : 'text-slate-700 hover:bg-[#EFA3C1] hover:text-pink-950')
+        (active ? 'bg-[#F8BBD0] font-bold text-pink-950' : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-sm')
       }
     >
       {children}
