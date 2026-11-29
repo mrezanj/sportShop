@@ -139,7 +139,7 @@ export default function Header({ categories }: { categories: Category[] }) {
         style={{ backgroundColor: "#e9dce4" }} className="site-header sticky top-0 z-40 border-b border-[#d6c2ce] shadow-[var(--shadow-header)] backdrop-blur-md"
       >
         {/* Main row: brand, working product search, and customer actions */}
-        <div dir="ltr" className="container relative mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 sm:px-4 lg:gap-4 2xl:gap-5">
+        <div dir="ltr" className="container relative mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 pr-[220px] sm:px-4 sm:pr-[220px] lg:gap-4 2xl:gap-5 xl:pr-4">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -361,7 +361,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             )}
           </nav>
 
-          <Link href="/" className="order-5 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98] max-md:absolute max-md:right-14 max-md:left-auto max-md:translate-x-0" aria-label="صفحه اصلی مادوان">
+          <Link href="/" className="order-5 group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98] max-xl:absolute max-xl:right-16 max-xl:left-auto max-xl:translate-x-0" aria-label="صفحه اصلی مادوان">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/logo.png"
