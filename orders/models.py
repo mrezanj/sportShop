@@ -294,7 +294,7 @@ class ShippingConfiguration(models.Model):
         default=5000,
         validators=[MinValueValidator(1)],
         verbose_name="ضریب وزن حجمی",
-        help_text="طول × عرض × ارتفاع به سانتی‌متر تقسیم بر این عدد، وزن حجمی را به گرم می‌دهد.",
+        help_text="حاصل طول × عرض × ارتفاع (سانتی‌متر مکعب) تقسیم بر این ضریب، کیلوگرم است؛ سیستم آن را به گرم تبدیل می‌کند.",
     )
     free_shipping_threshold = models.DecimalField(
         max_digits=14,
