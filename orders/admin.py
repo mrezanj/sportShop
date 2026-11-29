@@ -297,12 +297,18 @@ class ShippingMethodAdmin(admin.ModelAdmin):
 
 
 class ShippingSurchargeRuleInline(admin.TabularInline):
+    class Media:
+        js = ("catalog/admin/shipping-unit-conversions.js",)
+
     model = ShippingSurchargeRule
     extra = 1
 
 
 @admin.register(ShippingRate)
 class ShippingRateAdmin(admin.ModelAdmin):
+    class Media:
+        js = ("catalog/admin/shipping-unit-conversions.js",)
+
     inlines = [ShippingSurchargeRuleInline]
     list_display = [
         "method",
