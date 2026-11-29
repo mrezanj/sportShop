@@ -280,6 +280,10 @@ export default function InventoryDashboardPage() {
       return;
     }
     const inbound = itemForm.direction === 'inbound';
+    if (isPurchase && (!itemForm.unit_cost.trim() || !Number.isFinite(Number(itemForm.unit_cost)) || Number(itemForm.unit_cost) <= 0)) {
+      setItemError('برای هر ردیف سند خرید، بهای واحد معتبر و بزرگ‌تر از صفر الزامی است.');
+      return;
+    }
     if (inbound && expirationDateInput.trim() && !itemForm.new_batch_expiration_date) {
       setItemError('تاریخ انقضا معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید و روز ماه را بررسی کنید.');
       return;
@@ -374,6 +378,7 @@ export default function InventoryDashboardPage() {
     !!summary?.can_approve_document &&
     (selected.created_by_id !== user?.id || !!summary?.is_executive) &&
     (!!summary?.is_executive || selected.reviewed_by_id !== user?.id));
+  const isPurchase = selected?.document_type === 'purchase';
   const fixedDirection = selected && selected.document_type !== 'adjustment';
   const itemDirection = selected && ['outbound', 'waste'].includes(selected.document_type)
     ? 'outbound' : 'inbound';
@@ -485,7 +490,7 @@ export default function InventoryDashboardPage() {
               <Field label="SKU / محصول *"><select required value={itemForm.variant} onChange={e=>setItemForm(p=>({...p,variant:e.target.value}))} className={inputClass}><option value="">انتخاب کالا</option>{documentProducts.map(row=><option key={row.variant_id} value={row.variant_id}>{row.sku} — {row.product_name}</option>)}</select></Field>
               <Field label="تعداد *"><input required type="number" min="1" step="1" value={itemForm.quantity} onChange={e=>setItemForm(p=>({...p,quantity:e.target.value}))} className={inputClass} /></Field>
               <Field label="جهت عملیات">{fixedDirection ? <input readOnly value={itemDirection==='inbound'?'ورودی':'خروجی'} className={inputClass+' bg-gray-50'} /> : <select value={itemForm.direction} onChange={e=>setItemForm(p=>({...p,direction:e.target.value}))} className={inputClass}><option value="inbound">ورودی</option><option value="outbound">خروجی</option></select>}</Field>
-              {itemForm.direction==='inbound' && <><Field label="شماره بچ جدید (اختیاری)"><input value={itemForm.new_batch_number} onChange={e=>setItemForm(p=>({...p,new_batch_number:e.target.value}))} className={inputClass} /></Field><Field label="تاریخ انقضا (شمسی)"><input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۰۶" value={expirationDateInput} onChange={e=>{const value=e.target.value;setExpirationDateInput(value);setItemForm(p=>({...p,new_batch_expiration_date:jalaliDateToIso(value) ?? ''}));}} className={inputClass} /><span className="mt-1 block text-[11px] text-gray-500">قالب شمسی: سال/ماه/روز</span></Field><Field label="بهای واحد (تومان)"><input type="number" min="0" step="1" value={itemForm.unit_cost} onChange={e=>setItemForm(p=>({...p,unit_cost:e.target.value}))} className={inputClass} /></Field></>}
+              {itemForm.direction==='inbound' && <><Field label="شماره بچ جدید (اختیاری)"><input value={itemForm.new_batch_number} onChange={e=>setItemForm(p=>({...p,new_batch_number:e.target.value}))} className={inputClass} /></Field><Field label="تاریخ انقضا (شمسی)"><input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۰۶" value={expirationDateInput} onChange={e=>{const value=e.target.value;setExpirationDateInput(value);setItemForm(p=>({...p,new_batch_expiration_date:jalaliDateToIso(value) ?? ''}));}} className={inputClass} /><span className="mt-1 block text-[11px] text-gray-500">قالب شمسی: سال/ماه/روز</span></Field><Field label={`بهای واحد (تومان)${isPurchase ? ' *' : ''}`}><input type="number" min={isPurchase ? '1' : '0'} step="1" required={!!isPurchase} value={itemForm.unit_cost} onChange={e=>setItemForm(p=>({...p,unit_cost:e.target.value}))} className={inputClass} /></Field></>}
               <Field label="دلیل ردیف (اختیاری)"><input placeholder="توضیح اختیاری برای این ردیف" value={itemForm.reason} onChange={e=>setItemForm(p=>({...p,reason:e.target.value}))} className={inputClass} /></Field>
               <div className="flex items-end"><button disabled={saving} className="w-full rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?'در حال ثبت...':'افزودن ردیف'}</button></div>
             </form>
