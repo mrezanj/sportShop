@@ -227,8 +227,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'brands' || pathname.startsWith('/brands')
-                    ? 'is-active font-bold text-pink-950'
-                    : 'text-slate-700 hover:bg-[#EFA3C1] hover:text-pink-950')
+                    ? 'is-active bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
+                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
                 }
               >
                 برندها
@@ -269,8 +269,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'categories'
-                    ? 'bg-[#F8BBD0] font-bold text-pink-950'
-                    : 'text-slate-700 hover:bg-[#EFA3C1] hover:text-pink-950')
+                    ? 'bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
+                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
                 }
               >
                 دسته‌بندی کالاها
@@ -312,8 +312,8 @@ export default function Header({ categories }: { categories: Category[] }) {
                 className={
                   'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'services'
-                    ? 'bg-[#F8BBD0] font-bold text-pink-950'
-                    : 'text-slate-700 hover:bg-[#EFA3C1] hover:text-pink-950')
+                    ? 'bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
+                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
                 }
               >
                 خدمات مادوان
