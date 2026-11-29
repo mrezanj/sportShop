@@ -186,7 +186,7 @@ export default function CatalogAssetsPage() {
           </div>
           <label className="block space-y-1 text-sm">هزینه بسته‌بندی ویژه (تومان)<input type="number" min="0" className={input} value={variantForm.special_packaging_cost} onChange={e=>setVariantForm({...variantForm,special_packaging_cost:e.target.value})}/></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={variantForm.requires_special_packaging} onChange={e=>setVariantForm({...variantForm,requires_special_packaging:e.target.checked})}/>نیازمند بسته‌بندی ویژه</label>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={variantForm.is_active} onChange={e=>setVariantForm({...variantForm,is_active:e.target.checked})}/>فعال</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={variantForm.is_active} onChange={e=>setVariantForm({...variantForm,is_active:e.target.checked})}/>فعال بودن این تنوع</label>
           <div className="flex gap-2"><button disabled={busy} className="rounded-xl bg-pink-800 px-4 py-2 font-bold text-white">ذخیره</button><button type="button" onClick={resetVariant} className="rounded-xl border px-4 py-2">پاک کردن</button></div>
         </form>
         <section className="rounded-2xl border bg-white p-4">
