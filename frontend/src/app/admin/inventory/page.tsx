@@ -139,6 +139,7 @@ export default function InventoryDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [itemError, setItemError] = useState('');
   const [selected, setSelected] = useState<InventoryDocumentDetail | null>(null);
   const [history, setHistory] = useState<InventoryDocumentLog[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -271,18 +272,20 @@ export default function InventoryDashboardPage() {
   const addItem = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token || !selected) return;
+    setItemError('');
     const quantity = Number(itemForm.quantity);
     const variant = Number(itemForm.variant);
     if (!Number.isInteger(quantity) || quantity <= 0 || !variant) {
-      setNotice('SKU و تعداد معتبر را انتخاب کنید.');
+      setItemError('SKU و تعداد معتبر را انتخاب کنید.');
       return;
     }
     const inbound = itemForm.direction === 'inbound';
     if (inbound && expirationDateInput.trim() && !itemForm.new_batch_expiration_date) {
-      setNotice('تاریخ انقضا را به‌صورت شمسی و با قالب سال/ماه/روز وارد کنید؛ نمونه: ۱۴۰۵/۰۹/۰۶');
+      setItemError('تاریخ انقضا معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید و روز ماه را بررسی کنید.');
       return;
     }
     setSaving(true);
+    setItemError('');
     setNotice('');
     try {
       await addInventoryDocumentItem(token, selected.id, {
@@ -301,10 +304,11 @@ export default function InventoryDashboardPage() {
         new_batch_expiration_date: '', unit_cost: '', reason: '',
       }));
       setExpirationDateInput('');
+      setItemError('');
       await refreshSelected();
       setNotice('ردیف به پیش‌نویس اضافه شد.');
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.');
+      setItemError(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.');
     } finally {
       setSaving(false);
     }
@@ -476,12 +480,13 @@ export default function InventoryDashboardPage() {
             <p className="text-sm text-gray-600">تعداد ردیف: {number(selected.items.length)}</p>
           </div>
           {canEditDraft && <section className="mt-6 rounded-xl border border-pink-100 bg-pink-50/40 p-4"><h3 className="font-bold text-pink-950">افزودن کالا به پیش‌نویس</h3><p className="mt-1 text-xs text-gray-500">شماره بچ و تاریخ انقضا اختیاری هستند؛ در صورت نداشتن شماره بچ، موجودی با عنوان «بدون بچ» ثبت می‌شود. خروج کالا با تخصیص خودکار FEFO انجام می‌شود.</p>
+            {itemError && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{itemError}</div>}
             <form onSubmit={addItem} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="SKU / محصول *"><select required value={itemForm.variant} onChange={e=>setItemForm(p=>({...p,variant:e.target.value}))} className={inputClass}><option value="">انتخاب کالا</option>{documentProducts.map(row=><option key={row.variant_id} value={row.variant_id}>{row.sku} — {row.product_name}</option>)}</select></Field>
               <Field label="تعداد *"><input required type="number" min="1" step="1" value={itemForm.quantity} onChange={e=>setItemForm(p=>({...p,quantity:e.target.value}))} className={inputClass} /></Field>
               <Field label="جهت عملیات">{fixedDirection ? <input readOnly value={itemDirection==='inbound'?'ورودی':'خروجی'} className={inputClass+' bg-gray-50'} /> : <select value={itemForm.direction} onChange={e=>setItemForm(p=>({...p,direction:e.target.value}))} className={inputClass}><option value="inbound">ورودی</option><option value="outbound">خروجی</option></select>}</Field>
               {itemForm.direction==='inbound' && <><Field label="شماره بچ جدید (اختیاری)"><input value={itemForm.new_batch_number} onChange={e=>setItemForm(p=>({...p,new_batch_number:e.target.value}))} className={inputClass} /></Field><Field label="تاریخ انقضا (شمسی)"><input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۰۶" value={expirationDateInput} onChange={e=>{const value=e.target.value;setExpirationDateInput(value);setItemForm(p=>({...p,new_batch_expiration_date:jalaliDateToIso(value) ?? ''}));}} className={inputClass} /><span className="mt-1 block text-[11px] text-gray-500">قالب شمسی: سال/ماه/روز</span></Field><Field label="بهای واحد (تومان)"><input type="number" min="0" step="1" value={itemForm.unit_cost} onChange={e=>setItemForm(p=>({...p,unit_cost:e.target.value}))} className={inputClass} /></Field></>}
-              <Field label="دلیل ردیف"><input value={itemForm.reason} onChange={e=>setItemForm(p=>({...p,reason:e.target.value}))} className={inputClass} /></Field>
+              <Field label="دلیل ردیف (اختیاری)"><input placeholder="توضیح اختیاری برای این ردیف" value={itemForm.reason} onChange={e=>setItemForm(p=>({...p,reason:e.target.value}))} className={inputClass} /></Field>
               <div className="flex items-end"><button disabled={saving} className="w-full rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?'در حال ثبت...':'افزودن ردیف'}</button></div>
             </form>
           </section>}
