@@ -107,8 +107,8 @@ class InventoryBulkImportAPITests(TestCase):
             created_by=self.user,
         )
         response = self.post_import(
-            f"sku,quantity,batch_number,expiration_date\n"
-            f"BULK-001,4,EXISTING-BATCH,{batch.expiration_date.isoformat()}\n"
+            f"sku,quantity,batch_number,expiration_date,unit_cost\n"
+            f"BULK-001,4,EXISTING-BATCH,{batch.expiration_date.isoformat()},100000\n"
             ,
             document_number="BULK-DOC-EXISTING",
         )
@@ -133,8 +133,8 @@ class InventoryBulkImportAPITests(TestCase):
 
         workbook = Workbook()
         sheet = workbook.active
-        sheet.append(["sku", "quantity", "batch_number", "expiration_date"])
-        sheet.append(["BULK-001", 8, "XLSX-BATCH", "2031-01-01"])
+        sheet.append(["sku", "quantity", "batch_number", "expiration_date", "unit_cost"])
+        sheet.append(["BULK-001", 8, "XLSX-BATCH", "2031-01-01", 100000])
         buffer = BytesIO()
         workbook.save(buffer)
         file = SimpleUploadedFile(
@@ -186,8 +186,8 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_import_changes_stock_only_after_review_and_final_approval(self):
         response = self.post_import(
-            "sku,quantity,batch_number,expiration_date\n"
-            "BULK-001,6,APPROVAL-BATCH,2032-01-01\n",
+            "sku,quantity,batch_number,expiration_date,unit_cost\n"
+            "BULK-001,6,APPROVAL-BATCH,2032-01-01,100000\n",
             document_number="BULK-DOC-APPROVAL",
         )
         self.assertEqual(response.status_code, 201)
