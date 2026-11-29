@@ -37,9 +37,9 @@ export default function Footer({ categories }: { categories: Category[] }) {
       </div>
 
       <div className="container mx-auto px-4 py-14 relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8 md:gap-10">
           {/* Col 1: Logo + description + social + Enamad */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <Link
               href="/"
               className="inline-block bg-white rounded-xl p-2 mb-4 hover:scale-105 transition-transform"
@@ -179,7 +179,7 @@ export default function Footer({ categories }: { categories: Category[] }) {
           </div>
 
           {/* Col 4: Contact */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="font-bold text-white mb-4 text-sm">
               اطلاعات تماس
             </h3>
