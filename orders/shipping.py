@@ -95,8 +95,14 @@ def _calculate_volumetric_weight(variant, divisor):
         * _decimal(variant.shipping_height_cm)
     )
 
+    # The standard cm³ / divisor formula returns kilograms.
+    # Convert to grams before rounding so the result matches all shipping
+    # weight fields and weight-tier configuration.
+    volumetric_weight_grams = (
+        volume * Decimal("1000") / Decimal(divisor)
+    )
     return int(
-        (volume / Decimal(divisor)).to_integral_value(
+        volumetric_weight_grams.to_integral_value(
             rounding=ROUND_CEILING
         )
     )
