@@ -85,10 +85,9 @@ def _calculate_volumetric_weight(variant, divisor):
     if all(value is None for value in dimensions):
         return 0
 
+    # ابعاد مستقل و اختیاری‌اند؛ وزن حجمی فقط با تکمیل هر سه بُعد معنا دارد.
     if any(value is None for value in dimensions):
-        raise ShippingCalculationError(
-            f"ابعاد بسته‌بندی محصول «{variant.product.name_fa}» ناقص است."
-        )
+        return 0
 
     volume = (
         _decimal(variant.shipping_length_cm)
@@ -199,12 +198,9 @@ def calculate_shipping(
                 "تعداد محصولات برای محاسبه ارسال نامعتبر است."
             )
 
-        unit_weight = variant.shipping_weight_grams
-
-        if unit_weight is None or unit_weight <= 0:
-            raise ShippingCalculationError(
-                f"وزن قابل ارسال محصول «{variant.product.name_fa}» ثبت نشده است."
-            )
+        # وزن خالی برای محصولاتی که محاسبه وزن ارسال در آن‌ها کاربرد ندارد،
+        # معادل صفر در نظر گرفته می‌شود و مانع ثبت سفارش نیست.
+        unit_weight = variant.shipping_weight_grams or 0
 
         unit_volumetric_weight = _calculate_volumetric_weight(
             variant,
@@ -271,6 +267,29 @@ def calculate_shipping(
         * _decimal(rate.additional_weight_cost)
     )
 
+    # هر قانون ابعاد در هر سفارش حداکثر یک بار اعمال می‌شود؛
+    # قوانین طول، عرض و ارتفاع و هزینه اضافه وزن با یکدیگر جمع می‌شوند.
+    dimension_surcharges = []
+    for rule in rate.dimension_surcharge_rules.filter(is_active=True):
+        field_name = f"shipping_{rule.dimension}_cm"
+        triggered = any(
+            getattr(item["variant"], field_name) is not None
+            and getattr(item["variant"], field_name) > rule.threshold_cm
+            for item in items
+        )
+        if triggered:
+            dimension_surcharges.append({
+                "rule_id": rule.id,
+                "dimension": rule.dimension,
+                "threshold_cm": str(rule.threshold_cm),
+                "surcharge_cost": _decimal(rule.surcharge_cost),
+            })
+
+    dimension_surcharge_cost = sum(
+        (entry["surcharge_cost"] for entry in dimension_surcharges),
+        Decimal("0"),
+    )
+
     cold_shipping_cost = (
         _decimal(rate.cold_shipping_cost)
         if requires_cold_shipping
@@ -280,6 +299,7 @@ def calculate_shipping(
     raw_shipping_cost = (
         base_shipping_cost
         + additional_weight_cost
+        + dimension_surcharge_cost
         + cold_shipping_cost
     )
 
@@ -326,6 +346,14 @@ def calculate_shipping(
         "additional_weight_steps": additional_steps,
         "base_shipping_cost": str(base_shipping_cost),
         "additional_weight_cost": str(additional_weight_cost),
+        "dimension_surcharge_cost": str(dimension_surcharge_cost),
+        "dimension_surcharges": [
+            {
+                **entry,
+                "surcharge_cost": str(entry["surcharge_cost"]),
+            }
+            for entry in dimension_surcharges
+        ],
         "cold_shipping_cost": str(cold_shipping_cost),
         "raw_shipping_cost": str(raw_shipping_cost),
         "shipping_is_free": shipping_is_free,
