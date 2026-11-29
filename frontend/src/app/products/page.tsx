@@ -40,7 +40,7 @@ export default async function ProductsPage({
   return (
     <div className="min-h-screen bg-page">
       {/* Page header with strong gradient hero */}
-      <div className="relative overflow-hidden border-b border-pink-200/60 bg-gradient-to-br from-pink-100 via-pink-50 to-white">
+      <div className="relative overflow-hidden border-b border-pink-400/50 bg-gradient-to-br from-[#F7A8C4] via-[#F28FB5] to-[#E879A6]">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-pink-300/40 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-pink-400/25 blur-3xl pointer-events-none" />
         <div
