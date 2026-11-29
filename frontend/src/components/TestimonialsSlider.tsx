@@ -118,7 +118,7 @@ function TestimonialCard({
         }`}
       style={{
         background:
-          'linear-gradient(125deg, #E987AD 0%, #F0A4BD 52%, #EFB39F 100%)',
+          'linear-gradient(135deg, #F08AAF 0%, #F5A6B8 52%, #F7C18B 100%)',
       }}
 
     >
