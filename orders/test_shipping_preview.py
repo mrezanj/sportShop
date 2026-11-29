@@ -132,6 +132,8 @@ class ShippingPreviewAPITests(
             response.data["shipping"]["additional_weight_cost"],
             0,
         )
+        self.assertEqual(response.data["shipping"]["dimension_surcharge_cost"], 0)
+        self.assertEqual(response.data["shipping"]["dimension_surcharges"], [])
         self.assertFalse(response.data["shipping"]["is_free"])
 
         self.assertEqual(
@@ -293,6 +295,32 @@ class ShippingPreviewAPITests(
             self.payload(),
             format="json",
         )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_preview_allows_missing_weight_and_partial_dimensions(self):
+        self.variant.shipping_weight_grams = None
+        self.variant.shipping_length_cm = Decimal("25")
+        self.variant.shipping_width_cm = None
+        self.variant.shipping_height_cm = None
+        self.variant.save(update_fields=[
+            "shipping_weight_grams",
+            "shipping_length_cm",
+            "shipping_width_cm",
+            "shipping_height_cm",
+        ])
+
+        response = self.client.post(self.url, self.payload(), format="json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["shipping_cost"], 50000)
+        self.assertEqual(response.data["shipping"]["billable_weight_grams"], 0)
+
+    def test_inactive_product_is_rejected_even_when_variant_is_active(self):
+        self.variant.product.is_active = False
+        self.variant.product.save(update_fields=["is_active"])
+
+        response = self.client.post(self.url, self.payload(), format="json")
 
         self.assertEqual(response.status_code, 400)
 
