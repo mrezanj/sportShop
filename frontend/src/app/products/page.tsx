@@ -36,13 +36,16 @@ export default async function ProductsPage({
       : 'همه محصولات';
 
   const hasFilter = Boolean(params.category || params.brand || params.search || params.goal);
+  const headerGradient = params.search
+    ? "border-[#B96ACB] bg-gradient-to-br from-[#9D5AC7] via-[#D477B7] to-[#F19AAE]"
+    : "border-[#E46D91] bg-gradient-to-tr from-[#F07891] via-[#F39B83] to-[#F6C18D]";
 
   return (
     <div className="min-h-screen bg-page">
       {/* Page header with subtle reversed pink gradient */}
-      <div className="relative overflow-hidden border-b border-pink-400/50 bg-gradient-to-t from-[#E88FB2] via-[#F0B2CA] to-[#F5D0DF]">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-pink-300/40 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-pink-400/25 blur-3xl pointer-events-none" />
+      <div className={`relative overflow-hidden border-b ${headerGradient}`}>
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-white/35 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-rose-200/35 blur-3xl pointer-events-none" />
         <div
           className="absolute inset-0 opacity-40 pointer-events-none"
           style={{
