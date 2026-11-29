@@ -284,7 +284,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-haspopup="true"
                 className={
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
-                  (openMenu === 'categories'
+                  (openMenu === 'categories' || (pathname === '/products' && searchParams.has('category'))
                     ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
                     : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
                 }
@@ -326,10 +326,10 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-expanded={openMenu === 'services'}
                 aria-haspopup="true"
                 className={
-                  'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'services'
-                    ? 'bg-[#F8BBD0] font-bold text-pink-950 shadow-sm'
-                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
+                    ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
+                    : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
                 }
               >
                 خدمات مادوان
