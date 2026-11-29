@@ -134,10 +134,10 @@ export default function Header({ categories }: { categories: Category[] }) {
     <>
       <header
         ref={headerRef}
-        className="site-header sticky top-0 z-40 border-b border-[#e7cbd8] bg-[#f7edf2]/95 shadow-[var(--shadow-header)] backdrop-blur-md"
+        style={{ backgroundColor: "#e9dce4" }} className="site-header sticky top-0 z-40 border-b border-[#d6c2ce] shadow-[var(--shadow-header)] backdrop-blur-md"
       >
         {/* Main row: brand, working product search, and customer actions */}
-        <div className="container mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 sm:px-4 lg:gap-4 2xl:gap-5">
+        <div dir="ltr" className="container mx-auto flex min-h-[76px] items-center gap-3 px-3 py-2 sm:px-4 lg:gap-4 2xl:gap-5">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -157,7 +157,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             />
           </Link>
 
-          <nav className="hidden flex-shrink-0 items-center gap-2 whitespace-nowrap text-[13px] font-medium xl:flex 2xl:gap-3">
+          <nav dir="rtl" className="hidden flex-shrink-0 items-center gap-3 whitespace-nowrap text-[13px] font-medium xl:flex 2xl:gap-4">
             <NavLink href="/products" active={pathname === '/products'} compact>همه محصولات</NavLink>
             <div className="relative">
               <button
@@ -306,7 +306,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             action="/products"
             method="get"
             role="search"
-            className="ml-auto mr-2 hidden min-w-0 max-w-[300px] flex-1 md:block xl:ml-0 xl:mr-0"
+            dir="rtl" className="mx-auto hidden min-w-[220px] max-w-[360px] flex-1 md:block"
           >
             <label className="relative block">
               <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
@@ -324,7 +324,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             </label>
           </form>
 
-          <div className="mr-auto flex flex-shrink-0 items-center gap-1.5 sm:gap-2 lg:mr-0">
+          <div dir="rtl" className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
             {loading ? (
               <span className="px-2 text-xs text-gray-400">...</span>
             ) : isAuthenticated && user ? (
