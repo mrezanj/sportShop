@@ -284,7 +284,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'categories'
                     ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
-                    : 'text-slate-700 hover:bg-gradient-to-r hover:from-[#F3A0BE] hover:to-[#E98FB4] hover:text-pink-950 hover:shadow-sm')
+                    : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
                 }
               >
                 دسته‌بندی کالاها
@@ -618,8 +618,8 @@ function NavLink({
     <Link
       href={href}
       className={
-        'nav-underline inline-flex h-10 items-center rounded-lg px-2 transition-colors ' + (compact ? 'px-2' : 'px-3') +
-        (active ? 'bg-[#F8BBD0] font-bold text-pink-950' : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-sm')
+        'nav-underline inline-flex h-10 items-center rounded-lg transition-colors ' + (compact ? 'px-2' : 'px-3') + ' ' +
+        (active ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]' : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
       }
     >
       {children}
