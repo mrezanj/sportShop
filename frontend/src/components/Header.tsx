@@ -461,7 +461,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   </div>
                 </MobileAccordion>
               )}
-            </nav>      </nav>
+            </nav>
 
             <div className="flex-shrink-0 border-t border-pink-100 p-4">
               {isAuthenticated && user ? (
