@@ -11,6 +11,7 @@ from .models import (
     OrderStatusHistory,
     ShippingMethod,
     ShippingRate,
+    ShippingSurchargeRule,
     ShippingConfiguration,
     StockReservation,
     OrderDiscrepancy,
@@ -295,8 +296,14 @@ class ShippingMethodAdmin(admin.ModelAdmin):
     }
 
 
+class ShippingSurchargeRuleInline(admin.TabularInline):
+    model = ShippingSurchargeRule
+    extra = 1
+
+
 @admin.register(ShippingRate)
 class ShippingRateAdmin(admin.ModelAdmin):
+    inlines = [ShippingSurchargeRuleInline]
     list_display = [
         "method",
         "province",
