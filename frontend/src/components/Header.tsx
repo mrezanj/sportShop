@@ -9,6 +9,29 @@ import { fetchProfile, type Category } from '@/lib/api';
 
 type OpenMenu = 'categories' | 'services' | 'management' | null;
 
+type CategoryNode = Category & { children: CategoryNode[] };
+
+function buildCategoryTree(categories: Category[]): CategoryNode[] {
+  const nodes = new Map<number, CategoryNode>(
+    categories.map((category) => [category.id, { ...category, children: [] }]),
+  );
+  const roots: CategoryNode[] = [];
+
+  categories.forEach((category) => {
+    const node = nodes.get(category.id);
+    if (!node) return;
+    const parent = category.parent ? nodes.get(category.parent) : undefined;
+
+    if (parent && parent.id !== node.id) {
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+
+  return roots;
+}
+
 const futureServices = [
   { title: 'مشاوره رایگان ورزشی', description: 'ارتباط با کارشناسان تغذیه و ورزش' },
   { title: 'محاسبه‌گر کالری', description: 'محاسبه نیاز روزانه انرژی و کالری' },
@@ -25,16 +48,7 @@ export default function Header({ categories }: { categories: Category[] }) {
   const [searchTerm, setSearchTerm] = useState('');
   const headerRef = useRef<HTMLElement>(null);
 
-  const categoryGroups = useMemo(() => {
-    const roots = categories.filter(
-      (category) => !category.parent || !categories.some((item) => item.id === category.parent),
-    );
-
-    return roots.map((root) => ({
-      ...root,
-      children: categories.filter((category) => category.parent === root.id),
-    }));
-  }, [categories]);
+  const categoryGroups = useMemo(() => buildCategoryTree(categories), [categories]);
 
   useEffect(() => {
     if (!token) {
@@ -244,28 +258,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                     <div className="grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
                       {categoryGroups.map((group) => (
                         <div key={group.id} className="min-w-0">
-                          <Link
-                            href={'/products?category=' + group.slug}
-                            onClick={closeMenus}
-                            className="mb-2 block rounded-lg px-2 py-1.5 text-sm font-bold text-pink-900 transition-colors hover:bg-pink-50"
-                          >
-                            {group.name}
-                          </Link>
-                          {group.children.length > 0 && (
-                            <ul className="space-y-1 pr-2">
-                              {group.children.map((child) => (
-                                <li key={child.id}>
-                                  <Link
-                                    href={'/products?category=' + child.slug}
-                                    onClick={closeMenus}
-                                    className="block rounded-md px-2 py-1 text-xs text-gray-600 transition-colors hover:bg-gray-50 hover:text-pink-800"
-                                  >
-                                    {child.name}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                          <DesktopCategoryBranch category={group} depth={0} onNavigate={closeMenus} />
                         </div>
                       ))}
                     </div>
@@ -352,7 +345,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             onClick={() => setMenuOpen(false)}
             aria-label="بستن منو"
           />
-          <aside className="absolute inset-y-0 right-0 flex w-[ min(360px, 88vw)] max-w-[88vw] flex-col bg-white shadow-2xl">
+          <aside className="absolute inset-y-0 right-0 flex w-[min(360px,88vw)] max-w-[88vw] flex-col bg-white shadow-2xl">
             <div className="flex flex-shrink-0 items-center justify-between border-b border-pink-100 p-4">
               <Link href="/" onClick={() => setMenuOpen(false)} className="flex items-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -393,29 +386,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 <p className="mb-2 px-3 text-xs font-bold text-pink-800">دسته‌بندی کالاها</p>
                 {categoryGroups.map((group) => (
                   <div key={group.id} className="mb-2">
-                    <MobileLink
-                      href={'/products?category=' + group.slug}
-                      active={false}
-                      onClick={() => setMenuOpen(false)}
-                      strong
-                    >
-                      {group.name}
-                    </MobileLink>
-                    {group.children.length > 0 && (
-                      <div className="mr-3 border-r border-pink-100 pr-2">
-                        {group.children.map((child) => (
-                          <MobileLink
-                            key={child.id}
-                            href={'/products?category=' + child.slug}
-                            active={false}
-                            onClick={() => setMenuOpen(false)}
-                            compact
-                          >
-                            {child.name}
-                          </MobileLink>
-                        ))}
-                      </div>
-                    )}
+                    <MobileCategoryBranch category={group} depth={0} onNavigate={() => setMenuOpen(false)} />
                   </div>
                 ))}
               </div>
@@ -478,6 +449,75 @@ export default function Header({ categories }: { categories: Category[] }) {
         </div>
       )}
     </>
+  );
+}
+
+function DesktopCategoryBranch({
+  category,
+  depth,
+  onNavigate,
+}: {
+  category: CategoryNode;
+  depth: number;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className={depth === 0 ? 'mb-2' : 'mr-2 border-r border-pink-100 pr-2'}>
+      <Link
+        href={'/products?category=' + category.slug}
+        onClick={onNavigate}
+        className={
+          'block rounded-lg px-2 py-1.5 transition-colors hover:bg-pink-50 hover:text-pink-900 ' +
+          (depth === 0 ? 'text-sm font-bold text-pink-900' : 'text-xs text-gray-600')
+        }
+      >
+        {category.name}
+      </Link>
+      {category.children.length > 0 && (
+        <div className={depth === 0 ? 'mt-1 space-y-1' : 'mt-1 space-y-1'}>
+          {category.children.map((child) => (
+            <DesktopCategoryBranch
+              key={child.id}
+              category={child}
+              depth={depth + 1}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MobileCategoryBranch({
+  category,
+  depth,
+  onNavigate,
+}: {
+  category: CategoryNode;
+  depth: number;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className={depth > 0 ? 'mr-3 border-r border-pink-100 pr-2' : ''}>
+      <MobileLink
+        href={'/products?category=' + category.slug}
+        active={false}
+        onClick={onNavigate}
+        strong={depth === 0}
+        compact={depth > 0}
+      >
+        {category.name}
+      </MobileLink>
+      {category.children.map((child) => (
+        <MobileCategoryBranch
+          key={child.id}
+          category={child}
+          depth={depth + 1}
+          onNavigate={onNavigate}
+        />
+      ))}
+    </div>
   );
 }
 
