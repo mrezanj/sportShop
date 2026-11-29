@@ -125,6 +125,13 @@ def add_inventory_document_item(
     if document.document_type not in valid_types:
         raise ValidationError("Invalid inventory document type.")
 
+    if document.document_type == "purchase" and (
+        unit_cost is None or unit_cost <= 0
+    ):
+        raise ValidationError(
+            "Purchase items require a unit cost greater than zero."
+        )
+
     if quantity <= 0:
         raise ValidationError("Quantity must be greater than zero.")
 
@@ -253,6 +260,13 @@ def submit_inventory_document(*, user, document_id):
     seen_new_batches = set()
 
     for item in items:
+        if document.document_type == "purchase" and (
+            item.unit_cost is None or item.unit_cost <= 0
+        ):
+            raise ValidationError(
+                "Purchase items require a unit cost greater than zero."
+            )
+
         if item.direction not in {"inbound", "outbound"}:
             raise ValidationError("Invalid operation direction.")
 
