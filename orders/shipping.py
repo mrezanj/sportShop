@@ -267,22 +267,26 @@ def calculate_shipping(
         * _decimal(rate.additional_weight_cost)
     )
 
-    # هر قانون ابعاد در هر سفارش حداکثر یک بار اعمال می‌شود؛
-    # قوانین طول، عرض و ارتفاع و هزینه اضافه وزن با یکدیگر جمع می‌شوند.
+    # هزینه هر قانون ابعاد به تعداد واحدهای واجد شرط اعمال می‌شود؛
+    # قوانین ابعاد و هزینه اضافه وزن با یکدیگر جمع می‌شوند.
     dimension_surcharges = []
     for rule in rate.dimension_surcharge_rules.filter(is_active=True):
         field_name = f"shipping_{rule.dimension}_cm"
-        triggered = any(
-            getattr(item["variant"], field_name) is not None
-            and getattr(item["variant"], field_name) > rule.threshold_cm
+        qualifying_quantity = sum(
+            int(item["quantity"])
             for item in items
+            if getattr(item["variant"], field_name) is not None
+            and getattr(item["variant"], field_name) > rule.threshold_cm
         )
-        if triggered:
+        if qualifying_quantity:
             dimension_surcharges.append({
                 "rule_id": rule.id,
                 "dimension": rule.dimension,
                 "threshold_cm": str(rule.threshold_cm),
-                "surcharge_cost": _decimal(rule.surcharge_cost),
+                "quantity": qualifying_quantity,
+                "surcharge_cost": (
+                    _decimal(rule.surcharge_cost) * qualifying_quantity
+                ),
             })
 
     dimension_surcharge_cost = sum(
