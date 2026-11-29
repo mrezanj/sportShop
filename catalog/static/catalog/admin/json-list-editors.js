@@ -70,6 +70,7 @@
       valueInput.setAttribute("aria-label", "مقدار ویژگی");
       valueInput.dataset.originalType = originalType;
       valueInput.dataset.originalValue = originalValue;
+      valueInput.dataset.originalText = value;
       const remove = element("button", styles.remove, "حذف");
       remove.type = "button";
       remove.addEventListener("click", () => {
@@ -110,7 +111,7 @@
           return;
         }
         let parsedValue = value;
-        if (value === inputs[1].defaultValue && inputs[1].dataset.originalValue) {
+        if (value === inputs[1].dataset.originalText && inputs[1].dataset.originalValue) {
           try { parsedValue = JSON.parse(inputs[1].dataset.originalValue); } catch (_) {}
         }
         result[key] = parsedValue;
