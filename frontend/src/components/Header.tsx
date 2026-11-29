@@ -203,16 +203,30 @@ export default function Header({ categories }: { categories: Category[] }) {
             <label className="relative block">
               <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
               <input
-                type="search"
+                type="text"
                 name="search"
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="جستجوی محصول، برند یا دسته‌بندی..."
-                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/80 py-2 pr-11 pl-4 text-sm text-slate-800 outline-none transition placeholder:text-gray-400 focus:border-slate-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
+                className="h-11 w-full rounded-xl border border-pink-200 bg-gray-50/80 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none transition placeholder:text-gray-400 focus:border-pink-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+              <button
+                type="submit"
+                aria-label="جستجو"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-pink-800 transition-colors hover:text-pink-950"
+              >
                 <SearchIcon />
-              </span>
+              </button>
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  aria-label="پاک کردن عبارت جستجو"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-pink-600 transition-colors hover:bg-pink-100 hover:text-pink-900"
+                >
+                  <CloseIcon />
+                </button>
+              )}
             </label>
           </form>
 
@@ -406,14 +420,30 @@ export default function Header({ categories }: { categories: Category[] }) {
                 <label className="sr-only" htmlFor="mobile-product-search">جستجوی محصولات</label>
                 <input
                   id="mobile-product-search"
-                  type="search"
+                  type="text"
                   name="search"
+                  value={searchTerm}
+                  onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="جستجوی محصول..."
-                  className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pr-10 pl-3 text-sm text-slate-800 outline-none focus:border-slate-400 focus:bg-white"
+                  className="h-11 w-full rounded-xl border border-pink-200 bg-gray-50 py-2 pr-11 pl-11 text-sm text-slate-800 outline-none focus:border-pink-400 focus:bg-white focus:ring-2 focus:ring-pink-100"
                 />
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <button
+                  type="submit"
+                  aria-label="جستجو"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-pink-800 transition-colors hover:text-pink-950"
+                >
                   <SearchIcon />
-                </span>
+                </button>
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    aria-label="پاک کردن عبارت جستجو"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-pink-600 transition-colors hover:bg-pink-100 hover:text-pink-900"
+                  >
+                    <CloseIcon />
+                  </button>
+                )}
               </form>
             </div>
 
