@@ -477,12 +477,13 @@ class ShippingCalculationTests(
             surcharge_cost=Decimal("30000"),
         )
 
-        result = self.calculate(self.method, self.city, variant)
+        result = self.calculate(self.method, self.city, variant, quantity=2)
 
-        self.assertEqual(result["snapshot"]["additional_weight_cost"], "10000")
-        self.assertEqual(result["snapshot"]["dimension_surcharge_cost"], "100000")
-        self.assertEqual(result["shipping_cost"], Decimal("160000"))
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "40000")
+        self.assertEqual(result["snapshot"]["dimension_surcharge_cost"], "200000")
+        self.assertEqual(result["shipping_cost"], Decimal("290000"))
         self.assertEqual(len(result["snapshot"]["dimension_surcharges"]), 2)
+        self.assertEqual(result["snapshot"]["dimension_surcharges"][0]["quantity"], 2)
 
     def test_snapshot_contains_city_and_rate_information(self):
         result = self.calculate(
