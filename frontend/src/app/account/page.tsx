@@ -25,6 +25,72 @@ function formatOrderDate(value: string) {
   });
 }
 
+const normalizeDigits = (value: string) => value
+  .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+  .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+
+const jalaliDateToIso = (value: string): string | null => {
+  const normalized = normalizeDigits(value.trim()).replace(/-/g, '/');
+  const match = /^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/.exec(normalized);
+  if (!match) return null;
+
+  const [year, month, day] = match.slice(1).map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return null;
+
+  const formatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
+    year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC',
+  });
+  const getJalaliParts = (date: Date) => {
+    const parts = Object.fromEntries(
+      formatter.formatToParts(date).map(part => [part.type, part.value]),
+    );
+    return {
+      year: Number(parts.year),
+      month: Number(parts.month),
+      day: Number(parts.day),
+    };
+  };
+  const findYearStart = (jalaliYear: number): Date | null => {
+    const approximate = Date.UTC(jalaliYear + 621, 2, 19);
+    for (let offset = -2; offset <= 3; offset += 1) {
+      const candidate = new Date(approximate + offset * 86400000);
+      const parts = getJalaliParts(candidate);
+      if (parts.year === jalaliYear && parts.month === 1 && parts.day === 1) {
+        return candidate;
+      }
+    }
+    return null;
+  };
+
+  const yearStart = findYearStart(year);
+  const nextYearStart = findYearStart(year + 1);
+  if (!yearStart || !nextYearStart) return null;
+
+  const yearLength = Math.round((nextYearStart.getTime() - yearStart.getTime()) / 86400000);
+  const monthLength = month <= 6 ? 31 : month <= 11 ? 30 : yearLength - 336;
+  if (day > monthLength) return null;
+
+  const daysBeforeMonth = month <= 6
+    ? (month - 1) * 31
+    : 186 + (month - 7) * 30;
+  const result = new Date(yearStart.getTime() + (daysBeforeMonth + day - 1) * 86400000);
+  const parts = getJalaliParts(result);
+  if (parts.year !== year || parts.month !== month || parts.day !== day) return null;
+
+  return result.toISOString().slice(0, 10);
+};
+
+const isoToJalaliDate = (value: string) => {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(value);
+  if (!match) return '';
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  const parts = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return `${values.year}/${values.month}/${values.day}`;
+};
+
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800 border-amber-200',
   paid: 'bg-blue-100 text-blue-800 border-blue-200',
@@ -46,6 +112,7 @@ export default function AccountPage() {
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [birthDate, setBirthDate] = useState('');
+  const [birthDateInput, setBirthDateInput] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [profileLoading, setProfileLoading] = useState(true);
@@ -64,6 +131,12 @@ export default function AccountPage() {
 
     if (!token) return;
 
+    if (birthDateInput.trim() && !birthDate) {
+      setProfileError('تاریخ تولد معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید.');
+      setProfileSuccess(null);
+      return;
+    }
+
     setProfileSaving(true);
     setProfileError(null);
     setProfileSuccess(null);
@@ -75,6 +148,7 @@ export default function AccountPage() {
       );
       setProfile(updatedProfile);
       setBirthDate(updatedProfile.birth_date ?? '');
+      setBirthDateInput(updatedProfile.birth_date ? isoToJalaliDate(updatedProfile.birth_date) : '');
       setFirstName(updatedProfile.first_name ?? '');
       setLastName(updatedProfile.last_name ?? '');
       window.dispatchEvent(new Event('profile-updated'));
@@ -106,6 +180,7 @@ export default function AccountPage() {
       .then((data) => {
         setProfile(data);
         setBirthDate(data.birth_date ?? '');
+        setBirthDateInput(data.birth_date ? isoToJalaliDate(data.birth_date) : '');
         setFirstName(data.first_name ?? '');
         setLastName(data.last_name ?? '');
       })
@@ -222,11 +297,19 @@ export default function AccountPage() {
 
               <input
                 id="birth-date"
-                type="date"
-                value={birthDate}
+                type="text"
+                inputMode="numeric"
+                dir="ltr"
+                placeholder="۱۴۰۵/۰۹/۰۸"
+                value={birthDateInput}
                 onChange={(event) => {
-                  setBirthDate(event.target.value);
-                  setProfileError(null);
+                  const value = event.target.value;
+                  const isoDate = value.trim() ? jalaliDateToIso(value) : '';
+                  setBirthDateInput(value);
+                  setBirthDate(isoDate ?? '');
+                  setProfileError(value.trim() && !isoDate
+                    ? 'تاریخ شمسی معتبر نیست. قالب صحیح سال/ماه/روز است.'
+                    : null);
                   setProfileSuccess(null);
                 }}
                 disabled={profileLoading || profileSaving}
@@ -234,7 +317,7 @@ export default function AccountPage() {
               />
 
               <p className="text-xs text-gray-500 mt-2">
-                تاریخ تولد را به میلادی وارد کنید. در صورت نداشتن محدودیت سنی
+                تاریخ را شمسی و به‌صورت سال/ماه/روز وارد کنید. در صورت نداشتن محدودیت سنی
                 برای محصولات، ثبت آن الزامی نیست.
               </p>
             </div>
