@@ -148,14 +148,71 @@ export default function Header({ categories }: { categories: Category[] }) {
             <MenuIcon />
           </button>
 
-          <Link href="/" className="flex flex-shrink-0 items-center" aria-label="صفحه اصلی مادوان">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/logo.png"
-              alt="مادوان | Madone"
-              className="h-12 w-auto max-w-[150px] object-contain sm:h-14 sm:max-w-[178px]"
-            />
-          </Link>
+          <div dir="rtl" className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+            {loading ? (
+              <span className="px-2 text-xs text-gray-400">...</span>
+            ) : isAuthenticated && user ? (
+              <div className="hidden items-center gap-1 sm:flex">
+                <Link
+                  href="/account"
+                  className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-pink-50 hover:text-pink-900"
+                >
+                  <span className="h-2 w-2 flex-shrink-0 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" aria-label="وضعیت آنلاین" />
+                  <span className="truncate">{profileName || 'حساب کاربری'}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="rounded-lg px-2 py-2 text-xs text-gray-500 transition-colors hover:bg-red-50 hover:text-red-700"
+                >
+                  خروج
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-pink-800 transition-colors hover:bg-pink-50 sm:inline-flex"
+              >
+                ورود / ثبت‌نام
+              </Link>
+            )}
+
+            <Link
+              href="/cart"
+              className="relative inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-br from-pink-800 to-pink-900 px-3 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-11 sm:px-4"
+              aria-label={'سبد خرید، ' + totalItems + ' کالا'}
+            >
+              <CartIcon />
+              <span className="hidden text-sm font-bold sm:inline">سبد خرید</span>
+              {totalItems > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#fffafc] bg-emerald-500 px-1 text-[10px] font-extrabold text-white shadow-md">
+                  {totalItems.toLocaleString('fa-IR')}
+                </span>
+              )}
+            </Link>
+          </div>
+
+          <form
+            action="/products"
+            method="get"
+            role="search"
+            dir="rtl" className="mx-auto hidden min-w-[220px] max-w-[360px] flex-1 md:block"
+          >
+            <label className="relative block">
+              <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
+              <input
+                type="search"
+                name="search"
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+                placeholder="جستجوی محصول، برند یا دسته‌بندی..."
+                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/80 py-2 pr-11 pl-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <SearchIcon />
+              </span>
+            </label>
+          </form>
 
           <nav dir="rtl" className="hidden flex-shrink-0 items-center gap-3 whitespace-nowrap text-[13px] font-medium xl:flex 2xl:gap-4">
             <NavLink href="/products" active={pathname === '/products'} compact>همه محصولات</NavLink>
@@ -169,7 +226,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
                   (openMenu === 'brands' || pathname.startsWith('/brands')
                     ? 'is-active font-bold text-pink-950'
-                    : 'text-gray-700')
+                    : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
                 }
               >
                 برندها
@@ -302,71 +359,16 @@ export default function Header({ categories }: { categories: Category[] }) {
             )}
           </nav>
 
-          <form
-            action="/products"
-            method="get"
-            role="search"
-            dir="rtl" className="mx-auto hidden min-w-[220px] max-w-[360px] flex-1 md:block"
-          >
-            <label className="relative block">
-              <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
-              <input
-                type="search"
-                name="search"
-                value={searchTerm}
-                onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="جستجوی محصول، برند یا دسته‌بندی..."
-                className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/80 py-2 pr-11 pl-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-pink-300 focus:bg-white focus:ring-2 focus:ring-pink-100"
-              />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <SearchIcon />
-              </span>
-            </label>
-          </form>
+          <Link href="/" className="group flex flex-shrink-0 items-center rounded-xl transition-transform duration-200 hover:scale-[1.04] hover:drop-shadow-[0_5px_8px_rgba(157,23,77,0.18)] active:scale-[0.98]" aria-label="صفحه اصلی مادوان">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="مادوان | Madone"
+              className="h-12 w-auto max-w-[150px] object-contain transition-transform duration-200 sm:h-14 sm:max-w-[178px]"
+            />
+          </Link>
 
-          <div dir="rtl" className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
-            {loading ? (
-              <span className="px-2 text-xs text-gray-400">...</span>
-            ) : isAuthenticated && user ? (
-              <div className="hidden items-center gap-1 sm:flex">
-                <Link
-                  href="/account"
-                  className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-pink-50 hover:text-pink-900"
-                >
-                  <span className="h-2 w-2 flex-shrink-0 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" aria-label="وضعیت آنلاین" />
-                  <span className="truncate">{profileName || 'حساب کاربری'}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="rounded-lg px-2 py-2 text-xs text-gray-500 transition-colors hover:bg-red-50 hover:text-red-700"
-                >
-                  خروج
-                </button>
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-pink-800 transition-colors hover:bg-pink-50 sm:inline-flex"
-              >
-                ورود / ثبت‌نام
-              </Link>
-            )}
 
-            <Link
-              href="/cart"
-              className="relative inline-flex h-10 items-center gap-2 rounded-xl bg-gradient-to-br from-pink-800 to-pink-900 px-3 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-11 sm:px-4"
-              aria-label={'سبد خرید، ' + totalItems + ' کالا'}
-            >
-              <CartIcon />
-              <span className="hidden text-sm font-bold sm:inline">سبد خرید</span>
-              {totalItems > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#fffafc] bg-emerald-500 px-1 text-[10px] font-extrabold text-white shadow-md">
-                  {totalItems.toLocaleString('fa-IR')}
-                </span>
-              )}
-            </Link>
-          </div>
         </div>
 
 
