@@ -1,6 +1,7 @@
 from decimal import Decimal
 from uuid import uuid4
 
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -359,16 +360,8 @@ class ShippingCalculationTests(
         self.rate.included_weight_grams = None
         self.rate.additional_weight_step_grams = 500
         self.rate.additional_weight_cost = Decimal("10000")
-        self.rate.save(update_fields=[
-            "included_weight_grams",
-            "additional_weight_step_grams",
-            "additional_weight_cost",
-        ])
-
-        heavy_variant = self.create_product_variant(weight=5000)
-
-        with self.assertRaises(ShippingCalculationError):
-            self.calculate(self.method, self.city, heavy_variant)
+        with self.assertRaises(ValidationError):
+            self.rate.full_clean()
 
     def test_cold_shipping_cost_is_added_once_per_order(self):
         self.rate.included_weight_grams = 5000
