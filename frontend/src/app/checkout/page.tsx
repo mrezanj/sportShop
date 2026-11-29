@@ -703,14 +703,14 @@ export default function CheckoutPage() {
                 </span>
               </div>
 
-              {preview && (preview.shipping.additional_weight_cost > 0 || preview.shipping.dimension_surcharge_cost > 0) && (
+              {preview && !preview.shipping.is_free && (preview.shipping.additional_weight_cost > 0 || preview.shipping.dimension_surcharge_cost > 0) && (
                 <div className="space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
                   {preview.shipping.additional_weight_cost > 0 && (
                     <div className="flex justify-between"><span>هزینه اضافه وزن</span><span>{formatPrice(preview.shipping.additional_weight_cost)} تومان</span></div>
                   )}
                   {preview.shipping.dimension_surcharges.map(rule => (
                     <div key={rule.rule_id} className="flex justify-between gap-2">
-                      <span>{({length:'طول',width:'عرض',height:'ارتفاع'} as const)[rule.dimension]} بیشتر از {rule.threshold_cm} سانتی‌متر</span>
+                      <span>{({length:'طول',width:'عرض',height:'ارتفاع'} as const)[rule.dimension]} بیشتر از {rule.threshold_cm} سانتی‌متر ({rule.quantity} عدد)</span>
                       <span className="whitespace-nowrap">{formatPrice(Number(rule.surcharge_cost))} تومان</span>
                     </div>
                   ))}
