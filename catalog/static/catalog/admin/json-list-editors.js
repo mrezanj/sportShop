@@ -122,6 +122,14 @@
       field.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
+    field.form?.addEventListener("submit", event => {
+      sync();
+      if (!error.hidden) {
+        event.preventDefault();
+        error.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
     add.addEventListener("click", () => {
       const row = addRow();
       row.querySelector("input").focus();
