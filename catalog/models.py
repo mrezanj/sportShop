@@ -313,21 +313,6 @@ class ProductVariant(models.Model):
                 name="variant_price_positive",
             ),
             models.CheckConstraint(
-                condition=(
-                    Q(
-                        shipping_length_cm__isnull=True,
-                        shipping_width_cm__isnull=True,
-                        shipping_height_cm__isnull=True,
-                    )
-                    | Q(
-                        shipping_length_cm__isnull=False,
-                        shipping_width_cm__isnull=False,
-                        shipping_height_cm__isnull=False,
-                    )
-                ),
-                name="variant_shipping_dimensions_all_or_none",
-            ),
-            models.CheckConstraint(
                 condition=Q(special_packaging_cost__gte=0),
                 name="variant_special_packaging_cost_nonnegative",
             ),
