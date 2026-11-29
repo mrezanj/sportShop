@@ -496,7 +496,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             <div className="flex-shrink-0 border-t border-[#D98BA9]/45 p-4">
               {isAuthenticated && user ? (
                 <div className="space-y-3">
-                  <Link href="/account" onClick={() => setMenuOpen(false)} className="flex justify-center rounded-xl border border-[#E8A6BF]/70 bg-[#FCE8EF]/90 px-3 py-3 text-center text-sm font-bold text-[#71364F] shadow-sm transition-all hover:border-[#D85B8D] hover:bg-[#E9A0BA] hover:text-[#682442]">
+                  <Link href="/account" onClick={() => setMenuOpen(false)} className="flex justify-center rounded-xl border border-[#E8A6BF]/70 bg-[#FCE8EF]/90 px-3 py-3 text-center text-sm font-bold text-[#71364F] shadow-sm transition-all hover:border-[#A92F68] hover:bg-gradient-to-r hover:from-[#B83270] hover:to-[#D85B91] hover:text-white hover:shadow-md">
                     {profileName || user.mobile}
                   </Link>
                   <button
