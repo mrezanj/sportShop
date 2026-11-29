@@ -125,14 +125,14 @@ export default function Header({ categories }: { categories: Category[] }) {
     <>
       <header
         ref={headerRef}
-        className="site-header sticky top-0 z-40 border-b border-pink-100 bg-white/95 shadow-[var(--shadow-header)] backdrop-blur-md"
+        className="site-header sticky top-0 z-40 border-b border-[#f0dce5] bg-[#fffafc]/95 shadow-[var(--shadow-header)] backdrop-blur-md"
       >
         {/* Main row: brand, working product search, and customer actions */}
-        <div className="container mx-auto flex min-h-[68px] items-center gap-3 px-3 py-2 sm:px-4 lg:gap-5">
+        <div className="container mx-auto flex min-h-[76px] items-center gap-2 px-3 py-2 sm:px-4 lg:gap-3 2xl:gap-4">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-colors hover:bg-pink-50 lg:hidden"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl text-pink-900 transition-colors hover:bg-pink-50 xl:hidden"
             aria-label="باز کردن منو"
             aria-expanded={menuOpen}
           >
@@ -144,15 +144,121 @@ export default function Header({ categories }: { categories: Category[] }) {
             <img
               src="/logo.png"
               alt="مادوان | Madone"
-              className="h-10 w-auto max-w-[132px] object-contain sm:h-12 sm:max-w-[155px]"
+              className="h-12 w-auto max-w-[150px] object-contain sm:h-14 sm:max-w-[178px]"
             />
           </Link>
+
+          <nav className="hidden flex-shrink-0 items-center gap-0.5 whitespace-nowrap text-[12px] font-medium xl:flex 2xl:gap-1">
+            <NavLink href="/" active={pathname === '/'} compact>خانه</NavLink>
+            <NavLink href="/products" active={pathname === '/products'} compact>همه محصولات</NavLink>
+            <NavLink href="/brands" active={pathname.startsWith('/brands')} compact>برندها</NavLink>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('categories')}
+                aria-expanded={openMenu === 'categories'}
+                aria-haspopup="true"
+                className={
+                  'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  (openMenu === 'categories'
+                    ? 'bg-pink-50 font-bold text-pink-900'
+                    : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
+                }
+              >
+                دسته‌بندی کالاها
+                <ChevronIcon rotated={openMenu === 'categories'} />
+              </button>
+
+              {openMenu === 'categories' && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-[min(760px,85vw)] rounded-2xl border border-pink-100 bg-white p-5 text-right shadow-2xl">
+                  <div className="mb-4 flex items-center justify-between border-b border-pink-100 pb-3">
+                    <div>
+                      <p className="font-bold text-pink-950">دسته‌بندی محصولات</p>
+                      <p className="mt-1 text-xs text-gray-500">دسته موردنظر را انتخاب کنید</p>
+                    </div>
+                    <Link href="/products" onClick={closeMenus} className="text-xs font-bold text-pink-800 hover:text-pink-950">
+                      مشاهده همه محصولات
+                    </Link>
+                  </div>
+                  {categoryGroups.length > 0 ? (
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
+                      {categoryGroups.map((group) => (
+                        <div key={group.id} className="min-w-0">
+                          <DesktopCategoryBranch category={group} depth={0} onNavigate={closeMenus} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="py-6 text-center text-sm text-gray-500">دسته‌بندی فعالی ثبت نشده است.</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => toggleMenu('services')}
+                aria-expanded={openMenu === 'services'}
+                aria-haspopup="true"
+                className={
+                  'inline-flex h-9 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  (openMenu === 'services'
+                    ? 'bg-pink-50 font-bold text-pink-900'
+                    : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
+                }
+              >
+                خدمات مادوان
+                <ChevronIcon rotated={openMenu === 'services'} />
+              </button>
+              {openMenu === 'services' && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] rounded-2xl border border-pink-100 bg-white p-3 text-right shadow-2xl">
+                  <p className="px-3 pb-2 pt-1 text-xs font-bold text-pink-900">امکانات در حال توسعه</p>
+                  {futureServices.map((service) => (
+                    <div key={service.title} className="flex items-start justify-between gap-3 rounded-xl px-3 py-3">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800">{service.title}</p>
+                        <p className="mt-1 text-xs text-gray-500">{service.description}</p>
+                      </div>
+                      <span className="mt-0.5 flex-shrink-0 rounded-full bg-pink-50 px-2 py-1 text-[10px] font-semibold text-pink-700">به‌زودی</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {(user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => toggleMenu('management')}
+                  aria-expanded={openMenu === 'management'}
+                  aria-haspopup="true"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-gray-600 transition-colors hover:bg-gray-50 hover:text-pink-900"
+                >
+                  مدیریت
+                  <ChevronIcon rotated={openMenu === 'management'} />
+                </button>
+                {openMenu === 'management' && (
+                  <div className="absolute right-0 top-full z-50 mt-2 min-w-[210px] rounded-xl border border-pink-100 bg-white p-2 text-right shadow-xl">
+                    {user?.can_manage_staff && (
+                      <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-900">مدیریت کارکنان</Link>
+                    )}
+                    {(user?.is_superuser || user?.is_employee) && (
+                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-900">پنل انبار</Link>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </nav>
 
           <form
             action="/products"
             method="get"
             role="search"
-            className="mx-auto hidden min-w-0 max-w-2xl flex-1 md:block"
+            className="mx-auto hidden min-w-0 max-w-[360px] flex-1 md:block"
           >
             <label className="relative block">
               <span className="sr-only">جستجوی محصول، برند یا دسته‌بندی</span>
@@ -177,9 +283,10 @@ export default function Header({ categories }: { categories: Category[] }) {
               <div className="hidden items-center gap-1 sm:flex">
                 <Link
                   href="/account"
-                  className="max-w-[150px] truncate rounded-lg px-3 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-pink-50 hover:text-pink-900"
+                  className="inline-flex max-w-[150px] items-center gap-2 truncate rounded-lg px-2 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-pink-50 hover:text-pink-900"
                 >
-                  {profileName || 'حساب کاربری'}
+                  <span className="h-2 w-2 flex-shrink-0 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" aria-label="وضعیت آنلاین" />
+                  <span className="truncate">{profileName || 'حساب کاربری'}</span>
                 </Link>
                 <button
                   type="button"
@@ -206,7 +313,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               <CartIcon />
               <span className="hidden text-sm font-bold sm:inline">سبد خرید</span>
               {totalItems > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-white px-1 text-[10px] font-extrabold text-pink-900 shadow">
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#fffafc] bg-emerald-500 px-1 text-[10px] font-extrabold text-white shadow-md">
                   {totalItems.toLocaleString('fa-IR')}
                 </span>
               )}
@@ -214,131 +321,12 @@ export default function Header({ categories }: { categories: Category[] }) {
           </div>
         </div>
 
-        {/* Compact navigation row: categories live inside one structured menu */}
-        <div className="hidden border-t border-pink-50 lg:block">
-          <nav className="container mx-auto flex h-11 items-center gap-1 px-4 text-[13px] font-medium">
-            <NavLink href="/" active={pathname === '/'}>خانه</NavLink>
-            <NavLink href="/products" active={pathname === '/products'}>همه محصولات</NavLink>
-            <NavLink href="/brands" active={pathname.startsWith('/brands')}>برندها</NavLink>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('categories')}
-                aria-expanded={openMenu === 'categories'}
-                aria-haspopup="true"
-                className={
-                  'inline-flex h-9 items-center gap-2 rounded-lg px-3 transition-colors ' +
-                  (openMenu === 'categories'
-                    ? 'bg-pink-50 font-bold text-pink-900'
-                    : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
-                }
-              >
-                دسته‌بندی کالاها
-                <ChevronIcon rotated={openMenu === 'categories'} />
-              </button>
-
-              {openMenu === 'categories' && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[min(760px,85vw)] rounded-2xl border border-pink-100 bg-white p-5 shadow-2xl">
-                  <div className="mb-4 flex items-center justify-between border-b border-pink-100 pb-3">
-                    <div>
-                      <p className="font-bold text-pink-950">دسته‌بندی محصولات</p>
-                      <p className="mt-1 text-xs text-gray-500">دسته موردنظر را انتخاب کنید</p>
-                    </div>
-                    <Link
-                      href="/products"
-                      onClick={closeMenus}
-                      className="text-xs font-bold text-pink-800 hover:text-pink-950"
-                    >
-                      مشاهده همه محصولات
-                    </Link>
-                  </div>
-
-                  {categoryGroups.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
-                      {categoryGroups.map((group) => (
-                        <div key={group.id} className="min-w-0">
-                          <DesktopCategoryBranch category={group} depth={0} onNavigate={closeMenus} />
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="py-6 text-center text-sm text-gray-500">دسته‌بندی فعالی ثبت نشده است.</p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu('services')}
-                aria-expanded={openMenu === 'services'}
-                aria-haspopup="true"
-                className={
-                  'inline-flex h-9 items-center gap-2 rounded-lg px-3 transition-colors ' +
-                  (openMenu === 'services'
-                    ? 'bg-pink-50 font-bold text-pink-900'
-                    : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
-                }
-              >
-                خدمات مادوان
-                <ChevronIcon rotated={openMenu === 'services'} />
-              </button>
-
-              {openMenu === 'services' && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[340px] rounded-2xl border border-pink-100 bg-white p-3 shadow-2xl">
-                  <p className="px-3 pb-2 pt-1 text-xs font-bold text-pink-900">امکانات در حال توسعه</p>
-                  {futureServices.map((service) => (
-                    <div key={service.title} className="flex items-start justify-between gap-3 rounded-xl px-3 py-3">
-                      <div>
-                        <p className="text-sm font-semibold text-gray-800">{service.title}</p>
-                        <p className="mt-1 text-xs text-gray-500">{service.description}</p>
-                      </div>
-                      <span className="mt-0.5 flex-shrink-0 rounded-full bg-pink-50 px-2 py-1 text-[10px] font-semibold text-pink-700">
-                        به‌زودی
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {(user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => toggleMenu('management')}
-                  aria-expanded={openMenu === 'management'}
-                  aria-haspopup="true"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-gray-600 transition-colors hover:bg-gray-50 hover:text-pink-900"
-                >
-                  مدیریت
-                  <ChevronIcon rotated={openMenu === 'management'} />
-                </button>
-                {openMenu === 'management' && (
-                  <div className="absolute right-0 top-full z-50 mt-2 min-w-[210px] rounded-xl border border-pink-100 bg-white p-2 shadow-xl">
-                    {user?.can_manage_staff && (
-                      <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-900">
-                        مدیریت کارکنان
-                      </Link>
-                    )}
-                    {(user?.is_superuser || user?.is_employee) && (
-                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-900">
-                        پنل انبار
-                      </Link>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </nav>
-        </div>
       </header>
 
       {/* Mobile navigation drawer */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <button
             type="button"
             className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
@@ -525,16 +513,18 @@ function NavLink({
   href,
   active,
   children,
+  compact = false,
 }: {
   href: string;
   active: boolean;
   children: React.ReactNode;
+  compact?: boolean;
 }) {
   return (
     <Link
       href={href}
       className={
-        'inline-flex h-9 items-center rounded-lg px-3 transition-colors ' +
+        'inline-flex h-9 items-center rounded-lg transition-colors ' + (compact ? 'px-2' : 'px-3') +
         (active ? 'bg-pink-50 font-bold text-pink-900' : 'text-gray-700 hover:bg-pink-50 hover:text-pink-900')
       }
     >
