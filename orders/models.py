@@ -229,7 +229,8 @@ class ShippingSurchargeRule(models.Model):
         max_digits=12,
         decimal_places=0,
         validators=[MinValueValidator(0)],
-        verbose_name="هزینه اضافه (تومان)",
+        verbose_name="هزینه اضافه هر واحد (تومان)",
+        help_text="این مبلغ برای هر واحد محصولی که از حد بُعد تعیین‌شده عبور کند، اضافه می‌شود.",
     )
     is_active = models.BooleanField(default=True, verbose_name="فعال")
 
