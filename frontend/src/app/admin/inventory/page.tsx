@@ -42,6 +42,18 @@ const ACTION_LABELS: Record<string, string> = {
   created: 'ایجاد سند', submitted: 'ارسال برای بررسی', reviewed: 'بررسی حسابدار',
   approved: 'تأیید نهایی', rejected: 'رد سند', cancelled: 'لغو سند',
 };
+const INVENTORY_TEXT_LABELS: Record<string, string> = {
+  'Online order sale': 'فروش آنلاین سفارش',
+  'Automatically generated after successful payment.': 'ایجاد خودکار پس از پرداخت موفق سفارش.',
+  'Online sale document created automatically.': 'سند فروش آنلاین به‌صورت خودکار ایجاد شد.',
+  'Online sale document approved automatically.': 'سند فروش آنلاین به‌صورت خودکار تأیید شد.',
+};
+const displayInventoryText = (value: string | null | undefined) => {
+  const text = value?.trim() ?? '';
+  return INVENTORY_TEXT_LABELS[text] ?? text;
+};
+const displayActorType = (value: string) => value === 'system' ? 'سیستم' : value === 'user' ? 'کاربر' : value;
+
 const number = (value: number) => new Intl.NumberFormat('fa-IR').format(value);
 const date = (value: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
   year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -496,7 +508,7 @@ export default function InventoryDashboardPage() {
             </form>
           </section>}
           <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[820px] text-sm"><thead><tr className="border-b text-right text-gray-500"><th className="p-3">SKU / کالا</th><th className="p-3">بچ</th><th className="p-3">جهت</th><th className="p-3">تعداد</th><th className="p-3">بهای واحد</th><th className="p-3">تاریخ انقضا</th><th className="p-3">توضیحات ردیف</th>{canEditDraft&&<th className="p-3">عملیات</th>}</tr></thead>
-            <tbody>{selected.items.map(item=><tr key={item.id} className="border-b border-gray-50"><td className="p-3"><strong>{item.sku}</strong><span className="block text-xs text-gray-500">{item.product_name}</span></td><td className="p-3">{item.batch_number || item.new_batch_number || 'بدون بچ'}</td><td className="p-3">{item.direction==='inbound'?'ورودی':'خروجی'}</td><td className="p-3 tabular-nums">{number(item.quantity)}</td><td className="p-3 tabular-nums">{item.unit_cost===null?'—':number(Number(item.unit_cost))}</td><td className="p-3">{dateOnly(item.batch_expiration_date ?? item.new_batch_expiration_date)}</td><td className="p-3 whitespace-pre-wrap">{item.reason?.trim() || '—'}</td>{canEditDraft&&<td className="p-3"><button disabled={saving} onClick={()=>void removeItem(item.id)} className="font-bold text-red-700 disabled:opacity-40">حذف</button></td>}</tr>)}</tbody>
+            <tbody>{selected.items.map(item=><tr key={item.id} className="border-b border-gray-50"><td className="p-3"><strong>{item.sku}</strong><span className="block text-xs text-gray-500">{item.product_name}</span></td><td className="p-3">{item.batch_number || item.new_batch_number || 'بدون بچ'}</td><td className="p-3">{item.direction==='inbound'?'ورودی':'خروجی'}</td><td className="p-3 tabular-nums">{number(item.quantity)}</td><td className="p-3 tabular-nums">{item.unit_cost===null?'—':number(Number(item.unit_cost))}</td><td className="p-3">{dateOnly(item.batch_expiration_date ?? item.new_batch_expiration_date)}</td><td className="p-3 whitespace-pre-wrap">{displayInventoryText(item.reason) || '—'}</td>{canEditDraft&&<td className="p-3"><button disabled={saving} onClick={()=>void removeItem(item.id)} className="font-bold text-red-700 disabled:opacity-40">حذف</button></td>}</tr>)}</tbody>
           </table>{!selected.items.length&&<p className="py-6 text-center text-sm text-gray-500">هنوز کالایی به سند اضافه نشده است.</p>}</div>
           {(canEditDraft || canReview || canApprove || canReject) && <section className="mt-6 rounded-xl border border-pink-200 bg-pink-50/70 p-4"><h3 className="font-bold">اقدام روی سند</h3>
             {(canReview || canApprove || canReject) && <div className="mt-3"><label className="mb-1 block text-xs text-gray-600">یادداشت بررسی / دلیل رد</label><textarea rows={2} value={workflowNote} onChange={e=>setWorkflowNote(e.target.value)} className={inputClass} placeholder="برای رد سند، توضیح الزامی است." /></div>}
@@ -507,7 +519,7 @@ export default function InventoryDashboardPage() {
               {canReject && <button disabled={saving} onClick={()=>void runWorkflow('reject')} className="rounded-xl bg-red-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40">رد سند</button>}
             </div>
           </section>}
-          <div className="mt-7"><h3 className="text-lg font-bold">تاریخچه اقدامات</h3><div className="mt-3 space-y-3">{history.map(event=><div key={event.id} className="flex gap-3 border-r-2 border-pink-200 pr-4"><div className="min-w-0"><p className="font-bold text-gray-800">{ACTION_LABELS[event.action] ?? event.action}</p><p className="text-xs text-gray-500">{event.actor_display ?? event.actor_username ?? event.actor_type}{event.actor_role ? ` — ${event.actor_role}` : ''} · {date(event.created_at)}</p>{event.note && <p className="mt-1 text-sm text-gray-600">{event.note}</p>}</div></div>)}{!history.length && <p className="text-sm text-gray-500">برای این سند هنوز رویداد تاریخچه‌ای ثبت نشده است.</p>}</div></div>
+          <div className="mt-7"><h3 className="text-lg font-bold">تاریخچه اقدامات</h3><div className="mt-3 space-y-3">{history.map(event=><div key={event.id} className="flex gap-3 border-r-2 border-pink-200 pr-4"><div className="min-w-0"><p className="font-bold text-gray-800">{ACTION_LABELS[event.action] ?? event.action}</p><p className="text-xs text-gray-500">{event.actor_display ?? event.actor_username ?? displayActorType(event.actor_type)}{event.actor_role ? ` — ${event.actor_role}` : ''} · {date(event.created_at)}</p>{event.note && <p className="mt-1 text-sm text-gray-600">{displayInventoryText(event.note)}</p>}</div></div>)}{!history.length && <p className="text-sm text-gray-500">برای این سند هنوز رویداد تاریخچه‌ای ثبت نشده است.</p>}</div></div>
         </>}
       </div></div>}
     </main>
