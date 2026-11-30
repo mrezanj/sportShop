@@ -11,7 +11,7 @@ const FREE_SHIPPING_THRESHOLD = 4_000_000;
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart } =
+  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart, loading } =
     useCart();
 
   const vat = Math.round(totalPrice * VAT_RATE);
@@ -24,6 +24,10 @@ export default function CartPage() {
     }
     router.push('/checkout');
   };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-500" dir="rtl">در حال دریافت سبد خرید...</div>;
+  }
 
   if (items.length === 0) {
     return (
