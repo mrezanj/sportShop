@@ -72,12 +72,25 @@ function readGuestCart(): CartItem[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is CartItem =>
-      !!item && Number.isInteger(item.variantId) &&
-      Number.isInteger(item.quantity) && item.quantity > 0
-    );
+    return parsed.flatMap((item): CartItem[] => {
+      if (!item || typeof item !== 'object') return [];
+      const record = item as Partial<CartItem> & { variant_id?: number | string };
+      const variantId = Number(record.variantId ?? record.variant_id);
+      const quantity = Number(record.quantity);
+      if (!Number.isInteger(variantId) || variantId <= 0 ||
+          !Number.isInteger(quantity) || quantity <= 0) return [];
+      return [{ ...record, variantId, quantity } as CartItem];
+    });
   } catch {
     return [];
+  }
+}
+
+function writeGuestCart(items: CartItem[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch (error) {
+    console.error('Could not persist guest cart:', error);
   }
 }
 
@@ -160,14 +173,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await refreshServerCart(token);
       return;
     }
-    setItems((previous) => {
-      const existing = previous.find((item) => item.variantId === newItem.variantId);
-      if (existing) {
-        const quantity = Math.min(existing.quantity + 1, existing.stock);
-        return previous.map((item) => item.variantId === newItem.variantId ? { ...item, quantity } : item);
-      }
-      return [...previous, { ...newItem, quantity: 1 }];
-    });
+    const existing = items.find((item) => item.variantId === newItem.variantId);
+    const nextItems = existing
+      ? items.map((item) => item.variantId === newItem.variantId
+          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock) }
+          : item)
+      : [...items, { ...newItem, quantity: 1 }];
+    writeGuestCart(nextItems);
+    setItems(nextItems);
   };
 
   const removeItem = async (variantId: number) => {
@@ -178,7 +191,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await refreshServerCart(token);
       return;
     }
-    setItems((previous) => previous.filter((item) => item.variantId !== variantId));
+    const nextItems = items.filter((item) => item.variantId !== variantId);
+    writeGuestCart(nextItems);
+    setItems(nextItems);
   };
 
   const updateQuantity = async (variantId: number, quantity: number) => {
@@ -190,9 +205,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await refreshServerCart(token);
       return;
     }
-    setItems((previous) => previous.map((item) =>
+    const nextItems = items.map((item) =>
       item.variantId === variantId ? { ...item, quantity: Math.min(quantity, item.stock) } : item
-    ));
+    );
+    writeGuestCart(nextItems);
+    setItems(nextItems);
   };
 
   const clearCart = async () => {
@@ -201,6 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       await refreshServerCart(token);
       return;
     }
+    writeGuestCart([]);
     setItems([]);
   };
 
