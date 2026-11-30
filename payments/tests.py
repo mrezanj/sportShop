@@ -735,7 +735,8 @@ class PaymentFlowTests(TestCase):
         )
         self.assertEqual(mock_response.status_code, 302)
 
-        response = self.verify(order, payment.authority)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.verify(order, payment.authority)
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["success"])
