@@ -24,7 +24,7 @@ import {
 export default function CheckoutPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading, user, token } = useAuth();
-  const { items, totalPrice } = useCart();
+  const { items, totalPrice, loading: cartLoading } = useCart();
 
   const [provinces, setProvinces] = useState<Province[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -168,10 +168,10 @@ export default function CheckoutPage() {
 
   // Redirect if cart is empty.
   useEffect(() => {
-    if (!authLoading && items.length === 0 && !submitting) {
+    if (!authLoading && !cartLoading && items.length === 0 && !submitting) {
       router.push('/cart');
     }
-  }, [items.length, authLoading, router, submitting]);
+  }, [items.length, authLoading, cartLoading, router, submitting]);
 
   // Calculate the actual order amounts whenever cart or shipping selection changes.
   useEffect(() => {
@@ -348,7 +348,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (authLoading || items.length === 0) {
+  if (authLoading || cartLoading || items.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
         در حال بارگذاری...
