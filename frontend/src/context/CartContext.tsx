@@ -193,6 +193,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([]);
   };
 
+  const refreshCart = useCallback(async () => {
+    if (token) await refreshServerCart(token);
+  }, [token, refreshServerCart]);
+
   const getQuantityInCart = (variantId: number) =>
     items.find((item) => item.variantId === variantId)?.quantity ?? 0;
 
@@ -203,9 +207,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider value={{
       items, totalItems, totalPrice, loading,
       addItem, removeItem, updateQuantity, clearCart,
-      refreshCart: async () => {
-        if (token) await refreshServerCart(token);
-      },
+      refreshCart,
       getQuantityInCart,
     }}>
       {children}
