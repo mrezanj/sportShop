@@ -121,6 +121,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [token, authLoading]);
 
   useEffect(() => {
+    if (!token || authLoading) return;
+    const refresh = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshServerCart(token).catch((error) =>
+          console.error('Cart refresh failed:', error)
+        );
+      }
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [token, authLoading, refreshServerCart]);
+
+  useEffect(() => {
     if (loading || token) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, loading, token]);
