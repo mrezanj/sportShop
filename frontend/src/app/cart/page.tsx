@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 
@@ -13,6 +14,13 @@ export default function CartPage() {
   const { isAuthenticated } = useAuth();
   const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart, loading } =
     useCart();
+
+  const [actionError, setActionError] = useState<string | null>(null);
+  const runCartAction = async (action: () => Promise<void>) => {
+    setActionError(null);
+    try { await action(); }
+    catch (error) { setActionError(error instanceof Error ? error.message : 'به‌روزرسانی سبد خرید انجام نشد.'); }
+  };
 
   const vat = Math.round(totalPrice * VAT_RATE);
   const initialTotal = totalPrice + vat;
@@ -59,12 +67,14 @@ export default function CartPage() {
             سبد خرید ({totalItems.toLocaleString('fa-IR')} کالا)
           </h1>
           <button
-            onClick={clearCart}
+            onClick={() => void runCartAction(clearCart)}
             className="text-sm text-red-600 hover:text-red-800"
           >
             خالی کردن سبد
           </button>
         </div>
+
+        {actionError && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
 
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-3">
@@ -108,7 +118,7 @@ export default function CartPage() {
                     <div className="flex items-center border border-gray-200 rounded-lg bg-white">
                       <button
                         onClick={() =>
-                          updateQuantity(item.variantId, item.quantity - 1)
+                          void runCartAction(() => updateQuantity(item.variantId, item.quantity - 1))
                         }
                         className="w-8 h-8 hover:bg-gray-50 text-lg text-gray-800"
                       >
@@ -119,7 +129,7 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() =>
-                          updateQuantity(item.variantId, item.quantity + 1)
+                          void runCartAction(() => updateQuantity(item.variantId, item.quantity + 1))
                         }
                         disabled={item.quantity >= item.stock}
                         className="w-8 h-8 hover:bg-gray-50 text-lg text-gray-800 disabled:text-gray-300"
@@ -134,7 +144,7 @@ export default function CartPage() {
                         تومان
                       </p>
                       <button
-                        onClick={() => removeItem(item.variantId)}
+                        onClick={() => void runCartAction(() => removeItem(item.variantId))}
                         className="text-xs text-red-500 hover:text-red-700 mt-1"
                       >
                         حذف
