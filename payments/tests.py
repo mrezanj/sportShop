@@ -32,6 +32,7 @@ from payments.gateways import get_gateway
 from payments.models import Payment, Refund, MockGatewayTransaction, Invoice
 from payments.admin import PaymentAdmin, RefundAdmin
 from payments.views import mock_payment_page
+from cart.models import Cart, CartItem
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Event
 from inventory.models import (
@@ -718,6 +719,8 @@ class PaymentFlowTests(TestCase):
 
     def test_successful_payment_consumes_reservation_and_stock(self):
         order = self.create_order(quantity=2)
+        cart = Cart.objects.create(user=self.user)
+        CartItem.objects.create(cart=cart, variant=self.variant, quantity=3)
         reservation = StockReservation.objects.get(order=order)
 
         payment = self.start_payment(order)
@@ -766,6 +769,8 @@ class PaymentFlowTests(TestCase):
         self.assertEqual(reservation.status, "consumed")
         self.assertIsNotNone(reservation.consumed_at)
         self.assertEqual(self.get_batch_physical_quantity(), 3)
+        remaining_cart_item = CartItem.objects.get(cart=cart, variant=self.variant)
+        self.assertEqual(remaining_cart_item.quantity, 1)
 
     def test_gateway_success_after_reservation_expiry_keeps_payment_unknown(self):
         order = self.create_order(quantity=2)
