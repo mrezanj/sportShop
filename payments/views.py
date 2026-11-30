@@ -9,7 +9,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from catalog.models import ProductVariant
-from orders.models import Order, StockReservation
+from orders.models import Order, OrderItem, StockReservation
 from .models import Payment, MockGatewayTransaction
 from .gateways import get_gateway
 from .gateways.base import PaymentResult
