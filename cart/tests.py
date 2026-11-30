@@ -427,6 +427,79 @@ class CartAPITests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 2)
 
+    def test_guest_cart_merge_caps_existing_variant_at_available_stock(self):
+        self.add_item(quantity=3)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 3}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 5)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            5,
+        )
+
+    def test_guest_cart_merge_caps_one_variant_and_merges_other_items(self):
+        second_product = Product.objects.create(
+            name_fa="محصول دوم سبد",
+            slug="cart-product-second",
+            brand=self.brand,
+            category=self.category,
+            description="محصول آزمایشی دوم",
+        )
+        second_variant = ProductVariant.objects.create(
+            product=second_product,
+            price=Decimal("200000"),
+            stock=5,
+            shipping_weight_grams=1000,
+        )
+        second_batch = InventoryBatch.objects.create(
+            variant=second_variant,
+            batch_number="CART-TEST-BATCH-002",
+            created_by=self.user,
+        )
+        second_document = InventoryDocument.objects.create(
+            document_number="CART-TEST-DOC-002",
+            document_type="inbound",
+            created_by=self.user,
+        )
+        second_doc_item = InventoryDocumentItem.objects.create(
+            document=second_document,
+            variant=second_variant,
+            batch=second_batch,
+            quantity=5,
+            direction="inbound",
+        )
+        InventoryMovement.objects.create(
+            batch=second_batch,
+            document=second_document,
+            document_item=second_doc_item,
+            movement_type="inbound",
+            quantity_delta=5,
+            created_by=self.user,
+        )
+        self.add_item(quantity=4)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [
+                {"variant_id": self.variant.id, "quantity": 4},
+                {"variant_id": second_variant.id, "quantity": 2},
+            ]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 6)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            5,
+        )
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=second_variant).quantity,
+            2,
+        )
+
     def test_guest_cart_merge_rejects_inactive_or_unknown_variants(self):
         response = self.client.post(
             reverse("cart-merge"),
