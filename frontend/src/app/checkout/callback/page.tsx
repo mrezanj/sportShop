@@ -35,7 +35,11 @@ function CallbackContent() {
     verifyPayment(orderNumber, status, authority, token)
       .then(async (res) => {
         if (res.success) {
-          await clearCart();
+          try {
+            await clearCart();
+          } catch (cartError) {
+            console.error('Payment succeeded but cart cleanup failed:', cartError);
+          }
           setMessage('پرداخت با موفقیت انجام شد. در حال انتقال...');
           router.replace(
             `/checkout/success?order=${orderNumber}${
