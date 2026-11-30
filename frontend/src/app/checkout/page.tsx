@@ -11,7 +11,7 @@ import {
   fetchCities,
   fetchShippingMethods,
   fetchProfile,
-  createOrder,
+  createCartOrder,
   type Province,
   type City,
   type ShippingMethod,
@@ -315,12 +315,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      const response = await createOrder(
+      const response = await createCartOrder(
         {
-          items: items.map((i) => ({
-            variant_id: i.variantId,
-            quantity: i.quantity,
-          })),
           quote_token: preview.quote_token,
           shipping_method_slug: selectedMethodSlug,
           province: form.province,
