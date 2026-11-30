@@ -202,8 +202,8 @@ def record_order_sale(order, reservations=None, now=None):
         status="draft",
         source_order=order,
         reference=order.order_number,
-        reason="Online order sale",
-        notes="Automatically generated after successful payment.",
+        reason="فروش آنلاین سفارش",
+        notes="ایجاد خودکار پس از پرداخت موفق سفارش.",
         created_by_type="system",
         created_by=None,
     )
@@ -217,7 +217,7 @@ def record_order_sale(order, reservations=None, now=None):
         to_status="draft",
         actor_type="system",
         actor=None,
-        note="Online sale document created automatically.",
+        note="سند فروش آنلاین به‌صورت خودکار ایجاد شد.",
     )
 
     for reservation in locked_reservations:
@@ -230,7 +230,7 @@ def record_order_sale(order, reservations=None, now=None):
                 batch=batch,
                 quantity=allocation.quantity,
                 direction="outbound",
-                reason="Online order sale",
+                reason="فروش آنلاین سفارش",
             )
             item.full_clean()
             item.save()
@@ -243,7 +243,7 @@ def record_order_sale(order, reservations=None, now=None):
                 quantity_delta=-allocation.quantity,
                 created_by_type="system",
                 created_by=None,
-                notes=f"Online sale: {order.order_number}",
+                notes=f"فروش آنلاین سفارش: {order.order_number}",
             )
 
     for reservation in locked_reservations:
@@ -265,7 +265,7 @@ def record_order_sale(order, reservations=None, now=None):
         to_status="approved",
         actor_type="system",
         actor=None,
-        note="Online sale document approved automatically.",
+        note="سند فروش آنلاین به‌صورت خودکار تأیید شد.",
     )
 
     return document
