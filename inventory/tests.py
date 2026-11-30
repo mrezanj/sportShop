@@ -387,6 +387,30 @@ class InventoryServiceTests(TestCase):
         self.assertEqual(document.document_type, "outbound")
         self.assertEqual(document.status, "approved")
         self.assertEqual(document.source_order_id, reservation.order_id)
+        self.assertEqual(document.reason, "فروش آنلاین سفارش")
+        self.assertEqual(
+            document.notes,
+            "ایجاد خودکار پس از پرداخت موفق سفارش.",
+        )
+        from .models import InventoryDocumentItem, InventoryDocumentLog
+
+        item = InventoryDocumentItem.objects.get(document=document)
+        self.assertEqual(item.reason, "فروش آنلاین سفارش")
+        log_notes = set(
+            InventoryDocumentLog.objects.filter(document=document)
+            .values_list("note", flat=True)
+        )
+        self.assertEqual(
+            log_notes,
+            {
+                "سند فروش آنلاین به‌صورت خودکار ایجاد شد.",
+                "سند فروش آنلاین به‌صورت خودکار تأیید شد.",
+            },
+        )
+        self.assertEqual(
+            movement.notes,
+            f"فروش آنلاین سفارش: {reservation.order.order_number}",
+        )
         self.assertEqual(movement.quantity_delta, -3)
         self.assertEqual(movement.batch_id, self.batch.id)
         self.assertEqual(get_batch_physical_quantity(self.batch), 7)
