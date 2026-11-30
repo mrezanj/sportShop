@@ -134,6 +134,25 @@ def _complete_successful_payment(
 
     consume_order_discount_redemptions(order)
 
+    # Remove only the quantities purchased by this order. Items added or
+    # increased in the cart after checkout remain available to the customer.
+    from cart.models import Cart, CartItem
+    cart = Cart.objects.select_for_update().filter(user=order.user).first()
+    if cart:
+        for purchased_item in order.items.exclude(variant__isnull=True).order_by("variant_id"):
+            cart_item = (
+                CartItem.objects.select_for_update()
+                .filter(cart=cart, variant_id=purchased_item.variant_id)
+                .first()
+            )
+            if cart_item is None:
+                continue
+            if cart_item.quantity <= purchased_item.quantity:
+                cart_item.delete()
+            else:
+                cart_item.quantity -= purchased_item.quantity
+                cart_item.save(update_fields=["quantity", "updated_at"])
+
     transition_order_status(
         order=order,
         new_status="paid",
