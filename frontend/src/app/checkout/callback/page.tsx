@@ -33,9 +33,9 @@ function CallbackContent() {
     hasRun.current = true;
 
     verifyPayment(orderNumber, status, authority, token)
-      .then((res) => {
+      .then(async (res) => {
         if (res.success) {
-          clearCart();
+          await clearCart();
           setMessage('پرداخت با موفقیت انجام شد. در حال انتقال...');
           router.replace(
             `/checkout/success?order=${orderNumber}${
