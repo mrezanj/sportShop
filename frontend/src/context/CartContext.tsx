@@ -42,6 +42,7 @@ interface CartContextValue {
   removeItem: (variantId: number) => Promise<void>;
   updateQuantity: (variantId: number, quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
+  refreshCart: () => Promise<void>;
   getQuantityInCart: (variantId: number) => number;
 }
 
@@ -201,7 +202,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return (
     <CartContext.Provider value={{
       items, totalItems, totalPrice, loading,
-      addItem, removeItem, updateQuantity, clearCart, getQuantityInCart,
+      addItem, removeItem, updateQuantity, clearCart,
+      refreshCart: async () => {
+        if (token) await refreshServerCart(token);
+      },
+      getQuantityInCart,
     }}>
       {children}
     </CartContext.Provider>
