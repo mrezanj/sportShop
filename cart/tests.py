@@ -436,6 +436,24 @@ class CartAPITests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertFalse(CartItem.objects.filter(cart__user=self.user).exists())
 
+    def test_checkout_rejects_cart_changed_after_price_quote(self):
+        self.add_item(quantity=1)
+        payload = self.checkout_payload()
+        CartItem.objects.filter(cart__user=self.user, variant=self.variant).update(quantity=2)
+
+        response = self.client.post(
+            self.checkout_url,
+            payload,
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Order.objects.filter(user=self.user).count(), 0)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            2,
+        )
+
     def test_checkout_ignores_client_supplied_items(self):
         self.add_item(quantity=1)
 
