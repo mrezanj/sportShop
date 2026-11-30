@@ -377,7 +377,7 @@ class CartAPITests(APITestCase):
             Decimal("300000"),
         )
 
-    def test_checkout_creates_order_and_clears_cart(self):
+    def test_checkout_creates_order_and_preserves_cart_until_payment(self):
         self.add_item(quantity=2)
 
         response = self.client.post(
@@ -404,6 +404,36 @@ class CartAPITests(APITestCase):
         self.assertEqual(reservation.quantity, 2)
         self.assertEqual(reservation.status, "active")
 
+        self.assertTrue(CartItem.objects.filter(cart__user=self.user, variant=self.variant, quantity=2).exists())
+
+    def test_guest_cart_merge_combines_duplicate_variants_safely(self):
+        self.add_item(quantity=1)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 2}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 3)
+        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 3)
+
+    def test_guest_cart_merge_rejects_quantity_above_available_stock_without_partial_write(self):
+        self.add_item(quantity=2)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 4}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 2)
+
+    def test_guest_cart_merge_rejects_inactive_or_unknown_variants(self):
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": 999999, "quantity": 1}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
         self.assertFalse(CartItem.objects.filter(cart__user=self.user).exists())
 
     def test_checkout_ignores_client_supplied_items(self):
