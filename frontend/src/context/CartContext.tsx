@@ -7,6 +7,7 @@ import {
   useState,
   ReactNode,
   useCallback,
+  useRef,
 } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -84,6 +85,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { token, loading: authLoading } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const previousTokenRef = useRef<string | null>(token);
+  const skipGuestPersistRef = useRef(false);
 
   const refreshServerCart = useCallback(async (authToken: string) => {
     const data = await fetchCart(authToken);
@@ -93,6 +96,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
     let active = true;
+    if (previousTokenRef.current && !token) {
+      skipGuestPersistRef.current = true;
+    }
+    previousTokenRef.current = token;
     const sync = async () => {
       setLoading(true);
       try {
@@ -139,6 +146,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [token, authLoading, refreshServerCart]);
 
   useEffect(() => {
+    if (skipGuestPersistRef.current) {
+      skipGuestPersistRef.current = false;
+      return;
+    }
     if (loading || token) return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, loading, token]);
