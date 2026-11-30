@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import Cart, CartItem
 from catalog.models import ProductVariant
+from inventory.services import get_variant_inventory
 
 
 class AddCartItemSerializer(serializers.Serializer):
@@ -55,6 +56,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     subtotal = serializers.SerializerMethodField()
+    stock = serializers.SerializerMethodField()
     variant_label = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
 
@@ -71,11 +73,15 @@ class CartItemSerializer(serializers.ModelSerializer):
             "price",
             "quantity",
             "subtotal",
+            "stock",
             "image_url",
         ]
 
     def get_subtotal(self, obj):
         return obj.subtotal
+
+    def get_stock(self, obj):
+        return get_variant_inventory(obj.variant)["available"]
 
     def get_variant_label(self, obj):
         variant = obj.variant
