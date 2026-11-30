@@ -389,6 +389,56 @@ export async function createOrder(
   return data;
 }
 
+export interface CartApiItem {
+  id: number;
+  variant_id: number;
+  product_name: string;
+  product_slug: string;
+  brand_name: string;
+  variant_label: string;
+  price: string | number;
+  quantity: number;
+  stock: number;
+  image_url: string | null;
+}
+
+export interface CartApiResponse {
+  id: number;
+  items: CartApiItem[];
+  total_quantity: number;
+  subtotal: string | number;
+}
+
+async function cartRequest<T>(path: string, token: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}/cart/${path}`, {
+    ...init,
+    headers: {
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      Authorization: `Token ${token}`,
+      ...init?.headers,
+    },
+    cache: 'no-store',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.detail || Object.values(data ?? {}).flat().find((v) => typeof v === 'string') || 'خطا در همگام‌سازی سبد خرید.';
+    throw new Error(String(message));
+  }
+  return data as T;
+}
+
+export const fetchCart = (token: string) => cartRequest<CartApiResponse>('', token);
+export const addCartItem = (token: string, variant_id: number, quantity = 1) =>
+  cartRequest<CartApiResponse>('items/', token, { method: 'POST', body: JSON.stringify({ variant_id, quantity }) });
+export const updateCartItem = (token: string, itemId: number, quantity: number) =>
+  cartRequest<CartApiResponse>(`items/${itemId}/`, token, { method: 'PATCH', body: JSON.stringify({ quantity }) });
+export const removeCartItem = (token: string, itemId: number) =>
+  cartRequest<CartApiResponse>(`items/${itemId}/remove/`, token, { method: 'DELETE' });
+export const clearServerCart = (token: string) =>
+  cartRequest<CartApiResponse>('clear/', token, { method: 'DELETE' });
+export const mergeGuestCart = (token: string, items: { variant_id: number; quantity: number }[]) =>
+  cartRequest<CartApiResponse>('merge/', token, { method: 'POST', body: JSON.stringify({ items }) });
+
 export interface OrderItemDetail {
   id: number;
   product_name: string;
