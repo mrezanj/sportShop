@@ -91,23 +91,21 @@ def merge_cart(request):
                 .first()
             )
             current = item.quantity if item else 0
-            requested = current + quantities[variant.pk]
             available = get_available_stock(variant)
-            if requested > available:
-                raise ValidationError({
-                    "items": f"موجودی قابل خرید {variant.product.name_fa}: {max(available-current, 0)}"
-                })
-
-        for variant in variants:
-            item = CartItem.objects.filter(cart=cart, variant=variant).first()
+            # Merge each variant independently and cap it at currently available stock.
+            # An over-limit item must not prevent other guest items from being merged.
+            merged_quantity = min(current + quantities[variant.pk], available)
+            if merged_quantity <= 0:
+                continue
             if item:
-                item.quantity += quantities[variant.pk]
-                item.save(update_fields=["quantity", "updated_at"])
+                if item.quantity != merged_quantity:
+                    item.quantity = merged_quantity
+                    item.save(update_fields=["quantity", "updated_at"])
             else:
                 CartItem.objects.create(
                     cart=cart,
                     variant=variant,
-                    quantity=quantities[variant.pk],
+                    quantity=merged_quantity,
                 )
 
     cart = (
