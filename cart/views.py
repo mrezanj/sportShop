@@ -110,7 +110,15 @@ def merge_cart(request):
                     quantity=quantities[variant.pk],
                 )
 
-    return cart_detail(request)
+    cart = (
+        Cart.objects.filter(pk=cart.pk)
+        .prefetch_related(
+            "items__variant__product__brand",
+            "items__variant__product__images",
+        )
+        .get()
+    )
+    return Response(CartSerializer(cart, context={"request": request}).data)
 
 
 @api_view(["POST"])
