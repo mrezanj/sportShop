@@ -50,6 +50,71 @@ def cart_detail(request):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+def merge_cart(request):
+    guest_items = request.data.get("items", [])
+    if not isinstance(guest_items, list):
+        raise ValidationError({"items": "ساختار اقلام سبد معتبر نیست."})
+
+    quantities = {}
+    for entry in guest_items:
+        if not isinstance(entry, dict):
+            raise ValidationError({"items": "قلم سبد معتبر نیست."})
+        try:
+            variant_id = int(entry.get("variant_id"))
+            quantity = int(entry.get("quantity"))
+        except (TypeError, ValueError):
+            raise ValidationError({"items": "شناسه کالا یا تعداد معتبر نیست."})
+        if variant_id <= 0 or quantity <= 0:
+            raise ValidationError({"items": "شناسه کالا و تعداد باید مثبت باشند."})
+        quantities[variant_id] = quantities.get(variant_id, 0) + quantity
+
+    with transaction.atomic():
+        cart = get_user_cart(request.user)
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
+        variants = list(
+            ProductVariant.objects.select_for_update()
+            .select_related("product")
+            .filter(
+                pk__in=quantities,
+                is_active=True,
+                product__is_active=True,
+            )
+            .order_by("pk")
+        )
+        if len(variants) != len(quantities):
+            raise ValidationError({"items": "یک یا چند کالا دیگر در دسترس نیستند."})
+
+        for variant in variants:
+            item = (
+                CartItem.objects.select_for_update()
+                .filter(cart=cart, variant=variant)
+                .first()
+            )
+            current = item.quantity if item else 0
+            requested = current + quantities[variant.pk]
+            available = get_available_stock(variant)
+            if requested > available:
+                raise ValidationError({
+                    "items": f"موجودی قابل خرید {variant.product.name_fa}: {max(available-current, 0)}"
+                })
+
+        for variant in variants:
+            item = CartItem.objects.filter(cart=cart, variant=variant).first()
+            if item:
+                item.quantity += quantities[variant.pk]
+                item.save(update_fields=["quantity", "updated_at"])
+            else:
+                CartItem.objects.create(
+                    cart=cart,
+                    variant=variant,
+                    quantity=quantities[variant.pk],
+                )
+
+    return cart_detail(request)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
 def add_cart_item(request):
     serializer = AddCartItemSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)
@@ -278,7 +343,7 @@ def checkout(request):
 
         order = serializer.save()
 
-        cart.items.all().delete()
+        # Keep cart contents until payment succeeds.
 
     return Response(
         {
