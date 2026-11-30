@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponseBadRequest
 from django.conf import settings
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from rest_framework.decorators import api_view, permission_classes
@@ -88,6 +88,37 @@ def _lock_and_validate_reservations(order, now):
     return valid, reservations, variants_by_id
 
 
+def _remove_paid_order_cart_quantities(order_id, user_id):
+    """Remove only purchased quantities after payment locks are released."""
+    from cart.models import Cart, CartItem
+
+    cart = Cart.objects.filter(user_id=user_id).first()
+    if cart is None:
+        return
+
+    purchased_items = OrderItem.objects.filter(
+        order_id=order_id,
+        variant__isnull=False,
+    ).order_by("variant_id")
+
+    for purchased_item in purchased_items:
+        cart_item = (
+            CartItem.objects.filter(
+                cart=cart,
+                variant_id=purchased_item.variant_id,
+            )
+            .first()
+        )
+        if cart_item is None:
+            continue
+        if cart_item.quantity <= purchased_item.quantity:
+            cart_item.delete()
+        else:
+            CartItem.objects.filter(pk=cart_item.pk).update(
+                quantity=models.F("quantity") - purchased_item.quantity
+            )
+
+
 def _complete_successful_payment(
     order,
     payment,
@@ -134,24 +165,10 @@ def _complete_successful_payment(
 
     consume_order_discount_redemptions(order)
 
-    # Remove only the quantities purchased by this order. Items added or
-    # increased in the cart after checkout remain available to the customer.
-    from cart.models import Cart, CartItem
-    cart = Cart.objects.select_for_update().filter(user=order.user).first()
-    if cart:
-        for purchased_item in order.items.exclude(variant__isnull=True).order_by("variant_id"):
-            cart_item = (
-                CartItem.objects.select_for_update()
-                .filter(cart=cart, variant_id=purchased_item.variant_id)
-                .first()
-            )
-            if cart_item is None:
-                continue
-            if cart_item.quantity <= purchased_item.quantity:
-                cart_item.delete()
-            else:
-                cart_item.quantity -= purchased_item.quantity
-                cart_item.save(update_fields=["quantity", "updated_at"])
+    transaction.on_commit(
+        lambda: _remove_paid_order_cart_quantities(order.pk, order.user_id),
+        robust=True,
+    )
 
     transition_order_status(
         order=order,
