@@ -513,6 +513,12 @@ class CartAPITests(APITestCase):
 
         get_response = self.client.get(self.cart_url)
         post_response = self.add_item(quantity=1)
+        merge_response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 1}]},
+            format="json",
+        )
 
         self.assertEqual(get_response.status_code, 401)
         self.assertEqual(post_response.status_code, 401)
+        self.assertEqual(merge_response.status_code, 401)
