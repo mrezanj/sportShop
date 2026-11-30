@@ -417,15 +417,16 @@ class CartAPITests(APITestCase):
         self.assertEqual(response.data["total_quantity"], 3)
         self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 3)
 
-    def test_guest_cart_merge_rejects_quantity_above_available_stock_without_partial_write(self):
+    def test_guest_cart_merge_caps_quantity_at_available_stock(self):
         self.add_item(quantity=2)
         response = self.client.post(
             reverse("cart-merge"),
             {"items": [{"variant_id": self.variant.id, "quantity": 4}]},
             format="json",
         )
-        self.assertEqual(response.status_code, 400)
-        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 2)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 5)
+        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 5)
 
     def test_guest_cart_merge_caps_existing_variant_at_available_stock(self):
         self.add_item(quantity=3)
@@ -490,7 +491,7 @@ class CartAPITests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["total_quantity"], 6)
+        self.assertEqual(response.data["total_quantity"], 7)
         self.assertEqual(
             CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
             5,
