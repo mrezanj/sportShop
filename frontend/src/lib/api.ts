@@ -355,6 +355,26 @@ export async function fetchShippingMethods(
   }
 }
 
+export async function createCartOrder(
+  payload: Omit<CreateOrderPayload, 'items'>,
+  token: string
+): Promise<CreateOrderResponse> {
+  const res = await fetch(`${API_URL}/cart/checkout/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Token ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const message = data?.detail || Object.values(data ?? {}).flat().find((value) => typeof value === 'string') || 'خطا در ثبت سفارش.';
+    throw new Error(String(message));
+  }
+  return data as CreateOrderResponse;
+}
+
 export async function createOrder(
   payload: CreateOrderPayload,
   token: string
