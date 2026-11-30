@@ -102,21 +102,19 @@ def _remove_paid_order_cart_quantities(order_id, user_id):
     ).order_by("variant_id")
 
     for purchased_item in purchased_items:
-        cart_item = (
+        updated = CartItem.objects.filter(
+            cart=cart,
+            variant_id=purchased_item.variant_id,
+            quantity__gt=purchased_item.quantity,
+        ).update(
+            quantity=models.F("quantity") - purchased_item.quantity
+        )
+        if not updated:
             CartItem.objects.filter(
                 cart=cart,
                 variant_id=purchased_item.variant_id,
-            )
-            .first()
-        )
-        if cart_item is None:
-            continue
-        if cart_item.quantity <= purchased_item.quantity:
-            cart_item.delete()
-        else:
-            CartItem.objects.filter(pk=cart_item.pk).update(
-                quantity=models.F("quantity") - purchased_item.quantity
-            )
+                quantity__lte=purchased_item.quantity,
+            ).delete()
 
 
 def _complete_successful_payment(
