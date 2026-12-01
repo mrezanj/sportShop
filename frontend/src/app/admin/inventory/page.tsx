@@ -36,21 +36,14 @@ const STATUS_LABELS: Record<string, string> = {
   cancelled: 'لغوشده',
 };
 const TYPE_DESCRIPTIONS: Record<string, string> = {
-  inbound: 'ثبت موجودی کالایی که از قبل در فهرست کالاهای سایت تعریف شده و اکنون در انبار وجود دارد؛ این اقدام محصول جدیدی ایجاد نمی‌کند.',
+  inbound: 'ثبت موجودی کالایی که از قبل در کاتالوگ سایت تعریف شده و اکنون در انبار وجود دارد؛ این اقدام محصول جدیدی ایجاد نمی‌کند.',
   outbound: 'ثبت خروج فیزیکی کالا یا فروش خارج از سفارش‌های آنلاین. خروج سفارش‌های آنلاین پس از پرداخت موفق به‌صورت خودکار ثبت می‌شود.',
   purchase: 'ثبت خرید کالا از تأمین‌کننده؛ موجودی پس از تأیید افزایش می‌یابد و بهای خرید هر واحد برای هر ردیف الزامی است.',
   return: 'ثبت کالایی که مشتری خریداری کرده و بازگردانده است؛ کالای برگشتی طبق روال مرجوعی در وضعیت قرنطینه نگهداری می‌شود.',
   waste: 'خارج‌کردن کالای آسیب‌دیده، منقضی یا غیرقابل‌فروش از موجودی قابل فروش؛ سابقه ضایعات در گردش انبار حفظ می‌شود.',
   adjustment: 'اصلاح اختلاف موجودی واقعی شمارش‌شده با موجودی سیستم، بدون ثبت خرید یا فروش. هر ردیف می‌تواند افزایشی یا کاهشی باشد.',
 };
-const TYPE_OPTIONAL_FIELDS: Record<string, string> = {
-  inbound: 'شماره مرجع، دلیل عملیات، توضیحات، شماره بچ، تاریخ انقضا و بهای واحد اختیاری‌اند.',
-  outbound: 'شماره مرجع، دلیل عملیات و توضیحات اختیاری‌اند. بچ هنگام تأیید با اولویت FEFO تخصیص داده می‌شود.',
-  purchase: 'شماره مرجع، دلیل عملیات، توضیحات، شماره بچ و تاریخ انقضا اختیاری‌اند؛ بهای واحد الزامی است.',
-  return: 'شماره مرجع، دلیل عملیات، توضیحات و بهای واحد اختیاری‌اند.',
-  waste: 'شماره مرجع، دلیل عملیات و توضیحات اختیاری‌اند. بچ هنگام تأیید با اولویت FEFO تخصیص داده می‌شود.',
-  adjustment: 'شماره مرجع و توضیحات اختیاری‌اند؛ ثبت دلیل عملیات الزامی است. جهت افزایش یا کاهش برای هر ردیف تعیین می‌شود.',
-};
+
 const TYPE_LABELS: Record<string, string> = {
   inbound: 'ورود کالا', outbound: 'خروج کالا', purchase: 'خرید',
   return: 'مرجوعی', waste: 'ضایعات', adjustment: 'اصلاح موجودی',
@@ -510,7 +503,6 @@ export default function InventoryDashboardPage() {
           <div className="sm:col-span-2 rounded-xl border border-violet-200 bg-violet-100/80 p-4">
             <h3 className="text-sm font-bold text-violet-950">{TYPE_LABELS[docForm.document_type] ?? 'نوع سند'}</h3>
             <p className="mt-1 text-sm leading-7 text-violet-950">{TYPE_DESCRIPTIONS[docForm.document_type] ?? ''}</p>
-            <p className="mt-2 text-xs leading-6 text-violet-900"><strong>فیلدهای اختیاری:</strong> {TYPE_OPTIONAL_FIELDS[docForm.document_type] ?? ''}</p>
             {docForm.document_type === 'purchase' && <p className="mt-2 text-xs font-bold text-rose-800">توجه: بهای واحد در زمان افزودن هر ردیف کالا الزامی خواهد بود.</p>}
             {docForm.document_type === 'adjustment' && <p className="mt-2 text-xs font-bold text-rose-800">توجه: برای اصلاح موجودی، دلیل عملیات الزامی است و جهت هر ردیف جداگانه تعیین می‌شود.</p>}
           </div>
