@@ -194,21 +194,21 @@ export default function DiscountsAdminPage() {
   if (!user.is_superuser && !user.permissions.includes('catalog.can_manage_discounts')) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت کمپین‌های تخفیف مجوز لازم را ندارید.</main>;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-teal-100 via-teal-50 to-cyan-100 py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-teal-200 bg-gradient-to-br from-teal-100 via-teal-100 to-cyan-100 p-4 shadow-sm sm:p-6">
-        <header className="flex flex-wrap items-end justify-between gap-3">
+    <main className="min-h-screen bg-gradient-to-br from-emerald-200 via-teal-100 to-lime-100 py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-emerald-300 bg-gradient-to-br from-emerald-200 via-teal-200 to-lime-100 p-4 shadow-sm sm:p-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
             <h1 className="text-3xl font-bold text-teal-950">مدیریت تخفیف‌ها</h1>
             <p className="mt-2 text-sm text-gray-600">کمپین محصول، دسته، برند و سبد خرید؛ کد تخفیف و محدودیت مصرف</p>
           </div>
-          <a href="/admin/pricing" className="rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-bold text-teal-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2">مدیریت قیمت‌گذاری</a>
+          <a href="/admin/products" className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-100 via-pink-100 to-fuchsia-100 px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-200 hover:to-fuchsia-200 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
         </header>
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-100 to-teal-100 p-5 shadow-sm">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-200 via-lime-100 to-teal-200 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">{editingId ? 'ویرایش کمپین' : 'ایجاد کمپین جدید'}</h2>
             {editingId && <button type="button" onClick={reset} className="text-sm font-bold text-teal-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">لغو ویرایش</button>}
@@ -243,31 +243,31 @@ export default function DiscountsAdminPage() {
           </div>
 
           <div className="flex flex-wrap gap-5 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" checked={form.is_stackable} onChange={(e) => change('is_stackable', e.target.checked)} /> قابل ترکیب با تخفیف دیگر</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={form.first_purchase_only} onChange={(e) => change('first_purchase_only', e.target.checked)} /> فقط اولین خرید</label>
-            <label className="flex items-center gap-2"><input type="checkbox" checked={form.is_active} onChange={(e) => change('is_active', e.target.checked)} /> فعال</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 cursor-pointer rounded border-emerald-400 accent-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" checked={form.is_stackable} onChange={(e) => change('is_stackable', e.target.checked)} /> قابل ترکیب با تخفیف دیگر</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 cursor-pointer rounded border-emerald-400 accent-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" checked={form.first_purchase_only} onChange={(e) => change('first_purchase_only', e.target.checked)} /> فقط اولین خرید</label>
+            <label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 cursor-pointer rounded border-emerald-400 accent-emerald-600 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" checked={form.is_active} onChange={(e) => change('is_active', e.target.checked)} /> فعال</label>
           </div>
 
           <button disabled={busy} className="rounded-xl bg-teal-800 px-6 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ایجاد کمپین'}</button>
         </form>
 
-        <section className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-100 via-sky-50 to-blue-100 p-5 shadow-sm">
+        <section className="rounded-2xl border border-teal-300 bg-gradient-to-br from-teal-200 via-emerald-100 to-cyan-200 p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">کمپین‌های ثبت‌شده</h2>
             <button type="button" onClick={() => void load()} className="rounded-lg border border-teal-300 bg-teal-100 px-3 py-2 text-sm font-bold text-teal-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2">بروزرسانی</button>
           </div>
           {loading ? <p className="py-8 text-center text-sm text-gray-500">در حال دریافت کمپین‌ها...</p> : campaigns.length === 0 ? <p className="py-8 text-center text-sm text-gray-500">هنوز کمپینی ثبت نشده است.</p> : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] text-sm">
-                <thead><tr className="border-b text-right text-gray-500"><th className="p-2">کمپین / کد</th><th className="p-2">دامنه</th><th className="p-2">تخفیف</th><th className="p-2">زمان</th><th className="p-2">مصرف</th><th className="p-2">وضعیت</th><th className="p-2">عملیات</th></tr></thead>
-                <tbody>{campaigns.map((item) => <tr key={item.id} className="border-b border-gray-50 align-top">
-                  <td className="p-2"><div className="font-bold">{item.name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{item.code || 'خودکار'}</div></td>
+            <div className="overflow-x-auto rounded-xl border border-teal-300 bg-teal-100/70 shadow-inner">
+              <table className="w-full min-w-[1050px] text-center text-sm">
+                <thead><tr className="border-b border-teal-300 bg-teal-200/80 text-center text-teal-950"><th className="p-2">کمپین / کد</th><th className="p-2">دامنه</th><th className="p-2">تخفیف</th><th className="p-2">زمان</th><th className="p-2">مصرف</th><th className="p-2">وضعیت</th><th className="p-2">عملیات</th></tr></thead>
+                <tbody>{campaigns.map((item) => <tr key={item.id} className="border-b border-teal-200 align-middle transition-all duration-200 odd:bg-emerald-50/80 even:bg-cyan-50/80 hover:bg-emerald-200/80 hover:shadow-sm">
+                  <td className="p-3"><div className="font-bold">{item.name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{item.code || 'خودکار'}</div></td>
                   <td className="p-2">{({ product: 'محصول', category: 'دسته', brand: 'برند', cart: 'سبد خرید' })[item.scope]}</td>
                   <td className="p-2">{item.discount_type === 'percent' ? `${number(item.value)}٪` : `${number(item.value)} تومان`}</td>
                   <td className="p-2 whitespace-nowrap">{formatPersianDateTime(item.starts_at)}<br />تا {formatPersianDateTime(item.ends_at)}</td>
                   <td className="p-2">{number(item.usage_count)}{item.max_uses ? ` / ${number(item.max_uses)}` : ' / نامحدود'}</td>
                   <td className="p-2">{item.is_active ? 'فعال' : 'غیرفعال'}</td>
-                  <td className="p-2"><div className="flex gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-amber-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
+                  <td className="p-3"><div className="flex justify-center gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-amber-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
                 </tr>)}</tbody>
               </table>
             </div>
