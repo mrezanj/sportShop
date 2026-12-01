@@ -79,7 +79,7 @@ export default function InventoryImportPage() {
       const input = document.getElementById('inventory-import-file') as HTMLInputElement | null;
       if (input) input.value = '';
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ورود گروهی موجودی انجام نشد.');
+      setError(err instanceof Error ? err.message : 'اقدام گروهی محصولات انجام نشد.');
     } finally {
       setBusy(false);
     }
@@ -129,7 +129,7 @@ export default function InventoryImportPage() {
                 {DOCUMENT_TYPES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
               </select>
             </label>
-            <label className="space-y-2 text-sm font-medium text-gray-700">شماره مرجع / فاکتور تأمین‌کننده
+            <label className="space-y-2 text-sm font-medium text-gray-700">شماره مرجع / فاکتور تأمین‌کننده (اختیاری)
               <input value={reference} onChange={event => setReference(event.target.value)} className={inputClass} maxLength={100} />
             </label>
           </div>
