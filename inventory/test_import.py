@@ -125,6 +125,17 @@ class InventoryBulkImportAPITests(TestCase):
         item = InventoryDocumentItem.objects.get(document_id=response.data["document_id"])
         self.assertEqual(item.new_batch_expiration_date, expected_gregorian)
 
+    def test_batch_number_is_optional_for_products_without_batches(self):
+        response = self.post_import(
+            "sku,quantity\\n"
+            "BULK-001,5\\n",
+            document_number="BULK-DOC-NO-BATCH",
+        )
+        self.assertEqual(response.status_code, 201)
+        item = InventoryDocumentItem.objects.get(document_id=response.data["document_id"])
+        self.assertEqual(item.new_batch_number, "")
+        self.assertIsNone(item.new_batch_expiration_date)
+
     def test_existing_batch_is_reused_without_creating_duplicate(self):
         batch = InventoryBatch.objects.create(
             variant=self.variant,
