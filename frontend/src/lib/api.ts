@@ -1010,10 +1010,12 @@ export async function bulkUpdateProductPrices(
 
 export async function importProductPrices(
   token: string,
-  file: File
+  file: File,
+  mode: 'fixed' | 'increase_percent' | 'decrease_percent' = 'fixed'
 ): Promise<ProductPriceUpdateResult> {
   const form = new FormData();
   form.append('file', file);
+  form.append('mode', mode);
   const res = await fetch(`${API_URL}/products/import-prices/`, {
     method: 'POST',
     headers: { Authorization: `Token ${token}` },
