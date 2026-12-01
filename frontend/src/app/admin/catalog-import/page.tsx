@@ -73,7 +73,7 @@ export default function CatalogImportPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-violet-50 via-fuchsia-50 to-pink-50 py-8" dir="rtl">
       <div className="container mx-auto max-w-6xl space-y-6 px-4">
-        <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-200/65 via-fuchsia-200/60 to-pink-200/65 p-4 shadow-sm sm:p-6">
+        <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-100/20 via-fuchsia-100/15 to-pink-100/20 p-4 shadow-sm sm:p-6">
           <div dir="ltr" className="mb-5 flex justify-start">
             <a href="/admin/products" className="inline-flex rounded-xl border border-rose-300 bg-gradient-to-br from-rose-200 via-pink-200 to-fuchsia-200 px-4 py-2 text-sm font-bold text-pink-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-300 hover:via-pink-300 hover:to-fuchsia-300 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
           </div>
