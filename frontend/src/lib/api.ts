@@ -644,6 +644,25 @@ export async function initiatePayment(
   return data;
 }
 
+export async function cancelOrder(
+  orderNumber: string,
+  token: string
+): Promise<{ success: boolean; already_cancelled?: boolean; order_number: string; status?: string }> {
+  const res = await fetch(`${API_URL}/payments/cancel-order/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Token ${token}`,
+    },
+    body: JSON.stringify({ order_number: orderNumber }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || data.detail || 'لغو سفارش انجام نشد.');
+  }
+  return data;
+}
+
 export async function verifyPayment(
   orderNumber: string,
   status: string,
