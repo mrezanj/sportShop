@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { formatPersianDateTime } from '@/lib/dates';
 import {
   bulkUpdateProductPrices,
   fetchProductPriceHistory,
@@ -210,7 +211,7 @@ export default function PricingAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
                 <thead><tr className="border-b text-right text-gray-500"><th className="p-2">زمان</th><th className="p-2">محصول / SKU</th><th className="p-2">قیمت قبلی</th><th className="p-2">قیمت جدید</th><th className="p-2">نوع تغییر</th><th className="p-2">کاربر</th></tr></thead>
-                <tbody>{history.map((row) => <tr key={row.id} className="border-b border-gray-50"><td className="p-2 whitespace-nowrap">{new Date(row.created_at).toLocaleString('fa-IR')}</td><td className="p-2"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-2">{number(row.old_price)}</td><td className="p-2 font-bold text-pink-900">{number(row.new_price)}</td><td className="p-2">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-2">{row.changed_by__username ?? '—'}</td></tr>)}</tbody>
+                <tbody>{history.map((row) => <tr key={row.id} className="border-b border-gray-50"><td className="p-2 whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-2"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-2">{number(row.old_price)}</td><td className="p-2 font-bold text-pink-900">{number(row.new_price)}</td><td className="p-2">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-2">{row.changed_by__username ?? '—'}</td></tr>)}</tbody>
               </table>
             </div>
           )}
