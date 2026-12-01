@@ -23,6 +23,7 @@ class InventoryBulkImportAPIView(APIView):
                 user=request.user,
                 upload=request.FILES.get("file"),
                 document_number=document_number.strip(),
+                document_type=request.data.get("document_type", "inbound"),
                 reference=request.data.get("reference", ""),
                 reason=request.data.get("reason", "ورود گروهی موجودی"),
             )
