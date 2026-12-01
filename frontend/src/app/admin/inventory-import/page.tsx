@@ -143,10 +143,8 @@ export default function InventoryImportPage() {
         </form>
 
         <section className="space-y-4 rounded-3xl border border-[#CDBBDF] bg-[#D9CBE8] p-4 shadow-sm md:p-5">
-          <div className="rounded-2xl border border-[#CDB5E1] bg-[#E2D5EF] p-5">
-            <p className="text-xs font-bold tracking-wide text-violet-700">راهنمای اقدام انتخاب‌شده</p>
-            <h2 className="mt-1 text-lg font-bold text-violet-950">{selectedType.label}</h2>
-            <p className="mt-2 text-sm leading-7 text-violet-950">
+          <details className="rounded-2xl border border-[#CDB5E1] bg-[#E2D5EF] p-5"><summary className="cursor-pointer text-xs font-bold tracking-wide text-violet-700">راهنمای اقدام انتخاب‌شده: {selectedType.label}</summary><div className="pt-3">
+            <p className="text-sm leading-7 text-violet-950">
               {documentType === "inbound"
                 ? "برای ثبت موجودی کالایی که از قبل در کاتالوگ سایت ثبت شده و اکنون در انبار وجود دارد. این اقدام کالای جدیدی به کاتالوگ سایت اضافه نمی‌کند."
                 : documentType === "purchase"
@@ -159,7 +157,7 @@ export default function InventoryImportPage() {
                         ? "برای خارج‌کردن کالای آسیب‌دیده، منقضی یا غیرقابل‌فروش از موجودی قابل فروش؛ گردش ضایعات در سابقه انبار باقی می‌ماند."
                         : "برای ثبت اختلاف میان موجودی واقعی شمارش‌شده و موجودی سیستم، بدون ثبت خرید یا فروش. هر ردیف می‌تواند موجودی را افزایش یا کاهش دهد و با عنوان اصلاح موجودی در سوابق ثبت می‌شود."}
             </p>
-          </div>
+          </div></details>
 
           <details className="rounded-2xl border border-[#D8C4E5] bg-[#EDE3F3] p-5"><summary className="cursor-pointer font-bold text-pink-950">۱. سربرگ‌های الزامی فایل</summary><div className="pt-4">
             <p className="mt-1 text-xs leading-6 text-pink-900">این ستون‌ها باید در ردیف اول فایل وجود داشته باشند. نام انگلیسی آن‌ها را دقیقاً مطابق نمونه وارد کنید.</p>
