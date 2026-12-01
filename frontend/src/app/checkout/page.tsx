@@ -372,7 +372,7 @@ export default function CheckoutPage() {
 
         <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <div className="border border-rose-200 bg-rose-50/70 rounded-2xl p-4 shadow-sm">
+            <div className="border border-rose-300 bg-rose-100/70 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">اطلاعات گیرنده</h2>
 
               <div className="grid sm:grid-cols-2 gap-3">
@@ -382,7 +382,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   placeholder="نام *"
                   required
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900"
+                  className="border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
                 />
 
                 <input
@@ -405,7 +405,7 @@ export default function CheckoutPage() {
                   }
                   placeholder="شماره موبایل *"
                   dir="ltr"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-center text-gray-900"
+                  className="border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-center text-gray-900"
                   required
                 />
 
@@ -427,7 +427,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="border border-sky-200 bg-sky-50/60 rounded-2xl p-4 shadow-sm">
+            <div className="border border-rose-200 bg-pink-50/80 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">آدرس</h2>
 
               <div className="grid sm:grid-cols-2 gap-3 mb-3">
@@ -436,7 +436,7 @@ export default function CheckoutPage() {
                   value={form.province}
                   onChange={handleChange}
                   required
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900 bg-white"
+                  className="border border-rose-200 rounded-lg px-3 py-2 text-sm bg-white transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
                 >
                   <option value="">انتخاب استان *</option>
                   {provinces.map((p) => (
@@ -452,7 +452,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   required
                   disabled={!form.province || loadingCities || cities.length === 0}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900 bg-white disabled:bg-gray-100 disabled:text-gray-500"
+                  className="border border-rose-200 rounded-lg px-3 py-2 text-sm bg-white transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900 disabled:bg-rose-50 disabled:text-gray-500"
                 >
                   <option value="">
                     {!form.province
@@ -490,11 +490,11 @@ export default function CheckoutPage() {
                 placeholder="آدرس کامل پستی *"
                 required
                 rows={3}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900"
+                className="w-full border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
               />
             </div>
 
-            <div className="border border-violet-200 bg-violet-50/60 rounded-2xl p-4 shadow-sm">
+            <div className="border border-pink-200 bg-rose-100/60 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">روش ارسال</h2>
 
               {!form.province ? (
@@ -562,7 +562,7 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="border border-amber-200 bg-amber-50/60 rounded-2xl p-4 shadow-sm">
+            <div className="border border-rose-200 bg-pink-100/60 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">
                 یادداشت سفارش (اختیاری)
               </h2>
@@ -578,10 +578,10 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <aside className="bg-rose-50/80 border border-rose-200 rounded-2xl p-6 h-fit sticky top-24 shadow-sm">
+          <aside className="bg-rose-100/80 border border-rose-300 rounded-2xl p-6 h-fit sticky top-24 shadow-sm">
             <h2 className="font-bold text-pink-900 mb-4">خلاصه سفارش</h2>
 
-            <div className="mb-4 rounded-xl border border-rose-200 bg-white/90 p-3 shadow-sm">
+            <div className="mb-4 rounded-xl border border-rose-300 bg-pink-50/90 p-3 shadow-sm">
               <label htmlFor="discount-code" className="mb-2 block text-sm font-bold text-gray-800">
                 کد تخفیف
               </label>
@@ -593,7 +593,7 @@ export default function CheckoutPage() {
                   placeholder="کد تخفیف را وارد کنید"
                   maxLength={40}
                   dir="ltr"
-                  className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                  className="min-w-0 flex-1 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-gray-900 transition-colors focus:border-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-100"
                 />
                 <button
                   type="button"
@@ -603,7 +603,7 @@ export default function CheckoutPage() {
                     setPriceConfirmed(false);
                     setError(null);
                   }}
-                  className="rounded-lg bg-pink-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  className="cursor-pointer rounded-lg bg-pink-800 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                 >
                   اعمال
                 </button>
@@ -616,7 +616,7 @@ export default function CheckoutPage() {
                       setDiscountCodeInput('');
                       setPriceConfirmed(false);
                     }}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 disabled:opacity-50"
+                    className="cursor-pointer rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm font-semibold text-rose-800 transition-all duration-200 hover:border-rose-700 hover:bg-rose-800 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     حذف
                   </button>
@@ -785,7 +785,7 @@ export default function CheckoutPage() {
                 !preview ||
                 !priceConfirmed
               }
-              className="w-full mt-4 bg-pink-800 hover:bg-pink-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition-colors"
+              className="w-full mt-4 cursor-pointer bg-pink-800 hover:bg-pink-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:shadow-none"
             >
               {submitting
                 ? 'در حال ثبت سفارش...'
