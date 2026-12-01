@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 
@@ -12,10 +12,17 @@ const FREE_SHIPPING_THRESHOLD = 4_000_000;
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart, loading } =
+  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart, loading, refreshCart } =
     useCart();
 
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Re-fetch server cart and live available stock whenever the cart page opens.
+  useEffect(() => {
+    void refreshCart().catch((error) => {
+      setActionError(error instanceof Error ? error.message : 'به‌روزرسانی سبد خرید انجام نشد.');
+    });
+  }, [refreshCart]);
   const runCartAction = async (action: () => Promise<void>) => {
     setActionError(null);
     try { await action(); }
@@ -113,6 +120,11 @@ export default function CartPage() {
                       {item.variantLabel}
                     </p>
                   )}
+
+                  <p className={`text-xs mt-1 ${item.quantity > item.stock ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
+                    موجودی قابل خرید: {item.stock.toLocaleString('fa-IR')} عدد
+                    {item.quantity > item.stock ? '؛ تعداد سبد بیشتر از موجودی است، لطفاً آن را کاهش دهید.' : ''}
+                  </p>
 
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center border border-gray-200 rounded-lg bg-white">
