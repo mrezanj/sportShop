@@ -368,7 +368,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                     {user?.can_manage_staff && (
                       <Link href="/admin/staff" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#EFA3C1] hover:text-pink-950">مدیریت کارکنان</Link>
                     )}
-                    {(user?.is_superuser || user?.permissions?.includes('catalog.can_manage_catalog')) && (
+                    {(user?.is_superuser || user?.permissions?.some((permission) => ['catalog.can_manage_catalog', 'catalog.can_manage_product_prices', 'catalog.can_manage_discounts'].includes(permission))) && (
                       <Link href="/admin/products" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#EFA3C1] hover:text-pink-950">مدیریت محصولات</Link>
                     )}
                     {(user?.is_superuser || user?.is_employee) && (
