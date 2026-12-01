@@ -52,7 +52,7 @@ export default function CatalogImportPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const message = data?.file?.[0] || data?.detail || 'ورود کاتالوگ انجام نشد.';
+        const message = extractApiError(data) || 'ورود کاتالوگ انجام نشد. لطفاً ساختار و محتوای فایل را بررسی کنید.';
         throw new Error(message);
       }
       setResult(data as ImportResult);
@@ -112,7 +112,7 @@ export default function CatalogImportPage() {
               </label>
               <p className="text-xs text-violet-800">{file ? `فایل انتخاب‌شده: ${file.name}` : 'فایلی انتخاب نشده است؛ حداکثر حجم مجاز ۲ مگابایت است.'}</p>
             </div>
-            <button type="submit" disabled={busy || !file} className="w-full rounded-xl border border-violet-400 bg-gradient-to-l from-violet-700 via-purple-700 to-fuchsia-700 px-4 py-2 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:from-violet-800 hover:via-purple-800 hover:to-fuchsia-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
+            <button type="submit" disabled={busy || !file} className="w-full rounded-xl border border-violet-400 bg-gradient-to-l from-violet-700 via-purple-700 to-fuchsia-700 px-4 py-2 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-500 hover:from-violet-800 hover:via-purple-800 hover:to-fuchsia-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
           </form>
 
           <section className="mt-5 space-y-4 rounded-3xl border border-violet-300 bg-gradient-to-br from-violet-200 via-fuchsia-200 to-pink-200 p-4 shadow-sm md:p-5">
@@ -146,7 +146,7 @@ export default function CatalogImportPage() {
                     <li><b>license_id، authenticity_code، license_details:</b> شناسه و جزئیات مجوز یا اصالت.</li>
                     <li><b>minimum_age:</b> حداقل سن؛ عدد صحیح غیرمنفی.</li>
                     <li><b>requires_cold_shipping:</b> نیاز به ارسال سرد؛ مقدار true یا false.</li>
-                    <li><b>consumption_goals:</b> آرایه JSON از اهداف مصرف، مانند <code dir="ltr">["افزایش قدرت","ریکاوری"]</code>.</li>
+                    <li><b>consumption_goals:</b> فهرست هدف‌های مصرف محصول را به شکل «آرایه JSON» وارد کنید؛ هر هدف یک متن جداگانه داخل کوتیشن است:<div className="mt-2 rounded-lg border border-violet-200 bg-white p-3"><p className="mb-1 text-xs font-semibold text-violet-800">نمونه مقدار معتبر برای ستون consumption_goals</p><code dir="ltr" className="block overflow-x-auto whitespace-pre rounded-md bg-violet-100 p-2 text-left text-xs text-violet-950">{'["افزایش قدرت","ریکاوری"]'}</code><p className="mt-2 text-xs leading-6 text-violet-900">در این مثال، محصول دو هدف مصرف دارد: «افزایش قدرت» و «ریکاوری». این مقدار آرایه است و با شیء JSON ستون <b>attributes</b> تفاوت دارد.</p></div></li>
                     <li><b>is_active:</b> فعال بودن محصول؛ true یا false.</li>
                   </ul>
                 </div>
@@ -156,7 +156,7 @@ export default function CatalogImportPage() {
                     <li><b>sku:</b> شناسه تنوع؛ برای به‌روزرسانی دقیق تنوع موجود توصیه می‌شود و در فایل نباید تکراری باشد. در صورت خالی بودن، سیستم شناسه می‌سازد یا تنوع را با ترکیب ویژگی‌ها پیدا می‌کند.</li>
                     <li><b>flavor، weight، size، color:</b> طعم، وزن، اندازه و رنگ.</li>
                     <li><b>servings:</b> تعداد سروینگ؛ عدد صحیح غیرمنفی.</li>
-                    <li><b>attributes:</b> شیء JSON برای ویژگی‌های سفارشی، مانند <code dir="ltr">{'{"pack":"2 عدد","material":"نخی"}'}</code>.</li>
+                    <li><b>attributes:</b> ویژگی‌های اختصاصی همین تنوع را به شکل «شیء JSON» وارد کنید؛ یعنی کلید و مقدار داخل آکولاد قرار می‌گیرند. نمونه زیر دو ویژگی بسته‌بندی و جنس را ثبت می‌کند:<div className="mt-2 rounded-lg border border-violet-200 bg-white p-3"><p className="mb-1 text-xs font-semibold text-violet-800">نمونه مقدار معتبر برای ستون attributes</p><code dir="ltr" className="block overflow-x-auto whitespace-pre rounded-md bg-violet-100 p-2 text-left text-xs text-violet-950">{'{"pack":"2 عدد","material":"نخی"}'}</code><p className="mt-2 text-xs leading-6 text-violet-900">در این مثال، <b>pack</b> نام ویژگی و <b>2 عدد</b> مقدار آن است؛ <b>material</b> نام ویژگی دوم و <b>نخی</b> مقدار آن است. این مقدار یک شیء است، نه آرایه.</p></div></li>
                     <li><b>requires_special_packaging:</b> نیاز به بسته‌بندی ویژه؛ true یا false.</li>
                     <li><b>shipping_weight_grams:</b> وزن ارسال به گرم؛ عدد غیرمنفی.</li>
                     <li><b>shipping_length_cm، shipping_width_cm، shipping_height_cm:</b> ابعاد ارسال به سانتی‌متر.</li>
@@ -195,6 +195,31 @@ export default function CatalogImportPage() {
       </div>
     </main>
   );
+}
+
+
+function extractApiError(value: unknown): string {
+  const messages: string[] = [];
+  const visit = (item: unknown) => {
+    if (typeof item === 'string') {
+      const message = item.trim();
+      if (message) messages.push(message);
+      return;
+    }
+    if (typeof item === 'number' || typeof item === 'boolean') return;
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+      return;
+    }
+    if (item && typeof item === 'object') {
+      const record = item as Record<string, unknown>;
+      const preferredKeys = ['detail', 'file', 'non_field_errors', 'message', 'error'];
+      const keys = [...preferredKeys.filter(key => key in record), ...Object.keys(record).filter(key => !preferredKeys.includes(key))];
+      keys.forEach(key => visit(record[key]));
+    }
+  };
+  visit(value);
+  return [...new Set(messages)].join('، ');
 }
 
 function ColumnTag({ name, required = false }: { name: string; required?: boolean }) {
