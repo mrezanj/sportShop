@@ -241,9 +241,9 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-expanded={openMenu === 'brands'}
                 aria-haspopup="true"
                 className={
-                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 ' +
                   (openMenu === 'brands' || pathname.startsWith('/brands')
-                    ? 'is-active bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
+                    ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
                     : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
                 }
               >
@@ -283,7 +283,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-expanded={openMenu === 'categories'}
                 aria-haspopup="true"
                 className={
-                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 ' +
                   (openMenu === 'categories' || (pathname === '/products' && searchParams.has('category'))
                     ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
                     : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
@@ -326,7 +326,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 aria-expanded={openMenu === 'services'}
                 aria-haspopup="true"
                 className={
-                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-colors ' +
+                  'nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 ' +
                   (openMenu === 'services'
                     ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]'
                     : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
@@ -358,7 +358,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   onClick={() => toggleMenu('management')}
                   aria-expanded={openMenu === 'management'}
                   aria-haspopup="true"
-                  className="nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]"
+                  className={"nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 " + (openMenu === 'management' || pathname.startsWith('/admin') ? "bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]" : "text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]")}
                 >
                   مدیریت
                   <ChevronIcon rotated={openMenu === 'management'} />
@@ -620,7 +620,7 @@ function NavLink({
     <Link
       href={href}
       className={
-        'nav-underline inline-flex h-10 items-center rounded-lg transition-colors ' + (compact ? 'px-2' : 'px-3') + ' ' +
+        'nav-underline inline-flex h-10 items-center rounded-lg transition-all duration-200 ' + (compact ? 'px-2' : 'px-3') + ' ' +
         (active ? 'bg-gradient-to-br from-[#D95B91] to-[#E989A8] font-bold text-white shadow-[0_3px_10px_rgba(190,55,112,0.22)]' : 'text-[#71364F] hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]')
       }
     >
