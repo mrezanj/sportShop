@@ -184,7 +184,7 @@ export default function PricingAdminPage() {
             <button disabled={busy} className="w-full rounded-xl bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعمال تغییر قیمت'}</button>
           </form>
 
-          <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-stone-300 bg-gradient-to-br from-emerald-200 via-slate-200 to-cyan-200 p-5 shadow-sm">
+          <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-stone-300 via-slate-300 to-zinc-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر گروهی قیمت</h2>
               <p className="mt-1 text-xs leading-6 text-gray-600">فایل باید ستون‌های sku و price داشته باشد. مقدار ستون price بر اساس نوع تغییر انتخاب‌شده تفسیر می‌شود؛ حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
@@ -203,10 +203,11 @@ export default function PricingAdminPage() {
                 ))}
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border border-slate-400 bg-slate-300/90 text-sm text-slate-900 shadow-inner">
-              <div className="grid grid-cols-2 border-b border-slate-400 bg-slate-400/80 text-center font-bold" dir="ltr">
-                <div className="border-r border-slate-400 px-4 py-3 font-mono">sku</div>
-                <div className="px-4 py-3 font-mono">price</div>
+            <div className="rounded-2xl border border-zinc-400 bg-gradient-to-br from-zinc-200 via-stone-200 to-slate-300 p-4 shadow-sm">
+              <h3 className="font-bold text-zinc-900">۴. ساختار سربرگ فایل</h3>
+              <p className="mt-1 text-xs leading-6 text-zinc-700">ردیف زیر را به‌عنوان سربرگ در فایل Excel یا CSV قرار دهید. فایل باید دقیقاً شامل این دو ستون باشد.</p>
+              <div className="mt-3 overflow-x-auto rounded-xl border border-zinc-500 bg-zinc-400/70 p-3 shadow-inner">
+                <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-zinc-900 selection:bg-slate-200">sku,price</code>
               </div>
             </div>
             <p className="text-xs text-zinc-600">فایل XLSX یا CSV با کدگذاری UTF-8 پذیرفته می‌شود؛ فایل قدیمی XLS پشتیبانی نمی‌شود.</p>
