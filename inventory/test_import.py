@@ -127,8 +127,8 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_batch_number_is_optional_for_products_without_batches(self):
         response = self.post_import(
-            "sku,quantity\\n"
-            "BULK-001,5\\n",
+            "sku,quantity,unit_cost\\n"
+            "BULK-001,5,100000\\n",
             document_number="BULK-DOC-NO-BATCH",
         )
         self.assertEqual(response.status_code, 201)
