@@ -135,7 +135,6 @@ export default function InventoryImportPage() {
           </div>
           <label className="block space-y-2 text-sm font-medium text-gray-700">دلیل عملیات{isAdjustment ? " *" : ""}
             <input required={isAdjustment} value={reason} onChange={event => setReason(event.target.value)} className={inputClass} />
-            <span className="block text-xs font-normal text-gray-500">پیشنهاد متناسب با «{selectedType.label}»؛ قابل ویرایش توسط مدیر.</span>
           </label>
           <div className="space-y-2 text-sm font-medium text-gray-700">
             <div className="flex flex-wrap items-center gap-3">
@@ -150,25 +149,25 @@ export default function InventoryImportPage() {
 
         <section className="rounded-2xl border border-[#B9A5E8] bg-[#EDE5FA] p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">راهنمای قالب فایل — {selectedType.label}</h2>
-          <p className="mt-2 text-sm leading-7 text-gray-600">{inbound ? "هر ردیف معرف یک SKU و مقدار ورودی آن است. شماره بچ و تاریخ انقضا اختیاری‌اند؛ برای ثبت چند بچ از یک SKU، آن را در چند ردیف تکرار کنید." : isAdjustment ? "هر ردیف معرف یک SKU است و جهت آن را در ستون direction مشخص کنید. برای هر SKU می‌توانید ردیف ورودی یا خروجی ثبت کنید." : "هر ردیف معرف یک SKU و مقدار خروجی آن است. تخصیص بچ هنگام تأیید سند به‌صورت خودکار و با اولویت FEFO انجام می‌شود."}</p>
+          <p className="mt-2 text-sm leading-7 text-gray-600">{documentType === "inbound" ? "برای ثبت موجودی کالایی که اکنون در انبار دارید و می‌خواهید موجودی آن در سیستم ثبت شود؛ این عملیات به معنی ساخت محصول یا ورود اطلاعات کاتالوگ نیست." : documentType === "purchase" ? "برای ثبت خرید جدید از تأمین‌کننده؛ بهای واحد هر ردیف الزامی است و پس از تأیید، موجودی به انبار اضافه می‌شود." : documentType === "return" ? "برای ثبت کالایی که مشتری خریداری کرده و پس داده است؛ کالای برگشتی طبق روال مرجوعی ثبت و تا تعیین تکلیف در وضعیت قرنطینه نگهداری می‌شود." : documentType === "outbound" ? "برای ثبت خروج فیزیکی کالا یا فروش خارج از سفارش‌های سایت. خروج کالا بابت سفارش‌های آنلاین پس از پرداخت موفق به‌صورت خودکار ثبت می‌شود و نباید دوباره از این بخش ثبت شود." : documentType === "waste" ? "برای خارج‌کردن کالای آسیب‌دیده، منقضی‌شده یا غیرقابل‌فروش از موجودی قابل فروش؛ نوع گردش ضایعات در سابقه انبار ثبت می‌شود." : "برای اصلاح اختلاف بین موجودی ثبت‌شده در سیستم و شمارش واقعی انبار، بدون ثبت خرید یا فروش جدید. جهت هر ردیف را مشخص کنید تا افزایش یا کاهش به‌عنوان گردش اصلاح موجودی ثبت شود."}</p>
           <p className="mt-2 text-sm leading-7 text-violet-950">فایل باید در ردیف اول، نام ستون‌ها را دقیقاً مطابق نمونه زیر داشته باشد. در فایل XLSX فقط برگه فعال خوانده می‌شود و در CSV کدگذاری UTF-8 لازم است.</p>
           <div className="mt-3 overflow-x-auto rounded-xl border-2 border-violet-300 bg-[#76619D] p-4 shadow-sm">
             <p className="mb-2 text-xs font-bold text-violet-100">سربرگ فایل — نام ستون‌ها را تغییر ندهید</p>
             <code dir="ltr" className="block min-w-max rounded-lg bg-white px-4 py-3 text-sm font-bold leading-7 text-violet-950 selection:bg-violet-200">{isAdjustment ? "sku,quantity,direction,batch_number,expiration_date,unit_cost,reason" : inbound ? "sku,quantity,batch_number,expiration_date,unit_cost,reason" : "sku,quantity,reason"}</code>
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pr-5 text-sm leading-7 text-violet-950">
-            <li><strong>ستون‌های الزامی:</strong> sku و quantity؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
+            <li><strong>ستون‌های الزامی:</strong> sku و quantity؛ در نوع سند «خرید»، ستون unit_cost نیز الزامی است. نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
             <li><strong>sku:</strong> کد SKU کالا که باید از قبل در کاتالوگ ثبت شده باشد.</li>
             <li><strong>quantity:</strong> تعداد کالا؛ عدد صحیح بزرگ‌تر از صفر.</li>
-            {inbound && <li><strong>batch_number:</strong> اختیاری؛ اگر کالا شماره بچ ندارد، خالی بگذارید. برای ورود و خرید، اگر بچی با همین SKU و شماره قبلاً وجود داشته باشد به همان بچ متصل می‌شود؛ در مرجوعی بچ جدید ساخته می‌شود.</li>}
-            {inbound && <li><strong>expiration_date:</strong> اختیاری؛ تاریخ شمسی با قالب YYYY/MM/DD، مانند ۱۴۰۵/۰۹/۱۰. مقدار را به‌صورت متن وارد کنید؛ سلول Date اکسل به‌عنوان تاریخ میلادی خوانده می‌شود.</li>}
-            {inbound && <li><strong>unit_cost:</strong> فقط در خرید الزامی و باید عدد صحیح بزرگ‌تر از صفر به تومان باشد؛ در ورود و مرجوعی اختیاری است.</li>}
+            {inbound && <li><strong>batch_number:</strong> اختیاری؛ شماره بچ کالای ورودی. در ورود و خرید، اگر همین بچ از قبل برای SKU وجود داشته باشد، ردیف به همان بچ متصل می‌شود؛ برای مرجوعی، بچ برگشتی جداگانه ثبت می‌شود.</li>}
+            {inbound && <li><strong>expiration_date:</strong> تاریخ انقضای بچ ورودی؛ اختیاری و شمسی با قالب YYYY/MM/DD، مانند ۱۴۰۵/۰۹/۱۰. مقدار را به‌صورت متن وارد کنید؛ سلول Date اکسل به‌عنوان تاریخ میلادی خوانده می‌شود.</li>}
+            {inbound && <li><strong>unit_cost:</strong> بهای هر واحد به تومان؛ در «خرید» الزامی و عددی بزرگ‌تر از صفر، اما در «ورود کالا» و «مرجوعی» اختیاری است.</li>}
             <li><strong>reason:</strong> اختیاری؛ توضیح مربوط به همان ردیف.</li>
             <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
-            {inbound && <li>اگر شماره بچ موجود وارد شود، در ورود و خرید به همان بچ متصل می‌شود؛ تاریخ انقضای مغایر پذیرفته نمی‌شود. اگر خالی باشد، بچ بدون شماره ثبت می‌شود.</li>}
+            {inbound && <li>اگر شماره بچ موجود وارد شود، در ورود و خرید به همان بچ متصل می‌شود؛ تاریخ انقضای مغایر پذیرفته نمی‌شود. در صورت خالی‌بودن شماره بچ، بچ بدون شماره ثبت می‌شود.</li>}
             {isAdjustment && <li><strong>direction:</strong> برای هر ردیف الزامی؛ فقط inbound برای افزایش یا outbound برای کاهش موجودی پذیرفته می‌شود.</li>}
-            {!inbound && <li>برای خروج و ضایعات ستون بچ و تاریخ انقضا وارد نکنید؛ سیستم هنگام تأیید، موجودی قابل برداشت را با اولویت FEFO تخصیص می‌دهد و رزروهای فعال را حفظ می‌کند.</li>}
-            <li>شماره مرجع / فاکتور تأمین‌کننده اختیاری است. دلیل عملیات به‌صورت پیشنهادی برای نوع سند پر می‌شود و قابل ویرایش است؛ برای اصلاح موجودی الزامی است.</li>
+            {(documentType === "outbound" || documentType === "waste") && <li>برای خروج و ضایعات، شماره بچ و تاریخ انقضا وارد نکنید؛ سیستم هنگام تأیید، بچ‌های قابل برداشت را با اولویت FEFO انتخاب می‌کند و رزروهای فعال سفارش‌ها را حفظ می‌کند.</li>}
+            <li>شماره مرجع / فاکتور تأمین‌کننده اختیاری است. دلیل عملیات را در بخش مشخصات سند وارد یا ویرایش کنید؛ برای اصلاح موجودی، ثبت دلیل الزامی است.</li>
             <li>فایل پس از اعتبارسنجی، یک سند پیش‌نویس ایجاد می‌کند. موجودی فقط پس از طی بررسی‌ها و تأیید نهایی تغییر می‌کند.</li>
           </ul>
         </section>
