@@ -177,11 +177,11 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_all_document_types_create_rows_with_correct_direction(self):
         cases = [
-            ("inbound", "sku,quantity\\nBULK-001,2\\n", "inbound"),
-            ("purchase", "sku,quantity,unit_cost\\nBULK-001,2,1000\\n", "inbound"),
-            ("return", "sku,quantity\\nBULK-001,2\\n", "inbound"),
-            ("outbound", "sku,quantity\\nBULK-001,2\\n", "outbound"),
-            ("waste", "sku,quantity\\nBULK-001,2\\n", "outbound"),
+            ("inbound", "sku,quantity\nBULK-001,2\n", "inbound"),
+            ("purchase", "sku,quantity,unit_cost\nBULK-001,2,1000\n", "inbound"),
+            ("return", "sku,quantity\nBULK-001,2\n", "inbound"),
+            ("outbound", "sku,quantity\nBULK-001,2\n", "outbound"),
+            ("waste", "sku,quantity\nBULK-001,2\n", "outbound"),
         ]
         for index, (document_type, content, direction) in enumerate(cases):
             response = self.post_import(
@@ -197,9 +197,9 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_adjustment_supports_inbound_and_outbound_rows_in_one_document(self):
         response = self.post_import(
-            "sku,quantity,direction,batch_number\\n"
-            "BULK-001,3,inbound,ADJ-IN\\n"
-            "BULK-002,2,outbound,\\n",
+            "sku,quantity,direction,batch_number\n"
+            "BULK-001,3,inbound,ADJ-IN\n"
+            "BULK-002,2,outbound,\n",
             document_number="BULK-DOC-ADJUSTMENT",
             document_type="adjustment",
         )
@@ -214,8 +214,8 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_adjustment_requires_direction_column_and_valid_values(self):
         for index, content in enumerate((
-            "sku,quantity\\nBULK-001,2\\n",
-            "sku,quantity,direction\\nBULK-001,2,sideways\\n",
+            "sku,quantity\nBULK-001,2\n",
+            "sku,quantity,direction\nBULK-001,2,sideways\n",
         )):
             response = self.post_import(
                 content,
@@ -227,7 +227,7 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_outbound_rows_reject_batch_fields(self):
         response = self.post_import(
-            "sku,quantity,batch_number\\nBULK-001,2,BATCH-OUT\\n",
+            "sku,quantity,batch_number\nBULK-001,2,BATCH-OUT\n",
             document_number="BULK-DOC-OUTBOUND-BATCH",
             document_type="outbound",
         )
