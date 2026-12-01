@@ -130,7 +130,7 @@ export default function InventoryImportPage() {
 
         <section className="rounded-2xl border border-[#B9A5E8] bg-[#EDE5FA] p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">قالب فایل</h2>
-          <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و یک بچ است. برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</p>
+          <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و مقدار ورودی آن است. شماره بچ اختیاری است؛ برای کالاهای بچ‌دار می‌توانید آن را وارد کنید و برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید.</p>
           <p className="mt-2 text-sm leading-7 text-violet-950">فایل باید در ردیف اول، نام ستون‌ها را دقیقاً مطابق نمونه زیر داشته باشد. در فایل XLSX فقط برگه فعال خوانده می‌شود و در CSV کدگذاری UTF-8 لازم است.</p>
           <div className="mt-3 overflow-x-auto rounded-xl border-2 border-violet-300 bg-[#76619D] p-4 shadow-sm">
             <p className="mb-2 text-xs font-bold text-violet-100">سربرگ فایل — نام ستون‌ها را تغییر ندهید</p>
