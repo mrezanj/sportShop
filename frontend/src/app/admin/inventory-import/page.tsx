@@ -92,7 +92,7 @@ export default function InventoryImportPage() {
           </section>
         )}
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-rose-50 to-pink-50 p-5 shadow-sm sm:p-6">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-[#F2A7C0] bg-[#FCE4EC] p-5 shadow-sm sm:p-6">
           <div>
             <h2 className="text-xl font-bold text-gray-900">مشخصات سند</h2>
             <p className="mt-1 text-sm leading-7 text-gray-600">فایل حداکثر ۲ مگابایت و ۵۰۰۰ ردیف داده داشته باشد. تمام ردیف‌ها قبل از ایجاد سند بررسی می‌شوند؛ در صورت وجود خطا هیچ سند یا موجودی‌ای ثبت نخواهد شد.</p>
@@ -115,7 +115,7 @@ export default function InventoryImportPage() {
           <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-700 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-800 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2"><span aria-hidden="true" className="text-lg transition-transform duration-200 group-hover:scale-110">{busy ? '◌' : '✓'}</span>{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
-        <section className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 p-5 shadow-sm">
+        <section className="rounded-2xl border border-[#B9A5E8] bg-[#EDE5FA] p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">قالب فایل</h2>
           <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و یک بچ است. برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</p>
           <div className="mt-3 overflow-x-auto rounded-lg border border-violet-200 bg-white/90 p-3 shadow-inner">
