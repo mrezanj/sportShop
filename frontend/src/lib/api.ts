@@ -185,11 +185,20 @@ export async function requestOTP(
       : typeof data?.mobile === 'string'
         ? data.mobile
         : undefined;
-    const msg =
+    const msg = String(
       mobileError ||
       data?.detail ||
-      'خطا در ارسال کد. لطفاً دوباره تلاش کنید.';
-    throw new Error(String(msg));
+      'خطا در ارسال کد. لطفاً دوباره تلاش کنید.'
+    );
+    const retryAfterHeader = Number(res.headers.get('Retry-After'));
+    const retryMatch = msg.match(/(?:در|تا|after|in)\s*(\d+)\s*(?:ثانیه|second)/i)
+      || msg.match(/(\d+)\s*(?:ثانیه|second)/i);
+    const retryAfterSeconds = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
+      ? Math.ceil(retryAfterHeader)
+      : retryMatch ? Number(retryMatch[1]) : 0;
+    const error = new Error(msg) as Error & { retryAfterSeconds?: number };
+    if (retryAfterSeconds > 0) error.retryAfterSeconds = retryAfterSeconds;
+    throw error;
   }
   return data;
 }
