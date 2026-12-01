@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast, dismissToast }}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed left-4 right-4 top-20 z-[110] mx-auto flex max-w-md flex-col gap-2 sm:left-6 sm:right-auto sm:w-[min(26rem,calc(100vw-3rem))]">
+      <div aria-live="polite" className="pointer-events-none fixed left-4 right-4 top-20 z-[110] mx-auto flex max-w-md flex-col gap-2 sm:right-6 sm:left-auto sm:w-[min(26rem,calc(100vw-3rem))]">
         {toasts.map(toast => <ToastCard key={toast.id} toast={toast} onDismiss={dismissToast} />)}
       </div>
     </ToastContext.Provider>
