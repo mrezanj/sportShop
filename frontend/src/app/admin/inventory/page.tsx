@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import {
   addInventoryDocumentItem,
   approveInventoryDocument,
@@ -138,6 +139,7 @@ const inputClass = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.
 
 export default function InventoryDashboardPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [summary, setSummary] = useState<InventorySummary | null>(null);
   const [lowStock, setLowStock] = useState<InventoryStockRow[]>([]);
   const [thresholds, setThresholds] = useState<InventoryStockRow[]>([]);
@@ -150,7 +152,6 @@ export default function InventoryDashboardPage() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [itemError, setItemError] = useState('');
   const [selected, setSelected] = useState<InventoryDocumentDetail | null>(null);
   const [history, setHistory] = useState<InventoryDocumentLog[]>([]);
@@ -241,22 +242,40 @@ export default function InventoryDashboardPage() {
     await loadDashboard();
   };
 
-  const saveThreshold = async (row: InventoryStockRow) => {
-    if (!token) return;
-    const value = Number(thresholdDrafts[row.variant_id] ?? row.minimum_quantity);
-    if (!Number.isInteger(value) || value < 0) {
-      setNotice('حداقل موجودی باید عدد صحیح و غیرمنفی باشد.');
+  const saveAllThresholds = async () => {
+    if (!token || savingThreshold !== null) return;
+    const changes = thresholds.map(row => {
+      const raw = thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity);
+      return { row, value: Number(raw), raw };
+    }).filter(({ row, raw }) => raw.trim() !== '' && raw !== String(row.minimum_quantity));
+    if (!changes.length) {
+      showToast('تغییری برای ذخیره وجود ندارد.', 'info');
       return;
     }
-    setSavingThreshold(row.variant_id);
-    setNotice('');
+    const invalid = changes.find(({ value }) => !Number.isInteger(value) || value < 0);
+    if (invalid) {
+      showToast(`حداقل موجودی ${invalid.row.sku} باید عدد صحیح و غیرمنفی باشد.`, 'error');
+      return;
+    }
+    setSavingThreshold(-1);
     try {
-      await updateInventoryThreshold(token, row.variant_id, value);
-      setThresholdDrafts(prev => ({ ...prev, [row.variant_id]: String(value) }));
-      setNotice(`حداقل موجودی ${row.sku} ذخیره شد.`);
+      const results = await Promise.allSettled(changes.map(({ row, value }) =>
+        updateInventoryThreshold(token, row.variant_id, value)
+      ));
+      const succeeded = results.filter(result => result.status === 'fulfilled').length;
+      setThresholdDrafts(prev => {
+        const next = { ...prev };
+        changes.forEach(({ row, value }, index) => {
+          if (results[index].status === 'fulfilled') next[row.variant_id] = String(value);
+        });
+        return next;
+      });
       await loadDashboard();
+      const failed = changes.length - succeeded;
+      if (failed) showToast(`${number(succeeded)} مورد ذخیره شد؛ ${number(failed)} مورد ناموفق بود. موارد ناموفق را بررسی و دوباره تلاش کنید.`, 'error');
+      else showToast(`حداقل موجودی ${number(succeeded)} SKU با موفقیت ذخیره شد.`);
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'ذخیره حداقل موجودی انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'ذخیره حداقل موجودی انجام نشد.', 'error');
     } finally {
       setSavingThreshold(null);
     }
@@ -266,16 +285,16 @@ export default function InventoryDashboardPage() {
     event.preventDefault();
     if (!token) return;
     setSaving(true);
-    setNotice('');
+    
     try {
       const result = await createInventoryDocument(token, docForm);
       setCreating(false);
       setDocForm({ document_number: '', document_type: 'inbound', reference: '', reason: '', notes: '' });
       await loadDashboard();
       await openDocument(result.id);
-      setNotice('سند پیش‌نویس ایجاد شد. اکنون اقلام آن را ثبت کنید.');
+      showToast('سند پیش‌نویس ایجاد شد. اکنون اقلام آن را ثبت کنید.');
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'ایجاد سند انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'ایجاد سند انجام نشد.', 'error');
     } finally {
       setSaving(false);
     }
@@ -302,7 +321,7 @@ export default function InventoryDashboardPage() {
     }
     setSaving(true);
     setItemError('');
-    setNotice('');
+    
     try {
       await addInventoryDocumentItem(token, selected.id, {
         variant,
@@ -322,7 +341,7 @@ export default function InventoryDashboardPage() {
       setExpirationDateInput('');
       setItemError('');
       await refreshSelected();
-      setNotice('ردیف به پیش‌نویس اضافه شد.');
+      showToast('ردیف به پیش‌نویس اضافه شد.');
     } catch (err) {
       setItemError(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.');
     } finally {
@@ -333,13 +352,13 @@ export default function InventoryDashboardPage() {
   const removeItem = async (itemId: number) => {
     if (!token || !selected) return;
     setSaving(true);
-    setNotice('');
+    
     try {
       await removeInventoryDocumentItem(token, selected.id, itemId);
       await refreshSelected();
-      setNotice('ردیف از پیش‌نویس حذف شد.');
+      showToast('ردیف از پیش‌نویس حذف شد.');
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'حذف ردیف انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'حذف ردیف انجام نشد.', 'error');
     } finally {
       setSaving(false);
     }
@@ -348,7 +367,7 @@ export default function InventoryDashboardPage() {
   const runWorkflow = async (action: 'submit' | 'review' | 'approve' | 'reject') => {
     if (!token || !selected) return;
     if (action === 'reject' && !workflowNote.trim()) {
-      setNotice('برای رد سند، ثبت دلیل الزامی است.');
+      showToast('برای رد سند، ثبت دلیل الزامی است.', 'error');
       return;
     }
     if (!window.confirm(
@@ -358,16 +377,16 @@ export default function InventoryDashboardPage() {
       'سند رد شود؟'
     )) return;
     setSaving(true);
-    setNotice('');
+    
     try {
       if (action === 'submit') await submitInventoryDocument(token, selected.id);
       if (action === 'review') await reviewInventoryDocument(token, selected.id, workflowNote);
       if (action === 'approve') await approveInventoryDocument(token, selected.id, workflowNote);
       if (action === 'reject') await rejectInventoryDocument(token, selected.id, workflowNote);
       await refreshSelected();
-      setNotice('اقدام با موفقیت ثبت شد.');
+      showToast('اقدام با موفقیت ثبت شد.');
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'تغییر وضعیت سند انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'تغییر وضعیت سند انجام نشد.', 'error');
     } finally {
       setSaving(false);
     }
@@ -419,7 +438,6 @@ export default function InventoryDashboardPage() {
           </div>
         </header>
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
-        {notice && <div role="status" className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-3 text-sm text-pink-900">{notice}</div>}
 
         {summary && (summary.can_view_reports ? (
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -439,18 +457,17 @@ export default function InventoryDashboardPage() {
           </section>
         ))}
 
-        {summary?.can_view_reports && <section className="rounded-2xl border border-pink-200 bg-pink-50/80 p-4 shadow-sm sm:p-6">
+        {summary?.can_view_reports && lowStock.length > 0 && <section className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl">هشدار کمبود موجودی</h2><p className="text-xs text-gray-500 mt-1">موجودی قابل فروش کمتر از حداقل تعیین‌شده</p></div><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">{number(lowStock.length)} کالا</span></div>
           <StockTable rows={lowStock} />
         </section>}
 
-        {canManageThreshold && <section className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm sm:p-6">
-          <div className="mb-4"><h2 className="text-xl">مدیریت حداقل موجودی SKU</h2><p className="mt-1 text-xs text-gray-500">تغییر حداقل موجودی با مجوز مدیر انجام می‌شود.</p></div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[820px] text-sm"><thead><tr className="border-b border-gray-100 text-right text-gray-500"><th className="p-3">SKU / محصول</th><th className="p-3">رزروشده</th><th className="p-3">قابل فروش</th><th className="p-3">حداقل فعلی</th><th className="p-3">حداقل جدید</th><th className="p-3">عملیات</th></tr></thead>
-            <tbody>{thresholds.slice(0, 30).map((row, index) => <tr key={row.variant_id} className={`border-b border-gray-100 transition-colors hover:bg-rose-50/80 ${index % 2 === 0 ? 'bg-slate-50/80' : 'bg-white'}`}><td className="p-3"><strong className="block text-gray-800">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums font-bold text-red-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-red-50 px-2.5 py-1 ring-1 ring-red-100">{number(row.reserved)}</span></td><td className="p-3 tabular-nums font-bold text-emerald-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-emerald-50 px-2.5 py-1 ring-1 ring-emerald-100">{number(row.available)}</span></td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td><td className="p-3"><input aria-label={`حداقل موجودی ${row.sku}`} inputMode="numeric" value={thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)} onChange={e => setThresholdDrafts(prev => ({...prev, [row.variant_id]: e.target.value}))} className="w-24 rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-pink-500" /></td><td className="p-3"><button disabled={!canManageThreshold || savingThreshold === row.variant_id} onClick={() => void saveThreshold(row)} className="rounded-lg bg-pink-800 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">{savingThreshold === row.variant_id ? 'در حال ذخیره' : 'ذخیره'}</button></td></tr>)}</tbody>
+        {canManageThreshold && <section className="rounded-2xl border border-fuchsia-200 bg-fuchsia-50/80 p-4 shadow-sm sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl">مدیریت حداقل موجودی SKU</h2><p className="mt-1 text-xs text-gray-600">حداقل موجودی چندین کالا را تغییر دهید و همه را با یک بار ذخیره اعمال کنید.</p></div><button type="button" onClick={() => void saveAllThresholds()} disabled={savingThreshold !== null || !thresholds.some(row => (thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)) !== String(row.minimum_quantity))} className="rounded-xl bg-pink-800 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">{savingThreshold !== null ? 'در حال ذخیره همه تغییرات...' : 'ذخیره همه تغییرات'}</button></div>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-sm"><thead><tr className="border-b border-fuchsia-200 text-right text-fuchsia-900"><th className="p-3">SKU / محصول</th><th className="p-3">رزروشده</th><th className="p-3">قابل فروش</th><th className="p-3">حداقل فعلی</th><th className="p-3">حداقل جدید</th></tr></thead>
+            <tbody>{thresholds.map((row, index) => <tr key={row.variant_id} className={`border-b border-gray-100 transition-colors hover:bg-rose-50/80 ${index % 2 === 0 ? 'bg-slate-50/80' : 'bg-white'}`}><td className="p-3"><strong className="block text-gray-800">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums font-bold text-red-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-red-50 px-2.5 py-1 ring-1 ring-red-100">{number(row.reserved)}</span></td><td className="p-3 tabular-nums font-bold text-emerald-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-emerald-50 px-2.5 py-1 ring-1 ring-emerald-100">{number(row.available)}</span></td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td><td className="p-3"><input aria-label={`حداقل موجودی ${row.sku}`} inputMode="numeric" value={thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)} onChange={e => setThresholdDrafts(prev => ({...prev, [row.variant_id]: e.target.value}))} className="w-24 rounded-lg border border-gray-200 px-3 py-2 outline-none focus:border-pink-500" /></td></tr>)}</tbody>
           </table></div>
           {!canManageThreshold && <p className="mt-3 text-xs text-amber-700">تغییر حداقل موجودی فقط برای مدیر دارای مجوز تأیید نهایی فعال است.</p>}
-          {thresholds.length > 30 && <p className="mt-3 text-xs text-gray-500">در این نما ۳۰ SKU نخست نمایش داده می‌شود.</p>}
         </section>}
 
         {(summary?.can_create_document || summary?.can_review_document || summary?.can_approve_document || summary?.can_view_reports) && (
