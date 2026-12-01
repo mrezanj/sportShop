@@ -29,6 +29,7 @@ export default function CatalogManagementPage(){
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
  const [search,setSearch]=useState('');
+ const [showAllProducts,setShowAllProducts]=useState(false);
 
  const api=async(path:string,method='GET',payload?:unknown)=>{
   const res=await fetch(`${API_URL}/${path}`,{method,headers:{Authorization:`Token ${token}`,...(payload?{'Content-Type':'application/json'}:{})},body:payload?JSON.stringify(payload):undefined});
