@@ -175,6 +175,65 @@ class InventoryBulkImportAPITests(TestCase):
         self.assertEqual(item.new_batch_number, "")
         self.assertEqual(InventoryBatch.objects.count(), 1)
 
+    def test_all_document_types_create_rows_with_correct_direction(self):
+        cases = [
+            ("inbound", "sku,quantity\\nBULK-001,2\\n", "inbound"),
+            ("purchase", "sku,quantity,unit_cost\\nBULK-001,2,1000\\n", "inbound"),
+            ("return", "sku,quantity\\nBULK-001,2\\n", "inbound"),
+            ("outbound", "sku,quantity\\nBULK-001,2\\n", "outbound"),
+            ("waste", "sku,quantity\\nBULK-001,2\\n", "outbound"),
+        ]
+        for index, (document_type, content, direction) in enumerate(cases):
+            response = self.post_import(
+                content,
+                document_number=f"BULK-DOC-TYPE-{index}",
+                document_type=document_type,
+            )
+            self.assertEqual(response.status_code, 201, response.data)
+            document = InventoryDocument.objects.get(pk=response.data["document_id"])
+            item = document.items.get()
+            self.assertEqual(document.document_type, document_type)
+            self.assertEqual(item.direction, direction)
+
+    def test_adjustment_supports_inbound_and_outbound_rows_in_one_document(self):
+        response = self.post_import(
+            "sku,quantity,direction,batch_number\\n"
+            "BULK-001,3,inbound,ADJ-IN\\n"
+            "BULK-002,2,outbound,\\n",
+            document_number="BULK-DOC-ADJUSTMENT",
+            document_type="adjustment",
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        document = InventoryDocument.objects.get(pk=response.data["document_id"])
+        self.assertEqual(document.document_type, "adjustment")
+        self.assertEqual(
+            list(document.items.order_by("id").values_list("direction", flat=True)),
+            ["inbound", "outbound"],
+        )
+        self.assertTrue(document.reason)
+
+    def test_adjustment_requires_direction_column_and_valid_values(self):
+        for index, content in enumerate((
+            "sku,quantity\\nBULK-001,2\\n",
+            "sku,quantity,direction\\nBULK-001,2,sideways\\n",
+        )):
+            response = self.post_import(
+                content,
+                document_number=f"BULK-DOC-ADJ-INVALID-{index}",
+                document_type="adjustment",
+            )
+            self.assertEqual(response.status_code, 400)
+        self.assertEqual(InventoryDocument.objects.count(), 0)
+
+    def test_outbound_rows_reject_batch_fields(self):
+        response = self.post_import(
+            "sku,quantity,batch_number\\nBULK-001,2,BATCH-OUT\\n",
+            document_number="BULK-DOC-OUTBOUND-BATCH",
+            document_type="outbound",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(InventoryDocument.objects.count(), 0)
+
     def test_import_requires_inventory_document_permission(self):
         self.user.user_permissions.clear()
         response = self.post_import(
