@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 const tools = [
   { href: '/admin/catalog', title: 'مدیریت کاتالوگ', description: 'ایجاد و ویرایش محصولات، دسته‌بندی‌ها و برندها', permission: 'catalog.can_manage_catalog', icon: '▦' },
   { href: '/admin/catalog-import', title: 'ورود گروهی کاتالوگ', description: 'ایجاد و به‌روزرسانی محصولات و تنوع‌ها از فایل', permission: ['catalog.can_manage_catalog', 'catalog.can_manage_product_prices'], icon: '⇧' },
-  { href: '/admin/pricing', title: 'مدیریت قیمت‌ها', description: 'تعیین قیمت محصولات و مشاهده سوابق تغییر قیمت', permission: 'catalog.can_manage_product_prices', icon: '
+  { href: '/admin/pricing', title: 'مدیریت قیمت‌ها', description: 'تعیین قیمت محصولات و مشاهده سوابق تغییر قیمت', permission: 'catalog.can_manage_product_prices', icon: '$' },
   { href: '/admin/discounts', title: 'مدیریت تخفیف‌ها', description: 'تعریف کمپین‌ها، کدها و قوانین تخفیف', permission: 'catalog.can_manage_discounts', icon: '%' },
 ];
 
