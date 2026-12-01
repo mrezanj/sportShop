@@ -42,7 +42,6 @@ export default function PricingAdminPage() {
   const [loading, setLoading] = useState(false);
   const [manualBusy, setManualBusy] = useState(false);
   const [importBusy, setImportBusy] = useState(false);
-  const busy = manualBusy || importBusy;
   const [error, setError] = useState('');
   const [result, setResult] = useState<ProductPriceUpdateResult | null>(null);
 
@@ -63,7 +62,7 @@ export default function PricingAdminPage() {
   }, [token, user, loadHistory]);
 
   const submitBulk = async () => {
-    if (!token || busy) return;
+    if (!token || manualBusy) return;
     const rows = manualRows.filter((row) => row.sku.trim() || row.value.trim());
     const items: { sku: string; value: number }[] = [];
     for (const [index, row] of rows.entries()) {
@@ -96,7 +95,7 @@ export default function PricingAdminPage() {
   };
 
   const submitImport = async () => {
-    if (!token || !file || busy) {
+    if (!token || !file || importBusy) {
       if (!file) setError('فایل CSV یا XLSX را انتخاب کنید.');
       return;
     }
@@ -181,7 +180,7 @@ export default function PricingAdminPage() {
               توضیح تغییر (اختیاری)
               <input className={inputClass} value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} />
             </label>
-            <button type="button" onClick={() => void submitBulk()} disabled={busy} className="mt-auto w-full rounded-xl bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{manualBusy ? 'در حال اعمال تغییر...' : 'اعمال تغییر قیمت'}</button>
+            <button type="button" onClick={() => void submitBulk()} disabled={manualBusy} className="mt-auto w-full rounded-xl bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{manualBusy ? 'در حال اعمال تغییر...' : 'اعمال تغییر قیمت'}</button>
           </div>
 
           <div className="flex h-full flex-col space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-stone-300 via-slate-300 to-zinc-300 p-5 shadow-sm">
@@ -220,7 +219,7 @@ export default function PricingAdminPage() {
               </label>
               <p className="text-xs text-slate-600">{file ? `فایل انتخاب‌شده: ${file.name}` : 'هنوز فایلی انتخاب نشده است.'}</p>
             </div>
-            <button type="button" onClick={() => void submitImport()} disabled={busy || !file} className="mt-auto w-full rounded-xl border border-zinc-700 bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-600 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{importBusy ? 'در حال ورود فایل...' : 'اعتبارسنجی و ورود فایل'}</button>
+            <button type="button" onClick={() => void submitImport()} disabled={importBusy || !file} className="mt-auto w-full rounded-xl border border-zinc-700 bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-600 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{importBusy ? 'در حال ورود فایل...' : 'اعتبارسنجی و ورود فایل'}</button>
           </div>
         </section>
 
