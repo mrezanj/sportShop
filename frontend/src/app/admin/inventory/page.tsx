@@ -145,6 +145,43 @@ const isoToJalaliDate = (value: string) => {
   return `${values.year}/${values.month}/${values.day}`;
 };
 const inputClass = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-500 outline-none focus:border-pink-600 focus:ring-2 focus:ring-pink-100';
+type SortDirection = 'asc' | 'desc' | null;
+type SortState = { key: string; direction: SortDirection };
+
+function cycleSort<T extends string>(current: { key: T; direction: SortDirection }, key: T) {
+  if (current.key !== key) return { key, direction: 'asc' as const };
+  if (current.direction === null) return { key, direction: 'asc' as const };
+  if (current.direction === 'asc') return { key, direction: 'desc' as const };
+  return { key, direction: null };
+}
+
+function sortRows<T>(rows: T[], sort: SortState, getValue: (row: T, key: string) => string | number) {
+  if (!sort.direction) return rows;
+  return rows
+    .map((row, index) => ({ row, index, value: getValue(row, sort.key) }))
+    .sort((a, b) => {
+      const result = typeof a.value === 'string' && typeof b.value === 'string'
+        ? a.value.localeCompare(b.value, 'fa')
+        : Number(a.value) - Number(b.value);
+      return (sort.direction === 'asc' ? result : -result) || a.index - b.index;
+    })
+    .map(item => item.row);
+}
+
+function SortButton({ label, active, direction, onClick }: {
+  label: string;
+  active: boolean;
+  direction: SortDirection;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-md px-1 py-1 text-inherit transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500" aria-label={`مرتب‌سازی بر اساس ${label}`}>
+      <span>{label}</span>
+      <span aria-hidden="true" className={`text-xs ${active && direction ? 'font-extrabold opacity-100' : 'opacity-45'}`}>{!active || !direction ? '↕' : direction === 'asc' ? '↑' : '↓'}</span>
+    </button>
+  );
+}
+
 
 export default function InventoryDashboardPage() {
   const { token, user, loading: authLoading } = useAuth();
@@ -156,6 +193,9 @@ export default function InventoryDashboardPage() {
   const [documents, setDocuments] = useState<InventoryDocumentRow[]>([]);
   const [docCount, setDocCount] = useState(0);
   const [page, setPage] = useState(1);
+  const [documentSort, setDocumentSort] = useState<{ key: 'created_at' | 'item_count'; direction: SortDirection }>({ key: 'created_at', direction: null });
+  const [thresholdSort, setThresholdSort] = useState<{ key: 'reserved' | 'available' | 'minimum_quantity'; direction: SortDirection }>({ key: 'reserved', direction: null });
+  const [lowStockSort, setLowStockSort] = useState<{ key: 'sku' | 'physical' | 'reserved' | 'available' | 'minimum_quantity'; direction: SortDirection }>({ key: 'available', direction: null });
   const [status, setStatus] = useState('');
   const [type, setType] = useState('');
   const [search, setSearch] = useState('');
@@ -422,6 +462,12 @@ export default function InventoryDashboardPage() {
   const fixedDirection = selected && selected.document_type !== 'adjustment';
   const itemDirection = selected && ['outbound', 'waste'].includes(selected.document_type)
     ? 'outbound' : 'inbound';
+  const sortedDocuments = sortRows(documents, documentSort, (doc, key) =>
+    key === 'item_count' ? doc.item_count : Date.parse(doc.created_at)
+  );
+  const sortedThresholds = sortRows(thresholds, thresholdSort, (row, key) =>
+    key === 'reserved' ? row.reserved : key === 'available' ? row.available : row.minimum_quantity
+  );
 
   if (authLoading || loading && !summary && !error) {
     return <div className="min-h-[60vh] grid place-items-center text-pink-900">در حال بارگذاری داشبورد انبار...</div>;
@@ -467,13 +513,13 @@ export default function InventoryDashboardPage() {
 
         {summary?.can_view_reports && lowStock.length > 0 && <section className="rounded-2xl border border-orange-300 bg-gradient-to-br from-orange-200 via-rose-100 to-red-100 p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl">هشدار کمبود موجودی</h2><p className="text-xs text-gray-500 mt-1">موجودی قابل فروش کمتر از حداقل تعیین‌شده</p></div><span className="rounded-full bg-orange-200 px-3 py-1 text-xs font-bold text-orange-950">{number(lowStock.length)} کالا</span></div>
-          <StockTable rows={lowStock} />
+          <StockTable rows={lowStock} sort={lowStockSort} onSort={key => setLowStockSort(current => cycleSort(current, key))} />
         </section>}
 
         {canManageThreshold && <section className="rounded-2xl border border-teal-300 bg-gradient-to-br from-teal-200 via-teal-100 to-emerald-100 p-4 shadow-sm ring-1 ring-teal-200 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl">مدیریت حداقل موجودی SKU</h2><p className="mt-1 text-xs text-gray-600">حداقل موجودی چندین کالا را تغییر دهید و همه را با یک بار ذخیره اعمال کنید.</p></div><button type="button" onClick={() => void saveAllThresholds()} disabled={savingThreshold !== null || !thresholds.some(row => (thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)) !== String(row.minimum_quantity))} className="rounded-xl bg-teal-800 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-teal-900 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{savingThreshold !== null ? 'در حال ذخیره همه تغییرات...' : 'ذخیره همه تغییرات'}</button></div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-sm"><thead><tr className="border-b border-teal-300 text-right text-teal-950"><th className="p-3">SKU / محصول</th><th className="p-3">رزروشده</th><th className="p-3">قابل فروش</th><th className="p-3">حداقل فعلی</th><th className="p-3">حداقل جدید</th></tr></thead>
-            <tbody>{thresholds.map((row, index) => <tr key={row.variant_id} className={`relative transform-gpu transition-transform duration-150 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(15,118,110,0.22)] [&>td]:bg-cyan-50/95 [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl ${index % 2 === 0 ? '' : '[&>td]:bg-emerald-100/90'}`}><td className="p-3"><strong className="block text-gray-800">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums font-bold text-red-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-red-50 px-2.5 py-1 ring-1 ring-red-100">{number(row.reserved)}</span></td><td className="p-3 tabular-nums font-bold text-emerald-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-emerald-50 px-2.5 py-1 ring-1 ring-emerald-100">{number(row.available)}</span></td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td><td className="p-3"><input aria-label={`حداقل موجودی ${row.sku}`} inputMode="numeric" value={thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)} onChange={e => setThresholdDrafts(prev => ({...prev, [row.variant_id]: e.target.value}))} className="w-24 rounded-lg border-2 border-teal-400 bg-white px-3 py-2 text-center font-bold tabular-nums text-teal-950 shadow-inner outline-none transition focus:border-teal-600 focus:bg-teal-50 focus:ring-2 focus:ring-teal-200" /></td></tr>)}</tbody>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-separate border-spacing-y-2 text-sm"><thead><tr className="border-b border-teal-300 text-right text-teal-950"><th className="p-3">SKU / محصول</th><th className="p-3"><SortButton label="رزروشده" active={thresholdSort.key === 'reserved'} direction={thresholdSort.key === 'reserved' ? thresholdSort.direction : null} onClick={() => setThresholdSort(current => cycleSort(current, 'reserved'))} /></th><th className="p-3"><SortButton label="قابل فروش" active={thresholdSort.key === 'available'} direction={thresholdSort.key === 'available' ? thresholdSort.direction : null} onClick={() => setThresholdSort(current => cycleSort(current, 'available'))} /></th><th className="p-3"><SortButton label="حداقل فعلی" active={thresholdSort.key === 'minimum_quantity'} direction={thresholdSort.key === 'minimum_quantity' ? thresholdSort.direction : null} onClick={() => setThresholdSort(current => cycleSort(current, 'minimum_quantity'))} /></th><th className="p-3">حداقل جدید</th></tr></thead>
+            <tbody>{sortedThresholds.map((row, index) => <tr key={row.variant_id} className={`relative transform-gpu transition-transform duration-150 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(15,118,110,0.22)] [&>td]:bg-cyan-50/95 [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl ${index % 2 === 0 ? '' : '[&>td]:bg-emerald-100/90'}`}><td className="p-3"><strong className="block text-gray-800">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums font-bold text-red-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-red-50 px-2.5 py-1 ring-1 ring-red-100">{number(row.reserved)}</span></td><td className="p-3 tabular-nums font-bold text-emerald-700"><span className="inline-flex min-w-10 justify-center rounded-lg bg-emerald-50 px-2.5 py-1 ring-1 ring-emerald-100">{number(row.available)}</span></td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td><td className="p-3"><input aria-label={`حداقل موجودی ${row.sku}`} inputMode="numeric" value={thresholdDrafts[row.variant_id] ?? String(row.minimum_quantity)} onChange={e => setThresholdDrafts(prev => ({...prev, [row.variant_id]: e.target.value}))} className="w-24 rounded-lg border-2 border-teal-400 bg-white px-3 py-2 text-center font-bold tabular-nums text-teal-950 shadow-inner outline-none transition focus:border-teal-600 focus:bg-teal-50 focus:ring-2 focus:ring-teal-200" /></td></tr>)}</tbody>
           </table></div>
           {!canManageThreshold && <p className="mt-3 text-xs text-amber-700">تغییر حداقل موجودی فقط برای مدیر دارای مجوز تأیید نهایی فعال است.</p>}
         </section>}
@@ -486,8 +532,8 @@ export default function InventoryDashboardPage() {
             <select value={status} onChange={e => {setStatus(e.target.value);setPage(1);}} className={inputClass}><option value="">همه وضعیت‌ها</option>{Object.entries(STATUS_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
             <select value={type} onChange={e => {setType(e.target.value);setPage(1);}} className={inputClass}><option value="">همه انواع سند</option>{Object.entries(TYPE_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select>
           </div>
-          <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-separate border-spacing-y-3 text-sm"><thead><tr className="border-b border-indigo-300 text-center text-indigo-950"><th className="p-3">شماره سند</th><th className="p-3">نوع</th><th className="p-3">وضعیت</th><th className="p-3">ثبت‌کننده</th><th className="p-3">تعداد ردیف</th><th className="p-3">تاریخ</th><th className="p-3">جزئیات</th></tr></thead>
-            <tbody>{documents.map((doc,index)=><tr key={doc.id} className={`text-center relative transform-gpu transition-transform duration-150 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(67,56,202,0.22)] [&>td]:bg-indigo-100/95 [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl ${index % 2 === 0 ? '' : '[&>td]:bg-blue-50/95'}`}><td className="p-3 font-bold text-gray-800">{doc.document_number}</td><td className="p-3">{TYPE_LABELS[doc.document_type] ?? doc.document_type}</td><td className="p-3"><StatusPill status={doc.status} /></td><td className="p-3">{doc.created_by_display ?? doc.created_by_username ?? 'سیستم'}{doc.created_by_role ? ` — ${doc.created_by_role}` : ''}</td><td className="p-3 tabular-nums">{number(doc.item_count)}</td><td className="p-3 whitespace-nowrap">{date(doc.created_at)}</td><td className="p-3"><button onClick={() => void openDocument(doc.id)} className="inline-flex rounded-lg border border-indigo-300 bg-indigo-100 px-3 py-1.5 font-bold text-indigo-900 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-200 hover:text-indigo-950 hover:shadow-md active:translate-y-0 active:scale-[0.98]">مشاهده و عملیات</button></td></tr>)}</tbody>
+          <div className="overflow-x-auto"><table className="w-full min-w-[760px] border-separate border-spacing-y-3 text-sm"><thead><tr className="border-b border-indigo-300 text-center text-indigo-950"><th className="p-3">شماره سند</th><th className="p-3">نوع</th><th className="p-3">وضعیت</th><th className="p-3">ثبت‌کننده</th><th className="p-3"><SortButton label="تعداد ردیف" active={documentSort.key === 'item_count'} direction={documentSort.key === 'item_count' ? documentSort.direction : null} onClick={() => setDocumentSort(current => cycleSort(current, 'item_count'))} /></th><th className="p-3"><SortButton label="تاریخ" active={documentSort.key === 'created_at'} direction={documentSort.key === 'created_at' ? documentSort.direction : null} onClick={() => setDocumentSort(current => cycleSort(current, 'created_at'))} /></th><th className="p-3">جزئیات</th></tr></thead>
+            <tbody>{sortedDocuments.map((doc,index)=><tr key={doc.id} className={`text-center relative transform-gpu transition-transform duration-150 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(67,56,202,0.22)] [&>td]:bg-indigo-100/95 [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl ${index % 2 === 0 ? '' : '[&>td]:bg-blue-50/95'}`}><td className="p-3 font-bold text-gray-800">{doc.document_number}</td><td className="p-3">{TYPE_LABELS[doc.document_type] ?? doc.document_type}</td><td className="p-3"><StatusPill status={doc.status} /></td><td className="p-3">{doc.created_by_display ?? doc.created_by_username ?? 'سیستم'}{doc.created_by_role ? ` — ${doc.created_by_role}` : ''}</td><td className="p-3 tabular-nums">{number(doc.item_count)}</td><td className="p-3 whitespace-nowrap">{date(doc.created_at)}</td><td className="p-3"><button onClick={() => void openDocument(doc.id)} className="inline-flex rounded-lg border border-indigo-300 bg-indigo-100 px-3 py-1.5 font-bold text-indigo-900 shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-200 hover:text-indigo-950 hover:shadow-md active:translate-y-0 active:scale-[0.98]">مشاهده و عملیات</button></td></tr>)}</tbody>
           </table>{!documents.length && <p className="py-8 text-center text-sm text-gray-500">سندی با این مشخصات پیدا نشد.</p>}</div>
           <div className="mt-4 flex items-center justify-between text-sm"><span className="text-gray-500">مجموع {number(docCount)} سند</span><div className="flex gap-2"><button disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">قبلی</button><span className="px-2 py-2">صفحه {number(page)}</span><button disabled={documents.length===0 || page*20>=docCount} onClick={()=>setPage(p=>p+1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">بعدی</button></div></div>
         </section>
@@ -575,6 +621,12 @@ function StatusPill({status}:{status:string}) {
   const tone = status==='approved'?'bg-emerald-50 text-emerald-800':status==='rejected'||status==='cancelled'?'bg-red-50 text-red-700':status==='draft'?'bg-gray-100 text-gray-700':'bg-amber-50 text-amber-800';
   return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${tone}`}>{STATUS_LABELS[status]??status}</span>;
 }
-function StockTable({rows}:{rows:InventoryStockRow[]}) {
-  return <div className="overflow-x-auto"><table className="w-full min-w-[650px] border-separate border-spacing-y-2 text-sm"><thead><tr className="border-b border-gray-100 text-right text-gray-500"><th className="p-3">SKU / محصول</th><th className="p-3">فیزیکی</th><th className="p-3">رزروشده</th><th className="p-3">قابل فروش</th><th className="p-3">حداقل</th></tr></thead><tbody>{rows.map((row,index)=><tr key={row.variant_id} className={`relative transform-gpu transition-transform duration-200 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(194,65,12,0.20)] [&>td]:bg-orange-100/90 ${index % 2 === 0 ? '' : '[&>td]:bg-rose-50/90'} [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl`}><td className="p-3"><strong className="block">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums">{number(row.physical)}</td><td className="p-3 tabular-nums">{number(row.reserved)}</td><td className="p-3 font-bold tabular-nums text-amber-700">{number(row.available)}</td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td></tr>)}</tbody></table>{!rows.length&&<p className="py-7 text-center text-sm text-emerald-700">در حال حاضر کالایی زیر حداقل موجودی نیست.</p>}</div>;
+function StockTable({rows, sort, onSort}:{rows:InventoryStockRow[]; sort:{key:'sku'|'physical'|'reserved'|'available'|'minimum_quantity';direction:SortDirection}; onSort:(key:'sku'|'physical'|'reserved'|'available'|'minimum_quantity')=>void}) {
+  const sortedRows = sortRows(rows, sort, (row, key) =>
+    key === 'sku' ? row.sku : key === 'physical' ? row.physical : key === 'reserved' ? row.reserved : key === 'available' ? row.available : row.minimum_quantity
+  );
+  const header = (label:string, key:'sku'|'physical'|'reserved'|'available'|'minimum_quantity') => (
+    <SortButton label={label} active={sort.key === key} direction={sort.key === key ? sort.direction : null} onClick={() => onSort(key)} />
+  );
+  return <div className="overflow-x-auto"><table className="w-full min-w-[650px] border-separate border-spacing-y-2 text-sm"><thead><tr className="border-b border-gray-100 text-right text-gray-500"><th className="p-3">{header('SKU / محصول','sku')}</th><th className="p-3">{header('فیزیکی','physical')}</th><th className="p-3">{header('رزروشده','reserved')}</th><th className="p-3">{header('قابل فروش','available')}</th><th className="p-3">{header('حداقل','minimum_quantity')}</th></tr></thead><tbody>{sortedRows.map((row,index)=><tr key={row.variant_id} className={`relative transform-gpu transition-transform duration-200 hover:scale-y-[1.015] hover:drop-shadow-[0_3px_4px_rgba(194,65,12,0.20)] [&>td]:bg-orange-100/90 ${index % 2 === 0 ? '' : '[&>td]:bg-rose-50/90'} [&>td:first-child]:overflow-hidden [&>td:first-child]:rounded-r-xl [&>td:last-child]:overflow-hidden [&>td:last-child]:rounded-l-xl`}><td className="p-3"><strong className="block">{row.sku}</strong><span className="text-xs text-gray-500">{row.product_name}</span></td><td className="p-3 tabular-nums">{number(row.physical)}</td><td className="p-3 tabular-nums">{number(row.reserved)}</td><td className="p-3 font-bold tabular-nums text-amber-700">{number(row.available)}</td><td className="p-3 tabular-nums">{number(row.minimum_quantity)}</td></tr>)}</tbody></table>{!rows.length&&<p className="py-7 text-center text-sm text-emerald-700">در حال حاضر کالایی زیر حداقل موجودی نیست.</p>}</div>;
 }
