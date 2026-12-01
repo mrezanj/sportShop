@@ -127,7 +127,7 @@ export default function PricingAdminPage() {
 
   return (
     <main className="min-h-screen bg-white py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-slate-300 bg-gradient-to-br from-slate-100 via-stone-100 to-zinc-100 p-4 shadow-sm sm:p-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
