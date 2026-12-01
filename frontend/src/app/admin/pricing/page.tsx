@@ -35,6 +35,7 @@ export default function PricingAdminPage() {
   const [history, setHistory] = useState<ProductPriceHistoryRow[]>([]);
   const [historySku, setHistorySku] = useState('');
   const [historyTimeSort, setHistoryTimeSort] = useState<'default' | 'asc' | 'desc'>('default');
+  const [showAllHistory, setShowAllHistory] = useState(false);
   const sortedHistory = historyTimeSort === 'default' ? history : [...history].sort((a, b) => {
     const difference = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
     return historyTimeSort === 'asc' ? difference : -difference;
@@ -247,10 +248,11 @@ export default function PricingAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
                 <thead><tr className="border-b border-zinc-300 bg-zinc-300 text-center text-zinc-900"><th className="p-3 text-center align-middle"><button type="button" onClick={() => setHistoryTimeSort((current) => current === 'default' ? 'asc' : current === 'asc' ? 'desc' : 'default')} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold transition-colors hover:bg-slate-300 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">زمان <span aria-hidden="true">{historyTimeSort === 'asc' ? '↑' : historyTimeSort === 'desc' ? '↓' : '↕'}</span></button></th><th className="p-3 text-center align-middle">محصول / SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th><th className="p-3 text-center align-middle">نوع تغییر</th><th className="p-3 text-center align-middle">کاربر</th></tr></thead>
-                <tbody>{sortedHistory.map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{number(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username === 'admin' ? 'مدیر سیستم' : row.changed_by__username ?? '—'}</td></tr>)}</tbody>
+                <tbody>{(showAllHistory ? sortedHistory : sortedHistory.slice(0, 5)).map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{number(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username === 'admin' ? 'مدیر سیستم' : row.changed_by__username ?? '—'}</td></tr>)}</tbody>
               </table>
             </div>
           )}
+          {history.length > 5 && <button type="button" onClick={() => setShowAllHistory(value => !value)} className="mt-3 rounded-lg border border-zinc-400 bg-zinc-100 px-4 py-2 text-sm font-bold text-zinc-900 transition hover:bg-zinc-200">{showAllHistory ? 'نمایش کمتر' : `نمایش همه ${number(history.length)} تغییر`}</button>}
         </section>
       </div>
     </main>
