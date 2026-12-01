@@ -131,10 +131,10 @@ export default function PricingAdminPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <a href="/admin/catalog" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">مدیریت کاتالوگ</a>
-<a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900">ورود گروهی کاتالوگ</a>
-            <a href="/admin/discounts" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900">مدیریت تخفیف‌ها</a>
-            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900">داشبورد انبار</a>
-            <a href="/admin/returns-refunds" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900">مرجوعی و بازپرداخت</a>
+<a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">ورود گروهی کاتالوگ</a>
+            <a href="/admin/discounts" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">مدیریت تخفیف‌ها</a>
+            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">داشبورد انبار</a>
+            <a href="/admin/returns-refunds" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">مرجوعی و بازپرداخت</a>
           </div>
         </header>
 
