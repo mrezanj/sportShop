@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import {
   cancelOrder,
   fetchMyOrders,
@@ -105,12 +106,11 @@ export default function AccountPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading, token, user, logout } =
     useAuth();
+  const { showToast } = useToast();
 
   const [orders, setOrders] =
     useState<PaginatedResponse<OrderDetail> | null>(null);
   const [cancellingOrder, setCancellingOrder] = useState<string | null>(null);
-  const [orderActionNotice, setOrderActionNotice] = useState<string | null>(null);
-  const [orderActionError, setOrderActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -134,14 +134,14 @@ export default function AccountPage() {
     if (!token || cancellingOrder) return;
     if (!window.confirm(`آیا از لغو سفارش ${orderNumber} و آزادسازی موجودی رزروشده مطمئن هستید؟`)) return;
     setCancellingOrder(orderNumber);
-    setOrderActionError(null);
-    setOrderActionNotice(null);
+    
+    
     try {
       await cancelOrder(orderNumber, token);
       setOrders(await fetchMyOrders(token));
-      setOrderActionNotice(`سفارش ${orderNumber} با موفقیت لغو شد و موجودی رزروشده آزاد شد.`);
+      showToast(`سفارش ${orderNumber} با موفقیت لغو شد و موجودی رزروشده آزاد شد.`);
     } catch (err) {
-      setOrderActionError(err instanceof Error ? err.message : 'لغو سفارش انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'لغو سفارش انجام نشد.', 'error');
     } finally {
       setCancellingOrder(null);
     }
@@ -364,8 +364,6 @@ export default function AccountPage() {
               {error}
             </div>
           )}
-          {orderActionNotice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{orderActionNotice}</div>}
-          {orderActionError && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{orderActionError}</div>}
 
           {!orders || orders.results.length === 0 ? (
             <div className="text-center py-16 rounded-xl border border-dashed border-rose-200 bg-white">
