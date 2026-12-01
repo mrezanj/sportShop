@@ -248,9 +248,13 @@ class PriceManagementMixin:
             if workbook is not None:
                 workbook.close()
 
+        mode = request.data.get("mode", "fixed")
+        if mode not in {"fixed", "increase_percent", "decrease_percent"}:
+            raise ValidationError({"mode": "نوع تغییر قیمت معتبر نیست."})
+
         updated = _apply_price_updates(
             rows=rows,
-            mode="fixed",
+            mode=mode,
             user=request.user,
             note="CSV price import",
             change_type="import",
