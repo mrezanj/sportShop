@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { formatPersianDate } from '@/lib/dates';
 import {
   cancelOrder,
   fetchMyOrders,
@@ -17,16 +18,8 @@ import {
 } from '@/lib/api';
 
 function formatOrderDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('fa-IR', {
-    timeZone: 'Asia/Tehran',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  return formatPersianDate(value);
 }
-
 const normalizeDigits = (value: string) => value
   .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
   .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
