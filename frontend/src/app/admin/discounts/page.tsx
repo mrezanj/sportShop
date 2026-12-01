@@ -194,8 +194,8 @@ export default function DiscountsAdminPage() {
   if (!user.is_superuser && !user.permissions.includes('catalog.can_manage_discounts')) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت کمپین‌های تخفیف مجوز لازم را ندارید.</main>;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-emerald-200 via-teal-100 to-lime-100 py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-emerald-300 bg-gradient-to-br from-emerald-200 via-teal-200 to-lime-100 p-4 shadow-sm sm:p-6">
+    <main className="min-h-screen bg-white py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-emerald-200 bg-white p-4 shadow-sm sm:p-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
@@ -267,7 +267,7 @@ export default function DiscountsAdminPage() {
                   <td className="p-2 whitespace-nowrap">{formatPersianDateTime(item.starts_at)}<br />تا {formatPersianDateTime(item.ends_at)}</td>
                   <td className="p-2">{number(item.usage_count)}{item.max_uses ? ` / ${number(item.max_uses)}` : ' / نامحدود'}</td>
                   <td className="p-2">{item.is_active ? 'فعال' : 'غیرفعال'}</td>
-                  <td className="p-3"><div className="flex justify-center gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-amber-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
+                  <td className="p-3"><div className="flex justify-center gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className={`rounded-lg border px-3 py-1.5 font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${item.is_active ? 'border-red-300 bg-red-100 text-red-800 hover:bg-red-200 focus-visible:ring-red-400' : 'border-emerald-300 bg-emerald-100 text-emerald-900 hover:bg-emerald-200 focus-visible:ring-emerald-400'}`}>{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
                 </tr>)}</tbody>
               </table>
             </div>
