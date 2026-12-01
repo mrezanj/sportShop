@@ -439,7 +439,7 @@ export default function AccountPage() {
           )}
           {(orders?.results.length ?? 0) > 5 && (
             <button type="button" onClick={() => setShowAllOrders(value => !value)} className="mt-3 cursor-pointer rounded-lg border border-rose-400 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition-all duration-200 hover:bg-pink-800 hover:border-pink-800 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2">
-              {showAllOrders ? 'نمایش کمتر' : `نمایش همه ${orders.results.length.toLocaleString('fa-IR')} سفارش`}
+              {showAllOrders ? 'نمایش کمتر' : `نمایش همه ${(orders?.results.length ?? 0).toLocaleString('fa-IR')} سفارش`}
             </button>
           )}
         </section>
