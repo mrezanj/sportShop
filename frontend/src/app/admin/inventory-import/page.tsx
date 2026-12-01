@@ -153,7 +153,7 @@ export default function InventoryImportPage() {
             <h2 className="mt-1 text-lg font-bold text-violet-950">{selectedType.label}</h2>
             <p className="mt-2 text-sm leading-7 text-violet-950">
               {documentType === "inbound"
-                ? "برای ثبت موجودی کالایی که از قبل در فهرست کالاهای سایت ثبت شده و اکنون در انبار وجود دارد. این اقدام کالای جدیدی به فهرست کالاهای سایت اضافه نمی‌کند."
+                ? "برای ثبت موجودی کالایی که از قبل در کاتالوگ سایت ثبت شده و اکنون در انبار وجود دارد. این اقدام کالای جدیدی به کاتالوگ سایت اضافه نمی‌کند."
                 : documentType === "purchase"
                   ? "برای ثبت خرید کالا از تأمین‌کننده. بهای خرید هر واحد باید برای تمام ردیف‌ها در فایل درج شود و پس از تأیید سند، موجودی افزایش می‌یابد."
                   : documentType === "return"
@@ -175,7 +175,7 @@ export default function InventoryImportPage() {
               ))}
             </div>
             <ul className="mt-3 list-disc space-y-1 pr-5 text-sm leading-7 text-pink-950">
-              <li><strong>sku:</strong> کد SKU کالایی که از قبل در فهرست کالاهای سایت ثبت شده است.</li>
+              <li><strong>sku:</strong> کد SKU کالایی که از قبل در کاتالوگ سایت ثبت شده است.</li>
               <li><strong>quantity:</strong> تعداد کالا؛ باید عدد صحیح بزرگ‌تر از صفر باشد.</li>
               {isAdjustment && <li><strong>direction:</strong> جهت اصلاح در همان ردیف؛ مقدار <code dir="ltr">inbound</code> برای افزایش و <code dir="ltr">outbound</code> برای کاهش موجودی.</li>}
               {documentType === "purchase" && <li><strong>unit_cost:</strong> بهای خرید هر واحد به تومان؛ در سند خرید الزامی و باید عددی بزرگ‌تر از صفر باشد.</li>}
@@ -203,7 +203,7 @@ export default function InventoryImportPage() {
             <ul className="list-disc space-y-1.5 pr-5 text-sm leading-7 text-amber-950">
               <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
               <li>در فایل XLSX فقط برگه فعال خوانده می‌شود؛ فایل CSV باید با کدگذاری UTF-8 ذخیره شده باشد.</li>
-              <li>SKU باید از قبل در فهرست کالاهای سایت وجود داشته باشد. برای ثبت چند بچ از یک کالا، SKU را در چند ردیف تکرار کنید.</li>
+              <li>SKU باید از قبل در کاتالوگ سایت وجود داشته باشد. برای ثبت چند بچ از یک کالا، SKU را در چند ردیف تکرار کنید.</li>
               {inbound && <li>در ورود و خرید، در صورت درج شماره بچ موجود، تاریخ انقضای مغایر با بچ ثبت‌شده پذیرفته نمی‌شود. اگر شماره بچ خالی باشد، بچ بدون شماره ثبت می‌شود.</li>}
               {(documentType === "outbound" || documentType === "waste") && <li>برای خروج و ضایعات، شماره بچ و تاریخ انقضا وارد نکنید؛ تخصیص بچ هنگام تأیید سند به‌صورت خودکار با اولویت FEFO انجام می‌شود و رزروهای فعال سفارش‌ها حفظ می‌شوند.</li>}
               <li>شماره مرجع / فاکتور تأمین‌کننده اختیاری است. دلیل عملیات در مشخصات سند وارد می‌شود و برای اصلاح موجودی الزامی است.</li>
@@ -214,8 +214,8 @@ export default function InventoryImportPage() {
           <div className="rounded-2xl border border-[#D8CFB9] bg-[#EAE4D5] p-5">
             <h3 className="font-bold text-gray-900">۴. ساختار سربرگ فایل</h3>
             <p className="mt-1 text-xs leading-6 text-gray-600">ردیف زیر را می‌توانید به‌عنوان سربرگ در فایل Excel یا CSV کپی کنید. ستون‌های اختیاری را در صورت نیاز نگه دارید یا حذف کنید.</p>
-            <div className="mt-3 overflow-x-auto rounded-xl border border-[#BDA7D5] bg-[#CDBBE0] p-3 shadow-inner">
-              <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-gray-900 selection:bg-pink-200">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#A87998] bg-[#B98DAA] p-3 shadow-inner">
+              <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-white selection:bg-pink-200">
                 {isAdjustment
                   ? "sku,quantity,direction,batch_number,expiration_date,unit_cost,reason"
                   : inbound
