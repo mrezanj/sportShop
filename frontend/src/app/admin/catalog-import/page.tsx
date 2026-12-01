@@ -116,8 +116,7 @@ export default function CatalogImportPage() {
           </form>
 
           <section className="mt-5 space-y-4 rounded-3xl border border-violet-300 bg-gradient-to-br from-violet-200 via-fuchsia-200 to-pink-200 p-4 shadow-sm md:p-5">
-            <div className="rounded-2xl border border-violet-200 bg-gradient-to-l from-violet-100 via-fuchsia-100 to-pink-100 p-5">
-              <h2 className="text-lg font-bold text-violet-950">۲. ساختار ستون‌های فایل</h2>
+            <details className="rounded-2xl border border-violet-200 bg-gradient-to-l from-violet-100 via-fuchsia-100 to-pink-100 p-5"><summary className="cursor-pointer text-lg font-bold text-violet-950">۲. ساختار ستون‌های فایل</summary><div className="pt-4">
               <p className="mt-1 text-sm leading-7 text-violet-900">هر ردیف نمایانگر یک تنوع محصول است. نام ستون‌ها باید دقیقاً با حروف انگلیسی و مطابق نمونه باشند. ترتیب ستون‌ها مهم نیست، اما نام آن‌ها و یکتا بودنشان اهمیت دارد.</p>
               <h3 className="mt-4 font-bold text-violet-950">سربرگ‌های الزامی</h3>
               <div className="mt-2 flex flex-wrap gap-2">{requiredColumns.map(name => <ColumnTag key={name} name={name} required />)}</div>
@@ -129,10 +128,9 @@ export default function CatalogImportPage() {
                 <li><b>description:</b> توضیحات اصلی محصول.</li>
                 <li><b>price:</b> قیمت تنوع به تومان؛ عدد صحیح مثبت و بدون اعشار.</li>
               </ul>
-            </div>
+            </div></details>
 
-            <div className="rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-pink-100 to-violet-100 p-5">
-              <h3 className="font-bold text-fuchsia-950">۳. ستون‌های اختیاری محصول و تنوع</h3>
+            <details className="rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-pink-100 to-violet-100 p-5"><summary className="cursor-pointer font-bold text-fuchsia-950">۳. ستون‌های اختیاری محصول و تنوع</summary><div className="pt-4">
               <p className="mt-1 text-xs leading-6 text-fuchsia-900">این ستون‌ها را فقط در صورت داشتن اطلاعات اضافه کنید. خالی بودن مقدار ستون اختیاری باعث پاک شدن مقدار قبلی نمی‌شود؛ در به‌روزرسانی، مقدار قبلی حفظ خواهد شد.</p>
               <div className="mt-3 flex flex-wrap gap-2">{optionalColumns.map(name => <ColumnTag key={name} name={name} />)}</div>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -165,10 +163,9 @@ export default function CatalogImportPage() {
                   </ul>
                 </div>
               </div>
-            </div>
+            </div></details>
 
-            <div className="rounded-2xl border border-pink-300 bg-gradient-to-br from-pink-100 via-rose-100 to-fuchsia-100 p-5">
-              <h3 className="font-bold text-pink-950">۴. نکات مهم و قواعد ورود اطلاعات</h3>
+            <details className="rounded-2xl border border-pink-300 bg-gradient-to-br from-pink-100 via-rose-100 to-fuchsia-100 p-5"><summary className="cursor-pointer font-bold text-pink-950">۴. نکات مهم و قواعد ورود اطلاعات</summary><div className="pt-4">
               <ul className="mt-2 list-disc space-y-1.5 pr-5 text-sm leading-7 text-pink-950">
                 <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف سربرگ جزو این تعداد نیست.</li>
                 <li>در فایل XLSX فقط برگه فعال (Active Sheet) خوانده می‌شود. فایل CSV باید با کدگذاری UTF-8 ذخیره شده باشد. فایل قدیمی XLS پشتیبانی نمی‌شود.</li>
@@ -181,15 +178,14 @@ export default function CatalogImportPage() {
                 <li>تصاویر محصول از این فایل وارد نمی‌شوند و باید از بخش مدیریت تصاویر و تنوع محصولات بارگذاری شوند.</li>
                 <li>قیمت جدید یا تغییرکرده در سابقه تغییر قیمت ثبت می‌شود. تمام ردیف‌ها در یک تراکنش پردازش می‌شوند؛ خطای هر ردیف مانع ثبت کل فایل خواهد شد.</li>
               </ul>
-            </div>
+            </div></details>
 
-            <div className="rounded-2xl border border-violet-300 bg-gradient-to-br from-violet-100 via-purple-100 to-fuchsia-100 p-5">
-              <h3 className="font-bold text-violet-950">۵. نمونه ساختار سربرگ فایل</h3>
+            <details className="rounded-2xl border border-violet-300 bg-gradient-to-br from-violet-100 via-purple-100 to-fuchsia-100 p-5"><summary className="cursor-pointer font-bold text-violet-950">۵. نمونه ساختار سربرگ فایل</summary><div className="pt-4">
               <p className="mt-1 text-xs leading-6 text-violet-900">سربرگ کامل زیر شامل تمام ستون‌های پشتیبانی‌شده است. می‌توانید ستون‌های اختیاری را که به آن‌ها نیاز ندارید حذف کنید.</p>
               <div className="mt-3 overflow-x-auto rounded-xl border border-violet-300 bg-violet-200/80 p-3 shadow-inner">
                 <code dir="ltr" className="block min-w-max whitespace-nowrap text-xs font-bold leading-7 text-violet-950">product_slug,name_fa,brand_slug,category_slug,description,price,sku,name_en,flavor,weight,size,color,servings,attributes,consumption_goals,minimum_age,requires_cold_shipping,is_active,ingredients,usage,warnings,contraindications,medical_advice,license_id,authenticity_code,license_details,requires_special_packaging,shipping_weight_grams,shipping_length_cm,shipping_width_cm,shipping_height_cm,special_packaging_cost</code>
               </div>
-            </div>
+            </div></details>
           </section>
         </div>
       </div>
