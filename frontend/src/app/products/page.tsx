@@ -38,7 +38,7 @@ export default async function ProductsPage({
   const hasFilter = Boolean(params.category || params.brand || params.search || params.goal);
   const headerGradient = params.search
     ? "border-[#B96ACB] bg-gradient-to-br from-[#9D5AC7] via-[#D477B7] to-[#F19AAE]"
-    : "border-[#E46D91] bg-gradient-to-tr from-[#F07891] via-[#F39B83] to-[#F6C18D]";
+    : "border-[#6E78C9] bg-gradient-to-tr from-[#7788DE] via-[#9E8BD9] to-[#C7A5E8]";
 
   return (
     <div className="min-h-screen bg-page">
