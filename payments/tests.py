@@ -236,6 +236,88 @@ class PaymentFlowTests(TestCase):
 
         return payment
 
+    def test_customer_can_cancel_unpaid_order_and_release_reservation(self):
+        order = self.create_order(quantity=2)
+        reservation = StockReservation.objects.get(order=order)
+
+        response = self.client.post(
+            "/api/payments/cancel-order/",
+            {"order_number": order.order_number},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["success"])
+        order.refresh_from_db()
+        reservation.refresh_from_db()
+        self.assertEqual(order.status, "cancelled")
+        self.assertEqual(reservation.status, "released")
+        self.assertIsNotNone(reservation.released_at)
+
+        repeated = self.client.post(
+            "/api/payments/cancel-order/",
+            {"order_number": order.order_number},
+            format="json",
+        )
+        self.assertEqual(repeated.status_code, 200)
+        self.assertTrue(repeated.data["already_cancelled"])
+
+    def test_customer_cannot_cancel_order_with_pending_payment_attempt(self):
+        order = self.create_order(quantity=2)
+        payment = self.start_payment(order)
+        reservation = StockReservation.objects.get(order=order)
+
+        response = self.client.post(
+            "/api/payments/cancel-order/",
+            {"order_number": order.order_number},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 409)
+        order.refresh_from_db()
+        payment.refresh_from_db()
+        reservation.refresh_from_db()
+        self.assertEqual(order.status, "pending")
+        self.assertEqual(payment.status, "pending")
+        self.assertEqual(reservation.status, "active")
+
+    def test_customer_can_cancel_order_after_failed_payment_attempt(self):
+        order = self.create_order(quantity=2)
+        payment = self.start_payment(order)
+        payment.status = "failed"
+        payment.save(update_fields=["status"])
+        reservation = StockReservation.objects.get(order=order)
+
+        response = self.client.post(
+            "/api/payments/cancel-order/",
+            {"order_number": order.order_number},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        order.refresh_from_db()
+        reservation.refresh_from_db()
+        self.assertEqual(order.status, "cancelled")
+        self.assertEqual(reservation.status, "released")
+
+    def test_customer_cannot_cancel_another_users_order(self):
+        order = self.create_order(quantity=2)
+        another_user = User.objects.create_user(
+            username="foreign-cancel-user",
+            password="test-password",
+        )
+        self.client.force_authenticate(user=another_user)
+
+        response = self.client.post(
+            "/api/payments/cancel-order/",
+            {"order_number": order.order_number},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        order.refresh_from_db()
+        self.assertEqual(order.status, "pending")
+
     def test_repeated_initiation_reuses_pending_payment(self):
         order = self.create_order(quantity=2)
 
