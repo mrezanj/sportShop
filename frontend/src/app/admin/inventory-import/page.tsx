@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-pink-500';
+const inputClass = 'w-full rounded-xl border border-pink-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-pink-300 focus:border-pink-500 focus:ring-2 focus:ring-pink-100';
 
 type Result = {
   success: boolean;
@@ -70,15 +70,15 @@ export default function InventoryImportPage() {
       user.permissions.includes('catalog.can_manage_product_prices'));
 
   return (
-    <main className="min-h-screen bg-page py-8" dir="rtl">
+    <main className="min-h-screen bg-gradient-to-b from-rose-50/80 via-pink-50/50 to-white py-8" dir="rtl">
       <div className="container mx-auto max-w-5xl space-y-6 px-4">
         <header>
           <p className="section-label">مدیریت فروشگاه</p>
           <h1 className="text-3xl font-bold text-pink-950">ورود گروهی موجودی</h1>
           <p className="mt-2 text-sm text-gray-600">ثبت چند SKU و بچ در قالب یک سند پیش‌نویس انبار</p>
           <nav className="mt-4 flex flex-wrap gap-2">
-            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">داشبورد انبار</a>
-            {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">ورود کاتالوگ</a>}
+            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
+            {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-sm font-bold text-fuchsia-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-fuchsia-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2">ورود کاتالوگ</a>}
           </nav>
         </header>
 
@@ -92,7 +92,7 @@ export default function InventoryImportPage() {
           </section>
         )}
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-pink-200 bg-gradient-to-br from-white via-rose-50 to-pink-50 p-5 shadow-sm sm:p-6">
           <div>
             <h2 className="text-xl font-bold text-gray-900">مشخصات سند</h2>
             <p className="mt-1 text-sm leading-7 text-gray-600">فایل حداکثر ۲ مگابایت و ۵۰۰۰ ردیف داده داشته باشد. تمام ردیف‌ها قبل از ایجاد سند بررسی می‌شوند؛ در صورت وجود خطا هیچ سند یا موجودی‌ای ثبت نخواهد شد.</p>
@@ -112,13 +112,13 @@ export default function InventoryImportPage() {
             <input id="inventory-import-file" required type="file" accept=".csv,.xlsx" className={inputClass} onChange={event => setFile(event.target.files?.[0] ?? null)} />
           </label>
           {file && <p className="text-xs text-gray-500">{file.name}</p>}
-          <button disabled={busy || !file || !documentNumber.trim()} className="w-full rounded-xl bg-pink-800 px-4 py-3 font-bold text-white disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</button>
+          <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-700 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-800 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2"><span aria-hidden="true" className="text-lg transition-transform duration-200 group-hover:scale-110">{busy ? '◌' : '✓'}</span>{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
-        <section className="rounded-2xl border border-pink-100 bg-white p-5">
+        <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-pink-50 to-white p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">قالب فایل</h2>
           <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و یک بچ است. برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</p>
-          <div className="mt-3 overflow-x-auto rounded-lg bg-gray-50 p-3">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-pink-200 bg-white/90 p-3 shadow-inner">
             <code dir="ltr" className="block min-w-max text-xs leading-7">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
           </div>
           <ul className="mt-3 list-disc space-y-1 pr-5 text-xs leading-6 text-gray-600">
