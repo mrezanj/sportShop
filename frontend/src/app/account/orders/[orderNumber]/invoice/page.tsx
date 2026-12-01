@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { formatPersianDateTime } from '@/lib/dates';
 import { fetchInvoice, type InvoiceRecord } from '@/lib/api';
 
 function money(value?: string) {
@@ -81,7 +82,7 @@ function InvoicePageContent() {
               <p className="text-gray-500">شماره فاکتور</p>
               <p dir="ltr" className="mt-1 font-bold text-gray-900">{invoice.invoice_number}</p>
               <p className="mt-2 text-gray-500">تاریخ صدور</p>
-              <p className="mt-1 text-gray-900">{new Date(invoice.issued_at).toLocaleString('fa-IR')}</p>
+              <p className="mt-1 text-gray-900">{formatPersianDateTime(invoice.issued_at)}</p>
               <p className="mt-2 text-gray-500">شماره سفارش</p>
               <p dir="ltr" className="mt-1 font-semibold text-gray-900">{snapshot.order_number}</p>
             </div>
