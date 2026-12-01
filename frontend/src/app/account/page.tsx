@@ -103,6 +103,7 @@ export default function AccountPage() {
 
   const [orders, setOrders] =
     useState<PaginatedResponse<OrderDetail> | null>(null);
+  const [showAllOrders, setShowAllOrders] = useState(false);
   const [cancellingOrder, setCancellingOrder] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -368,7 +369,7 @@ export default function AccountPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {orders.results.map((order) => (
+              {(showAllOrders ? orders.results : orders.results.slice(0, 5)).map((order) => (
                 <div
                   key={order.id}
                   className="rounded-xl border border-rose-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-md"
@@ -434,6 +435,11 @@ export default function AccountPage() {
                 </div>
               ))}
             </div>
+          )}
+          {orders.results.length > 5 && (
+            <button type="button" onClick={() => setShowAllOrders(value => !value)} className="mt-3 rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition hover:bg-rose-100">
+              {showAllOrders ? 'نمایش کمتر' : `نمایش همه ${orders.results.length.toLocaleString('fa-IR')} سفارش`}
+            </button>
           )}
         </section>
       </div>
