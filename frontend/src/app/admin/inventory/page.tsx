@@ -529,7 +529,7 @@ export default function InventoryDashboardPage() {
 function Field({label,children}:{label:string;children:ReactNode}) {
   return <label className="block text-sm"><span className="mb-1.5 block text-xs font-semibold text-gray-600">{label}</span>{children}</label>;
 }
-function Metric({title,value,detail,warning=false}:{title:string;value:number;detail:string;warning?:boolean}) {
+function Metric({title,value,detail}:{title:string;value:number;detail:string;warning?:boolean}) {
   const palette = title === 'تعداد SKU فعال' ? 'border-fuchsia-200 from-fuchsia-100 to-pink-50 text-fuchsia-900' :
     title === 'موجودی فیزیکی' ? 'border-sky-200 from-sky-100 to-cyan-50 text-sky-900' :
     title === 'موجودی رزروشده' ? 'border-red-200 from-red-100 to-rose-50 text-red-900' :
