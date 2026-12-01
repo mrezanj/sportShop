@@ -265,7 +265,7 @@ export default function ReturnsRefundsAdminPage() {
 }
 
 function Metric({ label, value }: { label: string; value: number }) {
-  return <div className="rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-200 to-violet-100 p-4 text-center shadow-sm"><p className="text-xs text-gray-500">{label}</p><p className="mt-2 text-3xl font-extrabold text-indigo-950">{number(value)}</p></div>;
+  return <div className="rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-200 to-violet-100 p-4 shadow-sm"><p className="text-xs text-gray-500">{label}</p><p className="mt-2 text-3xl font-extrabold text-indigo-950">{number(value)}</p></div>;
 }
 function Status({ status, label }: { status: string; label: string }) {
   const color = status === 'succeeded' || status === 'resolved' || status === 'received' ? 'bg-emerald-50 text-emerald-800' : status === 'failed' || status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800';
