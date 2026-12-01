@@ -221,7 +221,7 @@ export default function PricingAdminPage() {
               <p className="text-xs text-slate-600">{file ? `فایل انتخاب‌شده: ${file.name}` : 'هنوز فایلی انتخاب نشده است.'}</p>
             </div>
             <button type="button" onClick={() => void submitImport()} disabled={busy || !file} className="mt-auto w-full rounded-xl border border-zinc-700 bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-600 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{importBusy ? 'در حال ورود فایل...' : 'اعتبارسنجی و ورود فایل'}</button>
-          </form>
+          </div>
         </section>
 
         {result && (
