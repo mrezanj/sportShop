@@ -88,19 +88,14 @@ export default function InventoryImportPage() {
   if (authLoading) return <main className="grid min-h-[60vh] place-items-center">در حال بررسی دسترسی...</main>;
   if (!user || !token) return <main className="container mx-auto px-4 py-16 text-center">برای ورود به مدیریت انبار ابتدا وارد حساب کاربری شوید.</main>;
   if (!user.is_superuser && !user.permissions.includes('inventory.can_create_inventory_document')) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای ثبت اقدامات گروهی، مجوز ثبت سند انبار لازم است.</main>;
-  const canManageCatalog = user.is_superuser ||
-    (user.permissions.includes('catalog.can_manage_catalog') &&
-      user.permissions.includes('catalog.can_manage_product_prices'));
-
   return (
     <main className="min-h-screen bg-gradient-to-b from-rose-50/80 via-pink-50/50 to-white py-8" dir="rtl">
       <div className="container mx-auto max-w-5xl space-y-6 px-4">
         <header>
           <p className="section-label">مدیریت فروشگاه</p>
-          <h1 className="text-3xl font-bold text-[#633D4B]">اقدامات گروهی محصولات</h1>
-          <p className="mt-2 text-sm text-gray-600">ثبت گروهی ورود، خروج، خرید، مرجوعی، ضایعات و اصلاح موجودی در قالب سند پیش‌نویس</p>
+          <h1 className="text-3xl font-bold text-[#633D4B]">اقدامات گروهی اسناد</h1>
+          <p className="mt-2 text-sm text-gray-600">ایجاد گروهی اسناد ورود، خروج، خرید، مرجوعی، ضایعات و اصلاح موجودی</p>
           <nav className="mt-4 flex w-full flex-wrap items-center justify-between gap-2">
-            {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-sm font-bold text-fuchsia-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-fuchsia-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2">ورود کاتالوگ</a>}
             <a href="/admin/inventory" className="mr-auto rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-[#805567] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
           </nav>
         </header>
