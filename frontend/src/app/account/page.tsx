@@ -228,15 +228,16 @@ export default function AccountPage() {
           </div>
 
           <button
+            type="button"
             onClick={logout}
-            className="text-sm text-red-600 hover:text-red-800 border border-red-200 rounded-lg px-4 py-2 bg-white"
+            className="cursor-pointer text-sm font-semibold text-rose-800 hover:text-white border border-rose-300 rounded-lg px-4 py-2 bg-white hover:bg-rose-800 hover:border-rose-800 transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2"
           >
             خروج از حساب
           </button>
         </div>
 
         {/* Profile form */}
-        <div className="rounded-2xl border border-rose-200 bg-white p-6 mb-8 shadow-sm">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/75 p-6 mb-8 shadow-sm">
           <h2 className="text-lg font-bold text-pink-900 mb-2">
             اطلاعات پروفایل
           </h2>
@@ -270,7 +271,7 @@ export default function AccountPage() {
                   disabled={profileLoading || profileSaving}
                   autoComplete="given-name"
                   placeholder="نام شما"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-800 disabled:bg-gray-100"
+                  className="w-full border border-rose-200 bg-white rounded-lg px-3 py-2 text-gray-800 transition-colors focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 disabled:bg-rose-100 disabled:cursor-not-allowed"
                 />
               </div>
               <div>
@@ -333,7 +334,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={profileLoading || profileSaving}
-              className="bg-pink-800 hover:bg-pink-900 disabled:bg-gray-400 text-white rounded-lg px-6 py-2 text-sm font-medium"
+              className="cursor-pointer bg-pink-800 hover:bg-pink-900 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg px-6 py-2 text-sm font-semibold shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2"
             >
               {profileSaving ? 'در حال ذخیره...' : 'ذخیره اطلاعات'}
             </button>
@@ -341,7 +342,7 @@ export default function AccountPage() {
         </div>
 
         {/* Orders */}
-        <section className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm sm:p-6">
+        <section className="rounded-2xl border border-rose-300 bg-rose-100/70 p-4 shadow-sm sm:p-6">
           <h1 className="text-xl font-bold text-pink-900 mb-4">
             سفارش‌های من
           </h1>
@@ -372,7 +373,7 @@ export default function AccountPage() {
               {(showAllOrders ? orders.results : orders.results.slice(0, 5)).map((order) => (
                 <div
                   key={order.id}
-                  className="rounded-xl border border-rose-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-md"
+                  className="rounded-xl border border-rose-200 bg-rose-50/90 p-4 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-500 hover:bg-white hover:shadow-md"
                 >
                   <Link
                     href={`/account/orders/${order.order_number}`}
@@ -426,7 +427,7 @@ export default function AccountPage() {
                         type="button"
                         disabled={!!cancellingOrder}
                         onClick={() => void handleCancelOrder(order.order_number)}
-                        className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 transition-all hover:border-red-300 hover:bg-red-100 hover:text-red-800 hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-rose-300 bg-white px-4 py-2 text-xs font-bold text-rose-800 transition-all duration-200 hover:border-rose-600 hover:bg-rose-800 hover:text-white hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {cancellingOrder === order.order_number ? 'در حال لغو سفارش...' : 'لغو سفارش'}
                       </button>
@@ -436,8 +437,8 @@ export default function AccountPage() {
               ))}
             </div>
           )}
-          {orders.results.length > 5 && (
-            <button type="button" onClick={() => setShowAllOrders(value => !value)} className="mt-3 rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition hover:bg-rose-100">
+          {(orders?.results.length ?? 0) > 5 && (
+            <button type="button" onClick={() => setShowAllOrders(value => !value)} className="mt-3 cursor-pointer rounded-lg border border-rose-400 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition-all duration-200 hover:bg-pink-800 hover:border-pink-800 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2">
               {showAllOrders ? 'نمایش کمتر' : `نمایش همه ${orders.results.length.toLocaleString('fa-IR')} سفارش`}
             </button>
           )}
