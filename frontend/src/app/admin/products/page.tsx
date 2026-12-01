@@ -34,7 +34,7 @@ export default function ProductManagementPage() {
         <header className="rounded-3xl border border-rose-200 bg-gradient-to-l from-rose-200 via-pink-100 to-violet-100 p-6 shadow-sm">
           <p className="section-label">مدیریت فروشگاه</p>
           <h1 className="text-3xl font-bold text-pink-950">مدیریت محصولات</h1>
-          <p className="mt-2 text-sm text-gray-600">مدیریت کاتالوگ، اطلاعات و تصاویر محصولات، قیمت‌گذاری و تخفیف‌ها</p>
+          <p className="mt-2 text-sm text-gray-600">مدیریت کاتالوگ، تصاویر، قیمت‌گذاری، تخفیف‌ها و مرجوعی و بازپرداخت سفارش‌ها</p>
         </header>
 
         <section className="mx-auto grid max-w-5xl grid-cols-1 gap-5 rounded-2xl border border-pink-200 bg-gradient-to-br from-pink-100/80 via-rose-100/80 to-violet-100/80 p-4 sm:grid-cols-2">
