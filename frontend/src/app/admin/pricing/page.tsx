@@ -157,10 +157,23 @@ export default function PricingAdminPage() {
               ))}
               <button type="button" onClick={() => setManualRows((current) => [...current, { sku: '', value: '' }])} className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-bold text-blue-900 transition-colors hover:border-blue-500 hover:bg-blue-100">+ افزودن محصول</button>
             </div>
-            <label className="block space-y-2 text-sm font-medium text-gray-700">
-              SKU و مقدار
-              <textarea className={inputClass + ' min-h-36 font-mono'} value={rowsText} onChange={(event) => setRowsText(event.target.value)} placeholder={'SKU-001,125000\nSKU-002,10'} />
-            </label>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-slate-700">SKU و مقدار</span>
+                <span className="text-xs text-slate-500">برای هر محصول یک ردیف وارد کنید.</span>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2 text-xs font-bold text-slate-600">
+                <span>شناسه SKU</span><span>مقدار (تومان / درصد)</span><span className="w-9" />
+              </div>
+              {manualRows.map((row, index) => (
+                <div key={index} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2">
+                  <input className={inputClass + ' font-mono'} dir="ltr" value={row.sku} onChange={(event) => setManualRows((current) => current.map((item, rowIndex) => rowIndex === index ? { ...item, sku: event.target.value } : item))} placeholder="SKU-001" aria-label={`SKU ردیف ${index + 1}`} />
+                  <input className={inputClass} inputMode="decimal" dir="ltr" value={row.value} onChange={(event) => setManualRows((current) => current.map((item, rowIndex) => rowIndex === index ? { ...item, value: event.target.value } : item))} placeholder={mode === 'fixed' ? '125000' : '10'} aria-label={`مقدار ردیف ${index + 1}`} />
+                  <button type="button" onClick={() => setManualRows((current) => current.length > 1 ? current.filter((_, rowIndex) => rowIndex !== index) : [{ sku: '', value: '' }])} className="grid h-9 w-9 place-items-center rounded-lg border border-blue-200 bg-white text-blue-800 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700" aria-label={`حذف ردیف ${index + 1}`} title="حذف ردیف">×</button>
+                </div>
+              ))}
+              <button type="button" onClick={() => setManualRows((current) => [...current, { sku: '', value: '' }])} className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-bold text-blue-900 transition-colors hover:border-blue-500 hover:bg-blue-100">+ افزودن محصول</button>
+            </div>
             <label className="block space-y-2 text-sm font-medium text-gray-700">
               توضیح تغییر (اختیاری)
               <input className={inputClass} value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} />
