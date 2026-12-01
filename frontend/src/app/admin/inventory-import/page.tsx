@@ -97,11 +97,11 @@ export default function InventoryImportPage() {
       <div className="container mx-auto max-w-5xl space-y-6 px-4">
         <header>
           <p className="section-label">مدیریت فروشگاه</p>
-          <h1 className="text-3xl font-bold text-pink-950">اقدامات گروهی محصولات</h1>
+          <h1 className="text-3xl font-bold text-[#633D4B]">اقدامات گروهی محصولات</h1>
           <p className="mt-2 text-sm text-gray-600">ثبت گروهی ورود، خروج، خرید، مرجوعی، ضایعات و اصلاح موجودی در قالب سند پیش‌نویس</p>
           <nav className="mt-4 flex w-full flex-wrap items-center justify-between gap-2">
             {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-sm font-bold text-fuchsia-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-fuchsia-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2">ورود کاتالوگ</a>}
-            <a href="/admin/inventory" className="mr-auto rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
+            <a href="/admin/inventory" className="mr-auto rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-[#805567] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
           </nav>
         </header>
 
@@ -147,8 +147,8 @@ export default function InventoryImportPage() {
           <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-900 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-950 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2">{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
-        <section className="space-y-4">
-          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
+        <section className="space-y-4 rounded-3xl border border-[#F0D8E1] bg-[#FFF6F9] p-4 shadow-sm md:p-5">
+          <div className="rounded-2xl border border-[#EFD2DD] bg-[#FCEEF3] p-5">
             <p className="text-xs font-bold tracking-wide text-violet-700">راهنمای اقدام انتخاب‌شده</p>
             <h2 className="mt-1 text-lg font-bold text-violet-950">{selectedType.label}</h2>
             <p className="mt-2 text-sm leading-7 text-violet-950">
@@ -166,12 +166,12 @@ export default function InventoryImportPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-pink-200 bg-pink-50 p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#F0DCE3] bg-white/85 p-5">
             <h3 className="font-bold text-pink-950">۱. سربرگ‌های الزامی فایل</h3>
             <p className="mt-1 text-xs leading-6 text-pink-900">این ستون‌ها باید در ردیف اول فایل وجود داشته باشند. نام انگلیسی آن‌ها را دقیقاً مطابق نمونه وارد کنید.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {["sku", "quantity", ...(isAdjustment ? ["direction"] : []), ...(documentType === "purchase" ? ["unit_cost"] : [])].map(name => (
-                <code key={name} dir="ltr" className="rounded-lg border border-pink-200 bg-white px-3 py-1.5 text-sm font-bold text-pink-950">{name}</code>
+                <code key={name} dir="ltr" className="rounded-lg border border-[#EED9E1] bg-[#FFF8FA] px-3 py-1.5 text-sm font-bold text-[#713D50]">{name}</code>
               ))}
             </div>
             <ul className="mt-3 list-disc space-y-1 pr-5 text-sm leading-7 text-pink-950">
@@ -182,12 +182,12 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-sky-200 bg-sky-50 p-5 shadow-sm">
-            <h3 className="font-bold text-sky-950">۲. سربرگ‌های اختیاری فایل</h3>
-            <p className="mt-1 text-xs leading-6 text-sky-900">در صورت نیاز این ستون‌ها را به فایل اضافه کنید؛ خالی‌گذاشتن آن‌ها مانع ثبت فایل نیست، مگر توضیح اختصاصی هر ستون خلاف آن را مشخص کند.</p>
+          <div className="rounded-2xl border border-[#EEDDE4] bg-[#FFF9FB] p-5">
+            <h3 className="font-bold text-[#633D4B]">۲. سربرگ‌های اختیاری فایل</h3>
+            <p className="mt-1 text-xs leading-6 text-[#805567]">در صورت نیاز این ستون‌ها را به فایل اضافه کنید؛ خالی‌گذاشتن آن‌ها مانع ثبت فایل نیست، مگر توضیح اختصاصی هر ستون خلاف آن را مشخص کند.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(inbound || isAdjustment ? ["batch_number", "expiration_date"] : []).concat(documentType !== "purchase" ? ["unit_cost"] : []).concat(["reason"]).map(name => (
-                <code key={name} dir="ltr" className="rounded-lg border border-sky-200 bg-white px-3 py-1.5 text-sm font-bold text-sky-950">{name}</code>
+                <code key={name} dir="ltr" className="rounded-lg border border-[#EED9E1] bg-white px-3 py-1.5 text-sm font-bold text-[#713D50]">{name}</code>
               ))}
             </div>
             <ul className="mt-3 list-disc space-y-1 pr-5 text-sm leading-7 text-sky-950">
@@ -198,8 +198,8 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-            <h3 className="font-bold text-amber-950">۳. توضیحات کلی فایل</h3>
+          <div className="rounded-2xl border border-[#EADFE1] bg-[#FAF6F5] p-5">
+            <h3 className="font-bold text-[#624B4B]">۳. توضیحات کلی فایل</h3>
             <ul className="list-disc space-y-1.5 pr-5 text-sm leading-7 text-amber-950">
               <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
               <li>در فایل XLSX فقط برگه فعال خوانده می‌شود؛ فایل CSV باید با کدگذاری UTF-8 ذخیره شده باشد.</li>
@@ -211,10 +211,10 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#E8DDE1] bg-white p-5">
             <h3 className="font-bold text-gray-900">۴. ساختار سربرگ فایل</h3>
             <p className="mt-1 text-xs leading-6 text-gray-600">ردیف زیر را می‌توانید به‌عنوان سربرگ در فایل Excel یا CSV کپی کنید. ستون‌های اختیاری را در صورت نیاز نگه دارید یا حذف کنید.</p>
-            <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-gray-50 p-3">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#EADFE3] bg-[#FFF8FA] p-3">
               <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-gray-900 selection:bg-pink-200">
                 {isAdjustment
                   ? "sku,quantity,direction,batch_number,expiration_date,unit_cost,reason"
