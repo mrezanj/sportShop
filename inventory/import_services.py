@@ -23,7 +23,7 @@ MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ROWS = 5000
 MAX_XLSX_UNCOMPRESSED_SIZE = 20 * 1024 * 1024
 MAX_XLSX_ENTRIES = 1000
-REQUIRED_COLUMNS = {"sku", "quantity", "unit_cost"}
+REQUIRED_COLUMNS = {"sku", "quantity"}
 
 
 def _text(value):
@@ -170,8 +170,10 @@ def _parse_unit_cost(value, line):
 
 
 @transaction.atomic
-def import_inventory_file(*, user, upload, document_number, reference="", reason="ورود گروهی موجودی"):
+def import_inventory_file(*, user, upload, document_number, document_type="inbound", reference="", reason="ورود گروهی موجودی"):
     _require_permission(user, "inventory.can_create_inventory_document")
+    if document_type not in {"inbound", "purchase", "return"}:
+        raise ValidationError({"document_type": "نوع سند برای ورود گروهی معتبر نیست."})
     rows = _read_rows(upload)
     normalized = []
     seen = set()
@@ -189,13 +191,16 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
                 raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} تکراری است."})
             seen.add(key)
         skus.add(sku)
+        unit_cost = _parse_unit_cost(row.get("unit_cost"), line)
+        if document_type == "purchase" and (unit_cost is None or unit_cost <= 0):
+            raise ValidationError({"file": f"بهای واحد ردیف {line} برای سند خرید الزامی و باید بزرگ‌تر از صفر باشد."})
         normalized.append({
             "line": line,
             "sku": sku,
             "quantity": _parse_quantity(row.get("quantity"), line),
             "batch_number": batch_number,
             "expiration_date": _parse_date(row.get("expiration_date"), line),
-            "unit_cost": _parse_unit_cost(row.get("unit_cost"), line),
+            "unit_cost": unit_cost,
             "reason": _text(row.get("reason")),
         })
 
@@ -212,7 +217,7 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
         if row["expiration_date"] and row["expiration_date"] < today:
             raise ValidationError({"file": f"تاریخ انقضای ردیف {row['line']} در گذشته است."})
         batch = None
-        if row["batch_number"]:
+        if row["batch_number"] and document_type != "return":
             batch = InventoryBatch.objects.select_for_update().filter(
                 variant=variants[row["sku"]],
                 batch_number=row["batch_number"],
@@ -231,7 +236,7 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
     document = create_inventory_document(
         user=user,
         document_number=document_number,
-        document_type="purchase",
+        document_type=document_type,
         reference=reference,
         reason=reason,
         notes=f"ورود گروهی از فایل؛ {len(normalized)} ردیف",
