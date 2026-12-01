@@ -128,15 +128,15 @@ export default function InventoryImportPage() {
             <code dir="ltr" className="block min-w-max rounded-lg bg-white px-4 py-3 text-sm font-bold leading-7 text-violet-950 selection:bg-violet-200">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pr-5 text-sm leading-7 text-violet-950">
-            <li><strong>ستون‌های الزامی:</strong> sku، quantity و batch_number؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
+            <li><strong>ستون‌های الزامی:</strong> sku و quantity؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
             <li><strong>sku:</strong> کد SKU کالا که باید از قبل در کاتالوگ ثبت شده باشد.</li>
             <li><strong>quantity:</strong> تعداد ورودی؛ عدد صحیح بزرگ‌تر از صفر.</li>
-            <li><strong>batch_number:</strong> شماره بچ؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</li>
+            <li><strong>batch_number:</strong> اختیاری؛ اگر کالا شماره بچ ندارد، این خانه را خالی بگذارید. در صورت درج شماره بچ، ترکیب SKU و شماره بچ نباید تکراری باشد.</li>
             <li><strong>expiration_date:</strong> اختیاری؛ تاریخ شمسی با قالب YYYY/MM/DD، مانند ۱۴۰۵/۰۹/۱۰. برای ورود تاریخ شمسی، مقدار را به‌صورت متن وارد کنید؛ سلول Date اکسل به‌عنوان تاریخ میلادی خوانده می‌شود.</li>
             <li><strong>unit_cost:</strong> اختیاری؛ بهای هر واحد به تومان، عدد صحیح غیرمنفی.</li>
             <li><strong>reason:</strong> اختیاری؛ توضیح مربوط به همان ردیف.</li>
             <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
-            <li>اگر بچی با همان SKU و شماره بچ از قبل وجود داشته باشد، به همان بچ متصل می‌شود؛ تاریخ انقضای متفاوت پذیرفته نمی‌شود.</li>
+            <li>اگر شماره بچ وارد شود و بچی با همان SKU و شماره بچ از قبل وجود داشته باشد، به همان بچ متصل می‌شود؛ تاریخ انقضای مغایر پذیرفته نمی‌شود. اگر شماره بچ خالی باشد، موجودی با شناسه بچِ بدون شماره ثبت خواهد شد.</li>
             <li>این فرایند فقط سند خریدِ پیش‌نویس ایجاد می‌کند. موجودی تا بررسی حسابدار و تأیید مدیریتی تغییر نمی‌کند.</li>
             <li>این فایل فقط برای ورود موجودی است؛ خروج، ضایعات و اصلاح موجودی باید از طریق اسناد عادی انبار ثبت شوند.</li>
           </ul>
