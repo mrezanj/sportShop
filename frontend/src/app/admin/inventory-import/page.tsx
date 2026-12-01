@@ -108,27 +108,38 @@ export default function InventoryImportPage() {
           <label className="block space-y-2 text-sm font-medium text-gray-700">دلیل عملیات
             <input value={reason} onChange={event => setReason(event.target.value)} className={inputClass} />
           </label>
-          <label className="block space-y-2 text-sm font-medium text-gray-700">فایل CSV یا XLSX
-            <input id="inventory-import-file" required type="file" accept=".csv,.xlsx" className={inputClass} onChange={event => setFile(event.target.files?.[0] ?? null)} />
-          </label>
-          {file && <p className="text-xs text-gray-500">{file.name}</p>}
-          <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-700 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-800 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2"><span aria-hidden="true" className="text-lg transition-transform duration-200 group-hover:scale-110">{busy ? '◌' : '✓'}</span>{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
+          <div className="space-y-2 text-sm font-medium text-gray-700">
+            <label htmlFor="inventory-import-file" className="block">فایل اکسل(XLSX) یا CSV</label>
+            <div className="flex flex-wrap items-center gap-3">
+              <input id="inventory-import-file" required type="file" accept=".csv,.xlsx" className="peer sr-only" onChange={event => setFile(event.target.files?.[0] ?? null)} />
+              <label htmlFor="inventory-import-file" className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-pink-300 bg-white px-5 py-2.5 font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-500 hover:bg-pink-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-pink-500 peer-focus-visible:ring-offset-2">بارگذاری فایل</label>
+              <span className="text-xs text-gray-600">{file ? file.name : 'هنوز فایلی انتخاب نشده است'}</span>
+            </div>
+            <p className="text-xs font-normal text-gray-600">فرمت مجاز: XLSX یا CSV · حداکثر حجم: ۲ مگابایت</p>
+          </div>
+          <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-emerald-700 bg-gradient-to-br from-emerald-600 to-teal-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-800 hover:from-emerald-700 hover:to-teal-800 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2">{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
         <section className="rounded-2xl border border-[#B9A5E8] bg-[#EDE5FA] p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">قالب فایل</h2>
           <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و یک بچ است. برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</p>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-violet-200 bg-white/90 p-3 shadow-inner">
-            <code dir="ltr" className="block min-w-max text-xs leading-7">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
+          <p className="mt-2 text-sm leading-7 text-violet-950">فایل باید در ردیف اول، نام ستون‌ها را دقیقاً مطابق نمونه زیر داشته باشد. در فایل XLSX فقط برگه فعال خوانده می‌شود و در CSV کدگذاری UTF-8 لازم است.</p>
+          <div className="mt-3 overflow-x-auto rounded-xl border-2 border-violet-400 bg-violet-950 p-4 shadow-md">
+            <p className="mb-2 text-xs font-bold text-violet-200">سربرگ فایل — نام ستون‌ها را تغییر ندهید</p>
+            <code dir="ltr" className="block min-w-max rounded-lg bg-white px-4 py-3 text-sm font-bold leading-7 text-violet-950 selection:bg-violet-200">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
           </div>
-          <ul className="mt-3 list-disc space-y-1 pr-5 text-xs leading-6 text-gray-600">
-            <li>ستون‌های sku، quantity و batch_number الزامی‌اند.</li>
-            <li>تاریخ انقضا اختیاری و با قالب YYYY-MM-DD است.</li>
-            <li>unit_cost اختیاری و به تومان، عدد صحیح غیرمنفی است.</li>
-            <li>SKU باید از قبل در کاتالوگ وجود داشته باشد.</li>
-            <li>بچ موجود با همان SKU و شماره بچ به همان بچ متصل می‌شود؛ تاریخ انقضای مغایر پذیرفته نمی‌شود.</li>
-            <li>ورود فایل فقط سند خریدِ پیش‌نویس می‌سازد. موجودی تا بررسی حسابدار و تأیید مدیر داخلی تغییر نمی‌کند.</li>
-            <li>خروجی این مسیر فقط موجودی ورودی است؛ خروج، ضایعات و اصلاح همچنان از اسناد عادی انبار انجام می‌شوند.</li>
+          <ul className="mt-3 list-disc space-y-1.5 pr-5 text-sm leading-7 text-violet-950">
+            <li><strong>ستون‌های الزامی:</strong> sku، quantity و batch_number؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
+            <li><strong>sku:</strong> کد SKU کالا که باید از قبل در کاتالوگ ثبت شده باشد.</li>
+            <li><strong>quantity:</strong> تعداد ورودی؛ عدد صحیح بزرگ‌تر از صفر.</li>
+            <li><strong>batch_number:</strong> شماره بچ؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</li>
+            <li><strong>expiration_date:</strong> اختیاری؛ تاریخ میلادی با قالب YYYY-MM-DD، مانند 2027-03-21. در فایل اکسل می‌توانید از سلول با نوع Date نیز استفاده کنید؛ تاریخ شمسی پذیرفته نمی‌شود.</li>
+            <li><strong>unit_cost:</strong> اختیاری؛ بهای هر واحد به تومان، عدد صحیح غیرمنفی.</li>
+            <li><strong>reason:</strong> اختیاری؛ توضیح مربوط به همان ردیف.</li>
+            <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
+            <li>اگر بچی با همان SKU و شماره بچ از قبل وجود داشته باشد، به همان بچ متصل می‌شود؛ تاریخ انقضای متفاوت پذیرفته نمی‌شود.</li>
+            <li>این فرایند فقط سند خریدِ پیش‌نویس ایجاد می‌کند. موجودی تا بررسی حسابدار و تأیید مدیریتی تغییر نمی‌کند.</li>
+            <li>این فایل فقط برای ورود موجودی است؛ خروج، ضایعات و اصلاح موجودی باید از طریق اسناد عادی انبار ثبت شوند.</li>
           </ul>
         </section>
       </div>
