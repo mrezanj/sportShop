@@ -230,7 +230,10 @@ def update_cart_item(request, item_id):
 
         available_stock = get_available_stock(variant)
 
-        if quantity > available_stock:
+        # Always allow reducing an existing cart quantity, even when the
+        # current quantity is already above newly available stock (for example,
+        # after another customer reserves inventory). Increases remain capped.
+        if quantity > available_stock and quantity >= item.quantity:
             raise ValidationError({"quantity": f"موجودی قابل خرید: {available_stock}"})
 
         item.quantity = quantity
