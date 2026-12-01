@@ -358,7 +358,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   onClick={() => toggleMenu('management')}
                   aria-expanded={openMenu === 'management'}
                   aria-haspopup="true"
-                  className="nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 text-gray-600 transition-colors"
+                  className="nav-underline inline-flex h-10 items-center gap-1 rounded-lg px-2 transition-all duration-200 hover:bg-gradient-to-r hover:from-[#E9A0BA] hover:to-[#F3C1B9] hover:text-[#682442] hover:shadow-[0_3px_10px_rgba(190,55,112,0.14)]"
                 >
                   مدیریت
                   <ChevronIcon rotated={openMenu === 'management'} />
