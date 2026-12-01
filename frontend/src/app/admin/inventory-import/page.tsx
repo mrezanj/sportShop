@@ -76,9 +76,9 @@ export default function InventoryImportPage() {
           <p className="section-label">مدیریت فروشگاه</p>
           <h1 className="text-3xl font-bold text-pink-950">ورود گروهی موجودی</h1>
           <p className="mt-2 text-sm text-gray-600">ثبت چند SKU و بچ در قالب یک سند پیش‌نویس انبار</p>
-          <nav className="mt-4 flex flex-wrap gap-2">
-            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
+          <nav className="mt-4 flex w-full flex-wrap items-center justify-between gap-2">
             {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-sm font-bold text-fuchsia-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-fuchsia-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 focus-visible:ring-offset-2">ورود کاتالوگ</a>}
+            <a href="/admin/inventory" className="mr-auto rounded-xl border border-pink-200 bg-pink-50 px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">داشبورد انبار</a>
           </nav>
         </header>
 
@@ -115,10 +115,10 @@ export default function InventoryImportPage() {
           <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-700 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-800 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2"><span aria-hidden="true" className="text-lg transition-transform duration-200 group-hover:scale-110">{busy ? '◌' : '✓'}</span>{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
-        <section className="rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-50 via-pink-50 to-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 p-5 shadow-sm">
           <h2 className="text-lg font-bold text-gray-900">قالب فایل</h2>
           <p className="mt-2 text-sm leading-7 text-gray-600">هر ردیف معرف یک SKU و یک بچ است. برای افزودن چند بچ به یک SKU، SKU را در چند ردیف تکرار کنید؛ ترکیب SKU و شماره بچ نباید در فایل تکراری باشد.</p>
-          <div className="mt-3 overflow-x-auto rounded-lg border border-pink-200 bg-white/90 p-3 shadow-inner">
+          <div className="mt-3 overflow-x-auto rounded-lg border border-violet-200 bg-white/90 p-3 shadow-inner">
             <code dir="ltr" className="block min-w-max text-xs leading-7">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
           </div>
           <ul className="mt-3 list-disc space-y-1 pr-5 text-xs leading-6 text-gray-600">
