@@ -179,7 +179,7 @@ export default function ReturnsRefundsAdminPage() {
           <nav className="flex flex-wrap gap-2">
             <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">انبار</a>
             <a href="/admin/pricing" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">قیمت‌گذاری</a>
-            <button onClick={() => void load()} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white">به‌روزرسانی</button>
+            <button onClick={() => void load()} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">به‌روزرسانی</button>
           </nav>
         </header>
 
@@ -191,7 +191,7 @@ export default function ReturnsRefundsAdminPage() {
 
         {notice && <div role="status" className="rounded-xl border border-pink-200 bg-white p-3 text-sm text-pink-900">{notice}</div>}
         <div className="flex flex-wrap gap-2 border-b border-pink-100 pb-3">
-          {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${activeTab === item.id ? 'bg-pink-800 text-white' : 'border border-pink-100 bg-white text-pink-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
+          {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 ${activeTab === item.id ? 'bg-pink-800 text-white' : 'border border-pink-100 bg-white text-pink-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
         </div>
 
         {errors[activeTab] && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errors[activeTab]}</div>}
@@ -209,8 +209,8 @@ export default function ReturnsRefundsAdminPage() {
               <textarea rows={2} className={inputClass} value={notes[`return-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`return-${item.id}`]: event.target.value }))} placeholder="یادداشت بررسی (اختیاری)" />
               <div className="flex flex-wrap gap-2">
                 {item.status === 'requested' && <>
-                  <button disabled={!!busy} onClick={() => reviewReturn(item, 'approved')} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy === `return-${item.id}` ? 'در حال ثبت...' : 'تأیید درخواست'}</button>
-                  <button disabled={!!busy} onClick={() => reviewReturn(item, 'rejected')} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 disabled:opacity-50">رد درخواست</button>
+                  <button disabled={!!busy} onClick={() => reviewReturn(item, 'approved')} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy === `return-${item.id}` ? 'در حال ثبت...' : 'تأیید درخواست'}</button>
+                  <button disabled={!!busy} onClick={() => reviewReturn(item, 'rejected')} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-red-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">رد درخواست</button>
                 </>}
                 {item.status === 'approved' && <button disabled={!!busy} onClick={() => receiveReturn(item)} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت دریافت و بررسی کالا</button>}
               </div>
