@@ -150,21 +150,21 @@ export default function CatalogAssetsPage() {
   if(!user||!token)return <main className="p-12 text-center">برای دسترسی وارد حساب شوید.</main>;
   if(!user.is_superuser && !user.permissions.includes('catalog.can_manage_catalog'))return <main className="p-12 text-center text-amber-700">برای مدیریت تصاویر و تنوع‌ها مجوز لازم را ندارید.</main>;
 
-  return <main dir="rtl" className="min-h-screen bg-page py-8"><div className="mx-auto max-w-7xl space-y-6 px-4">
+  return <main dir="rtl" className="min-h-screen bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 py-8"><div className="mx-auto max-w-7xl space-y-6 rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-100 via-orange-100 to-rose-100 p-4 shadow-sm sm:p-6">
     <header><p className="section-label">مدیریت فروشگاه</p><h1 className="text-3xl font-bold text-pink-950">تنوع‌ها و گالری تصاویر</h1>
       <p className="mt-2 text-sm text-gray-600">قیمت فقط هنگام ایجاد SKU و از مسیر مجاز قیمت‌گذاری ثبت می‌شود؛ موجودی در این صفحه قابل تغییر نیست.</p>
       <a href="/admin/catalog" className="mt-3 inline-block rounded-xl border bg-white px-4 py-2 text-sm font-bold">بازگشت به مدیریت کاتالوگ</a>
     </header>
     {error&&<div role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error}</div>}
     {notice&&<div role="status" className="rounded-xl bg-emerald-50 p-3 text-emerald-800">{notice}</div>}
-    <section className="rounded-2xl border bg-white p-4">
+    <section className="rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-100 to-cyan-100 p-4">
       <label className="block space-y-2 text-sm font-bold">انتخاب محصول
         <select className={input} value={productId} onChange={e=>{setProductId(e.target.value);resetVariant();resetImage();}}><option value="">انتخاب کنید</option>{products.map(p=><option key={p.id} value={p.id}>{p.name_fa} — {p.slug}</option>)}</select>
       </label>
     </section>
     {productId&&<>
       <section className="grid gap-5 lg:grid-cols-2">
-        <form onSubmit={saveVariant} className="space-y-3 rounded-2xl border bg-white p-5">
+        <form onSubmit={saveVariant} className="space-y-3 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-100 to-fuchsia-100 p-5">
           <h2 className="text-xl font-bold">{editingVariant?'ویرایش مشخصات تنوع':'ایجاد تنوع و SKU جدید'}</h2>
           {!editingVariant&&<><label className="block space-y-1 text-sm">قیمت اولیه (تومان)<input required min="1" type="number" className={input} value={variantForm.initial_price} onChange={e=>setVariantForm({...variantForm,initial_price:e.target.value})}/></label>
           <label className="block space-y-1 text-sm">SKU (اختیاری؛ خالی = تولید خودکار)<input dir="ltr" className={input} value={variantForm.sku} onChange={e=>setVariantForm({...variantForm,sku:e.target.value})}/></label></>}
@@ -176,7 +176,7 @@ export default function CatalogAssetsPage() {
             <label className="space-y-1 text-sm">رنگ<input className={input} value={variantForm.color} onChange={e=>setVariantForm({...variantForm,color:e.target.value})}/></label>
             <label className="space-y-1 text-sm">وزن ارسال (گرم)<input type="number" min="1" step="1" className={input} value={variantForm.shipping_weight_grams} onChange={e=>setVariantForm({...variantForm,shipping_weight_grams:e.target.value})}/>{variantForm.shipping_weight_grams.trim() && Number.isFinite(Number(variantForm.shipping_weight_grams)) && Number(variantForm.shipping_weight_grams)>0 && <span className="block text-xs text-emerald-700">معادل {formatShippingWeight(Number(variantForm.shipping_weight_grams))} کیلوگرم</span>}</label>
           </div>
-          <section className="space-y-2 rounded-xl border p-3">
+          <section className="space-y-2 rounded-xl border border-amber-200 bg-amber-100/90 p-3">
             <div className="flex items-center justify-between"><h3 className="text-sm font-bold">ویژگی‌های سفارشی</h3><button type="button" onClick={()=>setVariantForm({...variantForm,attributes:[...variantForm.attributes,{key:'',value:''}]})} className="rounded-lg border px-3 py-1 text-sm font-bold text-pink-800">+ افزودن ویژگی</button></div>
             {variantForm.attributes.map((row,index)=><div key={index} className="grid grid-cols-[1fr_1fr_auto] gap-2">
               <input className={input} placeholder="کلید (مثلاً جنس)" value={row.key} onChange={e=>setVariantForm({...variantForm,attributes:variantForm.attributes.map((item,i)=>i===index?{...item,key:e.target.value,originalValue:undefined}:item)})}/>
@@ -195,7 +195,7 @@ export default function CatalogAssetsPage() {
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={variantForm.is_active} onChange={e=>setVariantForm({...variantForm,is_active:e.target.checked})}/>فعال بودن این تنوع</label>
           <div className="flex gap-2"><button disabled={busy} className="rounded-xl bg-pink-800 px-4 py-2 font-bold text-white">ذخیره</button><button type="button" onClick={resetVariant} className="rounded-xl border px-4 py-2">پاک کردن</button></div>
         </form>
-        <section className="rounded-2xl border bg-white p-4">
+        <section className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-pink-100 p-4">
           <h2 className="mb-3 text-xl font-bold">تنوع‌های ثبت‌شده</h2><div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="border-b text-right"><th className="p-2">SKU</th><th className="p-2">ویژگی‌ها</th><th className="p-2">قیمت</th><th className="p-2">وضعیت</th><th className="p-2">ویرایش</th></tr></thead><tbody>{variants.map(v=><tr key={v.id} className="border-b"><td className="p-2" dir="ltr">{v.sku}</td><td className="p-2">{[v.flavor,v.weight,v.servings?String(v.servings)+' سروینگ':'',v.size,v.color].filter(Boolean).join(' / ')}</td><td className="p-2">{Number(v.price).toLocaleString('fa-IR')}</td><td className="p-2">{v.is_active?'فعال':'غیرفعال'}</td><td className="p-2"><button onClick={()=>editVariant(v)} className="font-bold text-blue-700">ویرایش</button></td></tr>)}</tbody></table>{!variants.length&&<p className="py-5 text-center text-gray-500">هنوز تنوعی ثبت نشده است.</p>}</div>
           <p className="mt-3 text-xs leading-6 text-gray-500">قیمت در این فرم فقط هنگام ایجاد SKU به‌عنوان قیمت اولیه ثبت می‌شود. برای تغییر قیمت از پنل قیمت‌گذاری استفاده کنید. موجودی فقط از اسناد انبار تغییر می‌کند.</p>
         </section>
@@ -211,8 +211,8 @@ export default function CatalogAssetsPage() {
           <p className="text-xs text-gray-500">حداکثر حجم هر تصویر ۵ مگابایت است. انتخاب تصویر اصلی، تصویر اصلی قبلی را جایگزین می‌کند.</p>
         </form>
         <section className="rounded-2xl border bg-white p-4"><h2 className="mb-3 text-xl font-bold">گالری تصاویر</h2>
-          <div className="grid grid-cols-2 gap-3">{images.map(image=><article key={image.id} className="space-y-2 rounded-xl border p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}<img src={image.image_url} alt={image.alt_text||'تصویر محصول'} className="h-36 w-full rounded-lg object-contain bg-gray-50"/>
+          <div className="grid grid-cols-2 gap-3">{images.map(image=><article key={image.id} className="space-y-2 rounded-xl border border-rose-200 bg-rose-100 p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}<img src={image.image_url} alt={image.alt_text||'تصویر محصول'} className="h-36 w-full rounded-lg object-contain bg-white/70"/>
             <p className="text-sm font-bold">{image.alt_text||'بدون متن جایگزین'}</p><p className="text-xs text-gray-500">ترتیب: {image.order} {image.is_primary?' • تصویر اصلی':''}</p>
             <div className="flex gap-3 text-sm"><button onClick={()=>editImage(image)} className="font-bold text-blue-700">ویرایش</button><button onClick={()=>void deleteImage(image.id)} className="font-bold text-red-700">حذف</button></div>
           </article>)}</div>{!images.length&&<p className="py-5 text-center text-gray-500">هنوز تصویری ثبت نشده است.</p>}
