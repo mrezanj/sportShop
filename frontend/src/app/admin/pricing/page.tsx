@@ -1,4 +1,4 @@
-'use client';
+ 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
@@ -21,7 +21,7 @@ function normalizeDigits(value: string) {
   return value
     .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/[٬,\s]/g, '');
+    .replace(/[٬,\\s]/g, '');
 }
 
 export default function PricingAdminPage() {
@@ -40,7 +40,9 @@ export default function PricingAdminPage() {
     return historyTimeSort === 'asc' ? difference : -difference;
   });
   const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [manualBusy, setManualBusy] = useState(false);
+  const [importBusy, setImportBusy] = useState(false);
+  const busy = manualBusy || importBusy;
   const [error, setError] = useState('');
   const [result, setResult] = useState<ProductPriceUpdateResult | null>(null);
 
@@ -62,7 +64,7 @@ export default function PricingAdminPage() {
 
   const submitBulk = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!token) return;
+    if (!token || busy) return;
     const rows = manualRows.filter((row) => row.sku.trim() || row.value.trim());
     const items: { sku: string; value: number }[] = [];
     for (const [index, row] of rows.entries()) {
@@ -78,7 +80,7 @@ export default function PricingAdminPage() {
       setError('حداقل یک SKU و مقدار قیمت وارد کنید.');
       return;
     }
-    setBusy(true);
+    setManualBusy(true);
     setError('');
     setResult(null);
     try {
@@ -90,17 +92,17 @@ export default function PricingAdminPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'به‌روزرسانی قیمت انجام نشد.', 'error');
     } finally {
-      setBusy(false);
+      setManualBusy(false);
     }
   };
 
   const submitImport = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!token || !file) {
-      setError('فایل CSV یا XLSX را انتخاب کنید.');
+    if (!token || !file || busy) {
+      if (!file) setError('فایل CSV یا XLSX را انتخاب کنید.');
       return;
     }
-    setBusy(true);
+    setImportBusy(true);
     setError('');
     setResult(null);
     try {
@@ -112,7 +114,7 @@ export default function PricingAdminPage() {
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'ورود فایل انجام نشد.', 'error');
     } finally {
-      setBusy(false);
+      setImportBusy(false);
     }
   };
 
@@ -141,7 +143,7 @@ export default function PricingAdminPage() {
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-zinc-400 bg-gradient-to-br from-zinc-300 via-stone-300 to-slate-300 p-5 shadow-sm">
+          <form onSubmit={submitBulk} className="flex h-full flex-col space-y-4 rounded-2xl border border-zinc-400 bg-gradient-to-br from-zinc-300 via-stone-300 to-slate-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر دستی قیمت</h2>
               <p className="mt-1 text-xs leading-6 text-slate-600">ابتدا نوع تغییر را انتخاب کنید؛ سپس برای هر محصول شناسه SKU و قیمت یا درصد تغییر را وارد کنید.</p>
@@ -181,10 +183,10 @@ export default function PricingAdminPage() {
               توضیح تغییر (اختیاری)
               <input className={inputClass} value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} />
             </label>
-            <button disabled={busy} className="w-full rounded-xl bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعمال تغییر قیمت'}</button>
+            <button disabled={busy} className="mt-auto w-full rounded-xl bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{manualBusy ? 'در حال اعمال تغییر...' : 'اعمال تغییر قیمت'}</button>
           </form>
 
-          <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-stone-300 via-slate-300 to-zinc-300 p-5 shadow-sm">
+          <form onSubmit={submitImport} className="flex h-full flex-col space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-stone-300 via-slate-300 to-zinc-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر گروهی قیمت</h2>
               <p className="mt-1 text-xs leading-6 text-gray-600">فایل باید ستون‌های sku و price داشته باشد. مقدار ستون price بر اساس نوع تغییر انتخاب‌شده تفسیر می‌شود؛ حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
@@ -220,7 +222,7 @@ export default function PricingAdminPage() {
               </label>
               <p className="text-xs text-slate-600">{file ? `فایل انتخاب‌شده: ${file.name}` : 'هنوز فایلی انتخاب نشده است.'}</p>
             </div>
-            <button disabled={busy || !file} className="w-full rounded-xl border border-zinc-700 bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-600 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعتبارسنجی و ورود فایل'}</button>
+            <button disabled={busy || !file} className="mt-auto w-full rounded-xl border border-zinc-700 bg-gradient-to-l from-zinc-800 via-slate-800 to-stone-700 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-600 hover:from-slate-900 hover:via-zinc-900 hover:to-stone-800 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{importBusy ? 'در حال ورود فایل...' : 'اعتبارسنجی و ورود فایل'}</button>
           </form>
         </section>
 
