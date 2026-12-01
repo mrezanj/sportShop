@@ -168,41 +168,41 @@ export default function ReturnsRefundsAdminPage() {
   const activeTab = tabs.some((item) => item.id === tab) ? tab : tabs[0].id;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-indigo-200 via-violet-100 to-slate-200 py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-indigo-300 bg-gradient-to-br from-indigo-200 via-violet-100 to-slate-200 p-4 shadow-sm sm:p-6">
-        <header className="flex flex-wrap items-center justify-center gap-3 text-center">
+    <main className="min-h-screen bg-white py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-indigo-200 bg-white p-4 shadow-sm sm:p-6">
+        <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
             <h1 className="text-3xl font-bold text-indigo-950">مرجوعی، بازپرداخت و مغایرت سفارش</h1>
             <p className="mt-2 text-sm text-gray-600">گردش کار عملیاتی با کنترل مجوزهای مستقل در Backend</p>
           </div>
-          <nav className="flex flex-wrap justify-center gap-2">
+          <nav className="flex flex-wrap gap-2">
             <button onClick={() => void load()} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">به‌روزرسانی</button>
             <a href="/admin/products" className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-100 via-pink-100 to-fuchsia-100 px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-200 hover:to-fuchsia-200 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
           </nav>
         </header>
 
-        <section className="grid gap-3 text-center sm:grid-cols-3">
+        <section className="grid gap-3 sm:grid-cols-3">
           <Metric label="درخواست مرجوعی باز" value={returns.filter((row) => ['requested', 'approved', 'received'].includes(row.status)).length} />
           <Metric label="بازپرداخت نهایی‌نشده" value={refunds.filter((row) => !['succeeded', 'failed', 'rejected'].includes(row.status)).length} />
           <Metric label="مغایرت باز" value={discrepancies.filter((row) => row.status === 'open').length} />
         </section>
 
         {notice && <div role="status" className="rounded-xl border border-indigo-300 bg-indigo-200/80 p-3 text-sm text-indigo-950">{notice}</div>}
-        <div className="flex flex-wrap justify-center gap-2 rounded-xl border border-indigo-300 bg-violet-200/70 p-3">
+        <div className="flex flex-wrap gap-2 rounded-xl border border-indigo-300 bg-violet-200/70 p-3">
           {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${activeTab === item.id ? 'bg-indigo-800 text-white shadow-sm' : 'border border-indigo-200 bg-violet-50 text-indigo-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
         </div>
 
         {errors[activeTab] && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errors[activeTab]}</div>}
 
         {activeTab === 'returns' && <section className="space-y-3">
-          {returns.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-100 via-violet-100 to-purple-100 p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:from-indigo-200 hover:to-violet-200 hover:shadow-md">
+          {returns.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-100 via-violet-100 to-purple-100 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:from-indigo-200 hover:to-violet-200 hover:shadow-md">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div><h2 className="text-lg font-bold text-gray-900">درخواست #{number(item.id)} · سفارش داخلی #{number(item.order_id)}</h2><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)}</p></div>
               <Status status={item.status} label={item.status_display || returnLabels[item.status] || item.status} />
             </div>
             <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700">{item.reason}</p>
-            <div className="mt-3 flex flex-wrap justify-center gap-2">{item.items.map((row) => <span key={row.order_item_id} className="rounded-lg border border-indigo-200 bg-indigo-100 px-3 py-2 text-xs text-indigo-950">قلم سفارش #{number(row.order_item_id)} · تعداد {number(row.quantity)}</span>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{item.items.map((row) => <span key={row.order_item_id} className="rounded-lg border border-indigo-200 bg-indigo-100 px-3 py-2 text-xs text-indigo-950">قلم سفارش #{number(row.order_item_id)} · تعداد {number(row.quantity)}</span>)}</div>
             {item.staff_note && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">یادداشت قبلی: {item.staff_note}</p>}
             {canReviewReturns && ['requested', 'approved'].includes(item.status) && <div className="mt-4 space-y-3 border-t border-indigo-200 pt-4">
               <textarea rows={2} className={inputClass} value={notes[`return-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`return-${item.id}`]: event.target.value }))} placeholder="یادداشت بررسی (اختیاری)" />
@@ -224,8 +224,8 @@ export default function ReturnsRefundsAdminPage() {
 
         {activeTab === 'refunds' && <section className="space-y-3">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-900">اتصال خودکار به درگاه بازپرداخت هنوز انجام نشده است. وضعیت «انجام‌شده» فقط پس از انجام واقعی انتقال وجه توسط اپراتور و ثبت شناسه پیگیری و مستند معتبر مجاز است.</div>
-          {refunds.map((item) => <article key={item.id} className="rounded-2xl border border-violet-300 bg-gradient-to-br from-violet-100 via-indigo-100 to-slate-200 p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:from-violet-200 hover:to-indigo-200 hover:shadow-md">
-            <div className="flex flex-wrap items-center justify-center gap-3 text-center"><div><h2 className="text-lg font-bold">بازپرداخت #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-sm text-gray-600">مبلغ: <strong>{number(item.amount)} تومان</strong> · درخواست مرجوعی #{number(item.return_request_id)}</p><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · پرداخت مبنا #{number(item.payment_id)}</p></div><Status status={item.status} label={refundLabels[item.status] || item.status} /></div>
+          {refunds.map((item) => <article key={item.id} className="rounded-2xl border border-violet-300 bg-gradient-to-br from-violet-100 via-indigo-100 to-slate-200 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:from-violet-200 hover:to-indigo-200 hover:shadow-md">
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">بازپرداخت #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-sm text-gray-600">مبلغ: <strong>{number(item.amount)} تومان</strong> · درخواست مرجوعی #{number(item.return_request_id)}</p><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · پرداخت مبنا #{number(item.payment_id)}</p></div><Status status={item.status} label={refundLabels[item.status] || item.status} /></div>
             {item.provider_reference && <p className="mt-3 text-sm text-gray-700">شناسه پیگیری: <span dir="ltr" className="font-mono">{item.provider_reference}</span></p>}
             {item.history?.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-indigo-900">تاریخچه وضعیت‌ها ({number(item.history.length)})</summary><div className="mt-2 space-y-2 border-r-2 border-violet-300 pr-3 text-right">{item.history.map((entry, index) => <div key={index}><p>{refundLabels[entry.old_status] || '—'} ← {refundLabels[entry.new_status] || entry.new_status}</p><p className="text-xs text-gray-500">{date(entry.created_at)} · {entry.note}</p></div>)}</div></details>}
             {!['succeeded', 'failed', 'rejected'].includes(item.status) && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
