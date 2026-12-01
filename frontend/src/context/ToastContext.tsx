@@ -17,7 +17,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
   const tones: Record<ToastTone, string> = {
     success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
     error: 'border-red-200 bg-red-50 text-red-950',
-    info: 'border-pink-200 bg-white text-pink-950',
+    info: 'border-sky-200 bg-sky-50 text-sky-950',
   };
 
   return (
@@ -43,7 +43,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast, dismissToast }}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed left-4 right-4 top-4 z-[120] mx-auto flex max-w-md flex-col gap-2 sm:left-6 sm:right-auto sm:w-[min(26rem,calc(100vw-3rem))]">
+      <div aria-live="polite" className="pointer-events-none fixed left-4 right-4 top-20 z-[110] mx-auto flex max-w-md flex-col gap-2 sm:left-6 sm:right-auto sm:w-[min(26rem,calc(100vw-3rem))]">
         {toasts.map(toast => <ToastCard key={toast.id} toast={toast} onDismiss={dismissToast} />)}
       </div>
     </ToastContext.Provider>
