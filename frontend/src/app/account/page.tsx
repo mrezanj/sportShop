@@ -122,7 +122,6 @@ export default function AccountPage() {
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
-  const [profileSuccess, setProfileSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -154,13 +153,13 @@ export default function AccountPage() {
 
     if (birthDateInput.trim() && !birthDate) {
       setProfileError('تاریخ تولد معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید.');
-      setProfileSuccess(null);
+      
       return;
     }
 
     setProfileSaving(true);
     setProfileError(null);
-    setProfileSuccess(null);
+    
 
     try {
       const updatedProfile = await updateProfile(
@@ -173,7 +172,7 @@ export default function AccountPage() {
       setFirstName(updatedProfile.first_name ?? '');
       setLastName(updatedProfile.last_name ?? '');
       window.dispatchEvent(new Event('profile-updated'));
-      setProfileSuccess('اطلاعات پروفایل با موفقیت ذخیره شد.');
+      showToast('اطلاعات پروفایل با موفقیت ذخیره شد.');
     } catch (err) {
       setProfileError(
         err instanceof Error
@@ -258,12 +257,6 @@ export default function AccountPage() {
             </div>
           )}
 
-          {profileSuccess && (
-            <div className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-lg p-3 mb-4">
-              {profileSuccess}
-            </div>
-          )}
-
           <form onSubmit={handleProfileSave}>
             <div className="grid sm:grid-cols-2 gap-3 mb-4">
               <div>
@@ -278,7 +271,7 @@ export default function AccountPage() {
                   onChange={(event) => {
                     setFirstName(event.target.value);
                     setProfileError(null);
-                    setProfileSuccess(null);
+                    
                   }}
                   disabled={profileLoading || profileSaving}
                   autoComplete="given-name"
@@ -298,7 +291,7 @@ export default function AccountPage() {
                   onChange={(event) => {
                     setLastName(event.target.value);
                     setProfileError(null);
-                    setProfileSuccess(null);
+                    
                   }}
                   disabled={profileLoading || profileSaving}
                   autoComplete="family-name"
@@ -331,7 +324,7 @@ export default function AccountPage() {
                   setProfileError(value.trim() && !isoDate
                     ? 'تاریخ شمسی معتبر نیست. قالب صحیح سال/ماه/روز است.'
                     : null);
-                  setProfileSuccess(null);
+                  
                 }}
                 disabled={profileLoading || profileSaving}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-gray-800 disabled:bg-gray-100"
