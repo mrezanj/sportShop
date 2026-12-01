@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import {
   bulkUpdateProductPrices,
   fetchProductPriceHistory,
@@ -24,6 +25,7 @@ function normalizeDigits(value: string) {
 
 export default function PricingAdminPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [mode, setMode] = useState<'fixed' | 'increase_percent' | 'decrease_percent'>('fixed');
   const [rowsText, setRowsText] = useState('');
   const [note, setNote] = useState('');
@@ -33,7 +35,6 @@ export default function PricingAdminPage() {
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [result, setResult] = useState<ProductPriceUpdateResult | null>(null);
 
   const loadHistory = useCallback(async () => {
@@ -73,13 +74,12 @@ export default function PricingAdminPage() {
     }
     setBusy(true);
     setError('');
-    setNotice('');
     setResult(null);
     try {
       const response = await bulkUpdateProductPrices(token, { mode, items, note });
       setResult(response);
       setRowsText('');
-      setNotice(`${number(response.updated_count)} قیمت با موفقیت به‌روزرسانی شد.`);
+      showToast(`${number(response.updated_count)} قیمت با موفقیت به‌روزرسانی شد.`);
       await loadHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'به‌روزرسانی قیمت انجام نشد.');
@@ -96,13 +96,12 @@ export default function PricingAdminPage() {
     }
     setBusy(true);
     setError('');
-    setNotice('');
     setResult(null);
     try {
       const response = await importProductPrices(token, file);
       setResult(response);
       setFile(null);
-      setNotice(`ورود فایل انجام شد؛ ${number(response.updated_count)} قیمت تغییر کرد.`);
+      showToast(`ورود فایل انجام شد؛ ${number(response.updated_count)} قیمت تغییر کرد.`);
       await loadHistory();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'ورود فایل انجام نشد.');
@@ -140,7 +139,6 @@ export default function PricingAdminPage() {
         </header>
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
-        {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
           <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
