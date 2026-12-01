@@ -99,6 +99,32 @@ class InventoryBulkImportAPITests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(InventoryDocument.objects.count(), 0)
 
+    def test_jalali_expiration_date_is_accepted_and_converted(self):
+        import jdatetime
+
+        expected_gregorian = jdatetime.date(1409, 1, 1).togregorian()
+        response = self.post_import(
+            "sku,quantity,batch_number,expiration_date\\n"
+            "BULK-001,5,BATCH-JALALI,۱۴۰۹/۰۱/۰۱\\n",
+            document_number="BULK-DOC-JALALI",
+        )
+        self.assertEqual(response.status_code, 201)
+        item = InventoryDocumentItem.objects.get(document_id=response.data["document_id"])
+        self.assertEqual(item.new_batch_expiration_date, expected_gregorian)
+
+    def test_jalali_expiration_date_with_ascii_digits_is_accepted(self):
+        import jdatetime
+
+        expected_gregorian = jdatetime.date(1409, 1, 1).togregorian()
+        response = self.post_import(
+            "sku,quantity,batch_number,expiration_date\\n"
+            "BULK-001,5,BATCH-JALALI-ASCII,1409/01/01\\n",
+            document_number="BULK-DOC-JALALI-ASCII",
+        )
+        self.assertEqual(response.status_code, 201)
+        item = InventoryDocumentItem.objects.get(document_id=response.data["document_id"])
+        self.assertEqual(item.new_batch_expiration_date, expected_gregorian)
+
     def test_existing_batch_is_reused_without_creating_duplicate(self):
         batch = InventoryBatch.objects.create(
             variant=self.variant,
