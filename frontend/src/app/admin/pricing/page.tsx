@@ -27,7 +27,8 @@ function normalizeDigits(value: string) {
 export default function PricingAdminPage() {
   const { token, user, loading: authLoading } = useAuth();
   const { showToast } = useToast();
-  const [mode, setMode] = useState<'fixed' | 'increase_percent' | 'decrease_percent'>('fixed');
+  const [manualMode, setManualMode] = useState<'fixed' | 'increase_percent' | 'decrease_percent'>('fixed');
+  const [importMode, setImportMode] = useState<'fixed' | 'increase_percent' | 'decrease_percent'>('fixed');
   const [manualRows, setManualRows] = useState<{ sku: string; value: string }[]>([{ sku: '', value: '' }]);
   const [note, setNote] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -81,7 +82,7 @@ export default function PricingAdminPage() {
     setError('');
     setResult(null);
     try {
-      const response = await bulkUpdateProductPrices(token, { mode, items, note });
+      const response = await bulkUpdateProductPrices(token, { mode: manualMode, items, note });
       setResult(response);
       setManualRows([{ sku: '', value: '' }]);
       showToast(`${number(response.updated_count)} قیمت با موفقیت به‌روزرسانی شد.`);
@@ -103,7 +104,7 @@ export default function PricingAdminPage() {
     setError('');
     setResult(null);
     try {
-      const response = await importProductPrices(token, file);
+      const response = await importProductPrices(token, file, importMode);
       setResult(response);
       setFile(null);
       showToast(`ورود فایل انجام شد؛ ${number(response.updated_count)} قیمت تغییر کرد.`);
@@ -140,10 +141,24 @@ export default function PricingAdminPage() {
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-zinc-200 via-stone-100 to-slate-300 p-5 shadow-sm">
+          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-slate-300 via-zinc-200 to-stone-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر دستی قیمت</h2>
-              <p className="mt-1 text-xs leading-6 text-slate-600">برای هر محصول، شناسه SKU و مقدار تغییر را در دو کادر مجزا وارد کنید.</p>
+              <p className="mt-1 text-xs leading-6 text-slate-600">ابتدا نوع تغییر را انتخاب کنید؛ سپس برای هر محصول شناسه SKU و قیمت یا درصد تغییر را وارد کنید.</p>
+            </div>
+            <div className="space-y-2">
+              <span className="block text-sm font-bold text-zinc-800">نوع تغییر قیمت</span>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {([
+                  ['fixed', 'قیمت ثابت (تومان)'],
+                  ['increase_percent', 'افزایش درصدی'],
+                  ['decrease_percent', 'کاهش درصدی'],
+                ] as const).map(([value, label]) => (
+                  <button key={value} type="button" onClick={() => setManualMode(value)} aria-pressed={manualMode === value} className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${manualMode === value ? 'border-zinc-800 bg-zinc-800 text-white shadow-md' : 'border-zinc-400 bg-zinc-100 text-zinc-800 hover:border-zinc-600 hover:bg-zinc-200'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -151,12 +166,12 @@ export default function PricingAdminPage() {
                 <span className="text-xs text-slate-500">برای هر محصول یک ردیف وارد کنید.</span>
               </div>
               <div className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2 text-xs font-bold text-slate-600">
-                <span>شناسه SKU</span><span>مقدار (تومان / درصد)</span><span className="w-9" />
+                <span>شناسه SKU</span><span>{manualMode === 'fixed' ? 'قیمت جدید (تومان)' : 'درصد تغییر (%)'}</span><span className="w-9" />
               </div>
               {manualRows.map((row, index) => (
                 <div key={index} className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] items-center gap-2">
                   <input className={inputClass + ' font-mono'} dir="ltr" value={row.sku} onChange={(event) => setManualRows((current) => current.map((item, rowIndex) => rowIndex === index ? { ...item, sku: event.target.value } : item))} placeholder="SKU-001" aria-label={`SKU ردیف ${index + 1}`} />
-                  <input className={inputClass} inputMode="decimal" dir="ltr" value={row.value} onChange={(event) => setManualRows((current) => current.map((item, rowIndex) => rowIndex === index ? { ...item, value: event.target.value } : item))} placeholder={mode === 'fixed' ? '125000' : '10'} aria-label={`مقدار ردیف ${index + 1}`} />
+                  <input className={inputClass} inputMode="decimal" dir="ltr" value={row.value} onChange={(event) => setManualRows((current) => current.map((item, rowIndex) => rowIndex === index ? { ...item, value: event.target.value } : item))} placeholder={manualMode === 'fixed' ? '125000' : '10'} aria-label={`مقدار ردیف ${index + 1}`} />
                   <button type="button" onClick={() => setManualRows((current) => current.length > 1 ? current.filter((_, rowIndex) => rowIndex !== index) : [{ sku: '', value: '' }])} className="grid h-9 w-9 place-items-center rounded-lg border border-zinc-300 bg-zinc-100 text-zinc-800 transition-colors hover:border-slate-500 hover:bg-slate-300 hover:text-slate-950" aria-label={`حذف ردیف ${index + 1}`} title="حذف ردیف">×</button>
                 </div>
               ))}
@@ -172,12 +187,27 @@ export default function PricingAdminPage() {
           <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-stone-300 bg-gradient-to-br from-stone-200 via-zinc-100 to-slate-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر گروهی قیمت</h2>
-              <p className="mt-1 text-xs leading-6 text-gray-500">فایل باید ستون‌های sku و price داشته باشد. حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
+              <p className="mt-1 text-xs leading-6 text-gray-600">فایل باید ستون‌های sku و price داشته باشد. مقدار ستون price بر اساس نوع تغییر انتخاب‌شده تفسیر می‌شود؛ حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
+            </div>
+            <div className="space-y-2">
+              <span className="block text-sm font-bold text-zinc-800">نوع تغییر قیمت فایل</span>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {([
+                  ['fixed', 'قیمت ثابت (تومان)'],
+                  ['increase_percent', 'افزایش درصدی'],
+                  ['decrease_percent', 'کاهش درصدی'],
+                ] as const).map(([value, label]) => (
+                  <button key={value} type="button" onClick={() => setImportMode(value)} aria-pressed={importMode === value} className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all ${importMode === value ? 'border-zinc-800 bg-zinc-800 text-white shadow-md' : 'border-zinc-400 bg-zinc-100 text-zinc-800 hover:border-zinc-600 hover:bg-zinc-200'}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="rounded-xl border border-stone-300 bg-stone-200/90 p-4 text-sm leading-7 text-slate-900">
-              <p dir="ltr">sku,price</p>
-              <p dir="ltr">SKU-001,125000</p>
-              <p dir="ltr">SKU-002,250000</p>
+              <div className="grid grid-cols-2 gap-3 text-center font-mono font-bold" dir="ltr">
+                <div className="rounded-lg border border-stone-400 bg-stone-300 px-3 py-2">sku</div>
+                <div className="rounded-lg border border-stone-400 bg-stone-300 px-3 py-2">price</div>
+              </div>
             </div>
             <p className="text-xs text-zinc-600">فایل XLSX یا CSV با کدگذاری UTF-8 پذیرفته می‌شود؛ فایل قدیمی XLS پشتیبانی نمی‌شود.</p>
             <div className="space-y-2">
