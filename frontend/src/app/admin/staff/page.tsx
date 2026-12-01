@@ -55,6 +55,8 @@ export default function StaffManagementPage() {
   const [saving, setSaving] = useState<number | null>(null);
   const [revoking, setRevoking] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [showAllAccounts, setShowAllAccounts] = useState(false);
+  const [showAllRoleHistory, setShowAllRoleHistory] = useState(false);
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     if (!token) throw new Error('نشست کاربری معتبر نیست.');
@@ -198,7 +200,7 @@ export default function StaffManagementPage() {
                   <th className="px-3 py-2">نقش جدید</th><th className="px-3 py-2">عملیات</th>
                 </tr></thead>
                 <tbody>
-                  {rows.map(row => (
+                  {(showAllAccounts ? rows : rows.slice(0, 5)).map(row => (
                     <tr key={row.id} className="bg-white shadow-sm [&>td]:border-y [&>td]:border-pink-100 [&>td]:px-3 [&>td]:py-3 first:[&>td]:rounded-r-xl last:[&>td]:rounded-l-xl">
                       <td className="font-bold text-slate-900">{row.full_name || row.username}
                         {row.is_superuser && <span className="mr-2 rounded-md bg-amber-100 px-2 py-1 text-xs text-amber-900">مدیر سیستمی</span>}
@@ -228,6 +230,7 @@ export default function StaffManagementPage() {
               </table>
             </div>
           )}
+          {rows.length > 5 && <button type="button" className={buttonClass + ' mt-3'} onClick={() => setShowAllAccounts(value => !value)}>{showAllAccounts ? 'نمایش کمتر' : `نمایش همه ${number(rows.length)} حساب این صفحه`}</button>}
           <div className="mt-4 flex items-center justify-between gap-3">
             <button type="button" className={buttonClass} disabled={page <= 1 || loading || Boolean(error)} onClick={() => setPage(value => Math.max(1, value - 1))}>صفحه قبل</button>
             <span className="text-sm text-slate-600">صفحه {number(page)} از {number(Math.max(1, Math.ceil(count / 25)))}</span>
@@ -240,7 +243,7 @@ export default function StaffManagementPage() {
           <p className="mt-1 text-sm text-slate-600">۵۰ تغییر آخر به همراه ثبت‌کننده، نقش قبلی و نقش جدید</p>
           {error ? <p className="mt-4 rounded-xl border border-red-200 bg-white p-5 text-sm text-red-800">سوابق نیز به دلیل خطای دریافت در دسترس نیست.</p> : history.length === 0 ? <p className="mt-4 rounded-xl bg-white p-5 text-sm text-slate-600">هنوز تغییری ثبت نشده است.</p> : (
             <div className="mt-4 space-y-2">
-              {history.map(item => (
+              {(showAllRoleHistory ? history : history.slice(0, 5)).map(item => (
                 <article key={item.id} className="rounded-xl border border-sky-100 bg-white p-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong className="text-slate-900">{item.target}</strong>
@@ -251,6 +254,7 @@ export default function StaffManagementPage() {
               ))}
             </div>
           )}
+          {history.length > 5 && <button type="button" className={buttonClass + ' mt-3'} onClick={() => setShowAllRoleHistory(value => !value)}>{showAllRoleHistory ? 'نمایش کمتر' : `نمایش همه ${number(history.length)} تغییر`}</button>}
         </section>
       </div>
     </main>
