@@ -82,7 +82,7 @@ export default function PricingAdminPage() {
       showToast(`${number(response.updated_count)} قیمت با موفقیت به‌روزرسانی شد.`);
       await loadHistory();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'به‌روزرسانی قیمت انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'به‌روزرسانی قیمت انجام نشد.', 'error');
     } finally {
       setBusy(false);
     }
@@ -104,7 +104,7 @@ export default function PricingAdminPage() {
       showToast(`ورود فایل انجام شد؛ ${number(response.updated_count)} قیمت تغییر کرد.`);
       await loadHistory();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ورود فایل انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'ورود فایل انجام نشد.', 'error');
     } finally {
       setBusy(false);
     }
