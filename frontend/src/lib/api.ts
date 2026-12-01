@@ -204,11 +204,6 @@ export async function requestOTP(
   });
   const data = await res.json();
   if (!res.ok) {
-    const mobileError = Array.isArray(data?.mobile)
-      ? data.mobile[0]
-      : typeof data?.mobile === 'string'
-        ? data.mobile
-        : undefined;
     const msg = getApiErrorMessage(data, 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.');
     const retryAfterHeader = Number(res.headers.get('Retry-After'));
     const retryMatch = msg.match(/(?:در|تا|after|in)\s*(\d+)\s*(?:ثانیه|second)/i)
@@ -234,11 +229,6 @@ export async function verifyOTP(
   });
   const data = await res.json();
   if (!res.ok) {
-    const codeError = Array.isArray(data?.code)
-      ? data.code[0]
-      : typeof data?.code === 'string'
-        ? data.code
-        : undefined;
     const msg = getApiErrorMessage(data, 'کد وارد شده صحیح نیست.');
     throw new Error(String(msg));
   }
