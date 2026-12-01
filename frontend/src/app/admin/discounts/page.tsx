@@ -194,8 +194,8 @@ export default function DiscountsAdminPage() {
   if (!user.is_superuser && !user.permissions.includes('catalog.can_manage_discounts')) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت کمپین‌های تخفیف مجوز لازم را ندارید.</main>;
 
   return (
-    <main className="min-h-screen bg-page py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 px-4">
+    <main className="min-h-screen bg-gradient-to-br from-fuchsia-100 via-pink-50 to-rose-100 py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-pink-100 to-rose-100 p-4 shadow-sm sm:p-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
@@ -208,7 +208,7 @@ export default function DiscountsAdminPage() {
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 to-pink-100 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">{editingId ? 'ویرایش کمپین' : 'ایجاد کمپین جدید'}</h2>
             {editingId && <button type="button" onClick={reset} className="text-sm font-bold text-pink-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">لغو ویرایش</button>}
@@ -251,7 +251,7 @@ export default function DiscountsAdminPage() {
           <button disabled={busy} className="rounded-xl bg-pink-800 px-6 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ایجاد کمپین'}</button>
         </form>
 
-        <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-orange-100 p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">کمپین‌های ثبت‌شده</h2>
             <button type="button" onClick={() => void load()} className="rounded-lg border border-pink-200 px-3 py-2 text-sm font-bold text-pink-900">بروزرسانی</button>
