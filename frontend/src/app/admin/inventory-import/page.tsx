@@ -77,8 +77,8 @@ export default function InventoryImportPage() {
           <h1 className="text-3xl font-bold text-pink-950">ورود گروهی موجودی</h1>
           <p className="mt-2 text-sm text-gray-600">ثبت چند SKU و بچ در قالب یک سند پیش‌نویس انبار</p>
           <nav className="mt-4 flex flex-wrap gap-2">
-            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">داشبورد انبار</a>
-            {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">ورود کاتالوگ</a>}
+            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">داشبورد انبار</a>
+            {canManageCatalog && <a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">ورود کاتالوگ</a>}
           </nav>
         </header>
 
