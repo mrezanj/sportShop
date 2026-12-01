@@ -19,6 +19,13 @@ function LoginForm() {
   const [error, setError] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
 
+  const applyRetryCountdown = (err: unknown) => {
+    if (err && typeof err === 'object' && 'retryAfterSeconds' in err) {
+      const seconds = Number((err as { retryAfterSeconds?: unknown }).retryAfterSeconds);
+      if (Number.isFinite(seconds) && seconds > 0) setCountdown(Math.ceil(seconds));
+    }
+  };
+
   // اگر از قبل وارد شده، مستقیم برود به مقصد
   useEffect(() => {
     if (isAuthenticated) router.push(returnTo);
@@ -82,6 +89,7 @@ function LoginForm() {
       setStep('otp');
       setCountdown(60);
     } catch (err) {
+      applyRetryCountdown(err);
       setError(err instanceof Error ? err.message : 'خطای نامشخص');
     } finally {
       setLoading(false);
@@ -117,6 +125,7 @@ function LoginForm() {
       setCountdown(60);
       setCode('');
     } catch (err) {
+      applyRetryCountdown(err);
       setError(err instanceof Error ? err.message : 'خطای نامشخص');
     } finally {
       setLoading(false);
@@ -169,10 +178,14 @@ function LoginForm() {
 
               <button
                 type="submit"
-                disabled={loading || mobile.length !== 11}
+                disabled={loading || countdown > 0 || mobile.length !== 11}
                 className="w-full bg-pink-800 hover:bg-pink-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition-colors"
               >
-                {loading ? 'در حال ارسال...' : 'دریافت کد تایید'}
+                {loading
+                  ? 'در حال ارسال...'
+                  : countdown > 0
+                    ? `لطفاً ${countdown} ثانیه صبر کنید`
+                    : 'دریافت کد تایید'}
               </button>
             </form>
           ) : (
