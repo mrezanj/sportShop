@@ -127,12 +127,12 @@ export default function InventoryReportsPage() {
             <h1 className="text-3xl sm:text-4xl">گزارش‌های انبار</h1>
             <p className="mt-2 text-sm text-gray-500">موجودی بچ‌ها و دفترکل تغییرات موجودی</p>
           </div>
-          <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900">بازگشت به داشبورد انبار</a>
+          <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 hover:border-pink-400 hover:bg-pink-50">بازگشت به داشبورد انبار</a>
         </header>
 
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => changeTab('batches')} className={tab === 'batches' ? 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white' : 'rounded-xl border bg-white px-4 py-2.5 text-sm'}>موجودی بچ‌ها</button>
-          <button onClick={() => changeTab('movements')} className={tab === 'movements' ? 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white' : 'rounded-xl border bg-white px-4 py-2.5 text-sm'}>گردش‌های دفترکل</button>
+          <button onClick={() => changeTab('batches')} className={tab === 'batches' ? 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm' + ' transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2' + ' hover:bg-pink-900' : 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700' + ' transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2' + ' hover:border-pink-300 hover:bg-pink-50'}>موجودی بچ‌ها</button>
+          <button onClick={() => changeTab('movements')} className={tab === 'movements' ? 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white shadow-sm' + ' transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2' + ' hover:bg-pink-900' : 'rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700' + ' transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2' + ' hover:border-pink-300 hover:bg-pink-50'}>گردش‌های دفترکل</button>
         </div>
 
         <section className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm sm:p-6">
@@ -156,7 +156,7 @@ export default function InventoryReportsPage() {
                 <option value="reversal">گردش معکوس</option>
               </select>
             )}
-            <button onClick={() => void load()} disabled={loading} className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 disabled:opacity-50">{loading ? 'در حال دریافت...' : 'به‌روزرسانی گزارش'}</button>
+            <button onClick={() => void load()} disabled={loading} className="rounded-xl border border-pink-300 bg-gradient-to-l from-white to-pink-50 px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 hover:border-pink-400 hover:bg-pink-100 disabled:cursor-wait disabled:opacity-50">{loading ? 'در حال دریافت...' : 'به‌روزرسانی گزارش'}</button>
           </div>
 
           {error && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
@@ -212,9 +212,9 @@ export default function InventoryReportsPage() {
           )}
 
           <div className="mt-5 flex items-center justify-between">
-            <button disabled={!hasPrevious || loading} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40">قبلی</button>
+            <button disabled={!hasPrevious || loading} onClick={() => setPage(value => Math.max(1, value - 1))} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm transition-all hover:border-pink-300 hover:bg-pink-50 hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">قبلی</button>
             <span className="text-sm text-gray-500">صفحه {number(page)}</span>
-            <button disabled={!hasNext || loading} onClick={() => setPage(value => value + 1)} className="rounded-lg border px-4 py-2 text-sm disabled:opacity-40">بعدی</button>
+            <button disabled={!hasNext || loading} onClick={() => setPage(value => value + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm transition-all hover:border-pink-300 hover:bg-pink-50 hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">بعدی</button>
           </div>
         </section>
       </div>
