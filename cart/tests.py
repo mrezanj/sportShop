@@ -267,6 +267,40 @@ class CartAPITests(APITestCase):
         item.refresh_from_db()
         self.assertEqual(item.quantity, 4)
 
+    def test_user_can_reduce_cart_quantity_after_stock_is_reserved(self):
+        self.add_item(quantity=4)
+        item = CartItem.objects.get(cart__user=self.user)
+        self.create_reservation(quantity=3)
+
+        # Only two units remain available, but a reduction from four to three
+        # must be allowed so the customer can continue reducing to two.
+        first_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 3},
+            format="json",
+        )
+        self.assertEqual(first_response.status_code, 200, first_response.data)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 3)
+
+        second_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 2},
+            format="json",
+        )
+        self.assertEqual(second_response.status_code, 200, second_response.data)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 2)
+
+        increase_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 3},
+            format="json",
+        )
+        self.assertEqual(increase_response.status_code, 400)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 2)
+
     def test_user_cannot_update_quantity_above_available_stock(self):
         self.add_item(quantity=2)
 
