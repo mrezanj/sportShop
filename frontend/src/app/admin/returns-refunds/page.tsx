@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { formatPersianDateTime } from '@/lib/dates';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-pink-500';
 const number = (value: number | string) => Number(value).toLocaleString('fa-IR');
-const date = (value: string | null) => value ? new Date(value).toLocaleString('fa-IR') : '—';
+const date = (value: string | null) => formatPersianDateTime(value);
 
 type Tab = 'returns' | 'refunds' | 'discrepancies';
 type ReturnItem = { order_item_id: number; quantity: number };
