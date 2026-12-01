@@ -23,7 +23,7 @@ MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ROWS = 5000
 MAX_XLSX_UNCOMPRESSED_SIZE = 20 * 1024 * 1024
 MAX_XLSX_ENTRIES = 1000
-REQUIRED_COLUMNS = {"sku", "quantity", "batch_number"}
+REQUIRED_COLUMNS = {"sku", "quantity"}
 
 
 def _text(value):
@@ -181,12 +181,13 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
         row = {str(key).strip().lower(): value for key, value in raw.items()}
         sku = _text(row.get("sku"))
         batch_number = _text(row.get("batch_number"))
-        if not sku or not batch_number:
-            raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} الزامی است."})
-        key = (sku, batch_number)
-        if key in seen:
-            raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} تکراری است."})
-        seen.add(key)
+        if not sku:
+            raise ValidationError({"file": f"SKU در ردیف {line} الزامی است."})
+        if batch_number:
+            key = (sku, batch_number)
+            if key in seen:
+                raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} تکراری است."})
+            seen.add(key)
         skus.add(sku)
         normalized.append({
             "line": line,
@@ -210,10 +211,12 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
     for row in normalized:
         if row["expiration_date"] and row["expiration_date"] < today:
             raise ValidationError({"file": f"تاریخ انقضای ردیف {row['line']} در گذشته است."})
-        batch = InventoryBatch.objects.select_for_update().filter(
-            variant=variants[row["sku"]],
-            batch_number=row["batch_number"],
-        ).first()
+        batch = None
+        if row["batch_number"]:
+            batch = InventoryBatch.objects.select_for_update().filter(
+                variant=variants[row["sku"]],
+                batch_number=row["batch_number"],
+            ).first()
         if batch:
             if batch.status != "available":
                 raise ValidationError({"file": f"بچ {row['batch_number']} در ردیف {row['line']} قابل استفاده نیست."})
