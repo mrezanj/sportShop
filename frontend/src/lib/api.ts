@@ -180,11 +180,16 @@ export async function requestOTP(
   });
   const data = await res.json();
   if (!res.ok) {
+    const mobileError = Array.isArray(data?.mobile)
+      ? data.mobile[0]
+      : typeof data?.mobile === 'string'
+        ? data.mobile
+        : undefined;
     const msg =
-      data?.mobile?.[0] ||
+      mobileError ||
       data?.detail ||
       'خطا در ارسال کد. لطفاً دوباره تلاش کنید.';
-    throw new Error(msg);
+    throw new Error(String(msg));
   }
   return data;
 }
@@ -200,8 +205,13 @@ export async function verifyOTP(
   });
   const data = await res.json();
   if (!res.ok) {
-    const msg = data?.code?.[0] || data?.detail || 'کد وارد شده صحیح نیست.';
-    throw new Error(msg);
+    const codeError = Array.isArray(data?.code)
+      ? data.code[0]
+      : typeof data?.code === 'string'
+        ? data.code
+        : undefined;
+    const msg = codeError || data?.detail || 'کد وارد شده صحیح نیست.';
+    throw new Error(String(msg));
   }
   return data;
 }
