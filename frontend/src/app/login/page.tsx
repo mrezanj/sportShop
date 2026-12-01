@@ -24,6 +24,42 @@ function LoginForm() {
     if (isAuthenticated) router.push(returnTo);
   }, [isAuthenticated, router, returnTo]);
 
+  // Reset stale OTP state after logout, including when the browser restores a cached page.
+  useEffect(() => {
+    const resetOtpFlow = () => {
+      try {
+        sessionStorage.removeItem('sportshop_reset_otp_flow');
+      } catch {
+        // Ignore unavailable session storage.
+      }
+      setStep('mobile');
+      setMobile('');
+      setCode('');
+      setCountdown(0);
+      setError(null);
+      setLoading(false);
+    };
+
+    const handlePageShow = () => {
+      try {
+        if (sessionStorage.getItem('sportshop_reset_otp_flow') === '1') {
+          resetOtpFlow();
+        }
+      } catch {
+        // Ignore unavailable session storage.
+      }
+    };
+
+    window.addEventListener('sportshop:logout', resetOtpFlow);
+    window.addEventListener('pageshow', handlePageShow);
+    handlePageShow();
+
+    return () => {
+      window.removeEventListener('sportshop:logout', resetOtpFlow);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, []);
+
   // شمارش معکوس
   useEffect(() => {
     if (countdown <= 0) return;
@@ -44,7 +80,7 @@ function LoginForm() {
     try {
       await requestOTP(mobile);
       setStep('otp');
-      setCountdown(120);
+      setCountdown(60);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطای نامشخص');
     } finally {
@@ -78,7 +114,7 @@ function LoginForm() {
     setLoading(true);
     try {
       await requestOTP(mobile);
-      setCountdown(120);
+      setCountdown(60);
       setCode('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطای نامشخص');
