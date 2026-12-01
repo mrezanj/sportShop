@@ -141,7 +141,7 @@ export default function PricingAdminPage() {
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-zinc-300 bg-gradient-to-br from-slate-300 via-zinc-200 to-stone-300 p-5 shadow-sm">
+          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-zinc-400 bg-gradient-to-br from-zinc-300 via-stone-300 to-slate-300 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر دستی قیمت</h2>
               <p className="mt-1 text-xs leading-6 text-slate-600">ابتدا نوع تغییر را انتخاب کنید؛ سپس برای هر محصول شناسه SKU و قیمت یا درصد تغییر را وارد کنید.</p>
