@@ -171,7 +171,7 @@ export default function PricingAdminPage() {
               <h2 className="text-xl font-bold text-gray-900">ورود قیمت از فایل Excel یا CSV</h2>
               <p className="mt-1 text-xs leading-6 text-gray-500">فایل باید ستون‌های sku و price داشته باشد. حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
             </div>
-            <div className="rounded-xl bg-pink-50 p-4 text-sm leading-7 text-pink-950">
+            <div className="rounded-xl border border-pink-200 bg-gradient-to-br from-pink-100 to-rose-100 p-4 text-sm leading-7 text-pink-950">
               <p className="font-bold">قالب فایل</p>
               <p dir="ltr">sku,price</p>
               <p dir="ltr">SKU-001,125000</p>
@@ -188,7 +188,7 @@ export default function PricingAdminPage() {
         </section>
 
         {result && (
-          <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          <section className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-100 to-indigo-100 p-5 shadow-sm">
             <h2 className="mb-3 text-lg font-bold">نتیجه آخرین عملیات</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
@@ -199,7 +199,7 @@ export default function PricingAdminPage() {
           </section>
         )}
 
-        <section className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-100 to-indigo-100 p-5 shadow-sm">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div><h2 className="text-xl font-bold text-gray-900">سوابق تغییر قیمت</h2><p className="mt-1 text-xs text-gray-500">۱۰۰ تغییر اخیر؛ فقط کاربران دارای مجوز مدیریت قیمت به این اطلاعات دسترسی دارند.</p></div>
             <div className="flex gap-2">
