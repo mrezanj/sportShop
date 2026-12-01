@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const ROLES = ['مدیرعامل', 'رئیس هیئت‌مدیره', 'مدیر داخلی', 'حسابدار', 'ثبت‌کننده', 'مشاور', 'مشتری'] as const;
@@ -43,6 +44,7 @@ function getRequestErrorMessage(error: unknown, fallback: string) {
 
 export default function StaffManagementPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [rows, setRows] = useState<StaffUser[]>([]);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [count, setCount] = useState(0);
@@ -53,7 +55,6 @@ export default function StaffManagementPage() {
   const [saving, setSaving] = useState<number | null>(null);
   const [revoking, setRevoking] = useState<number | null>(null);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     if (!token) throw new Error('نشست کاربری معتبر نیست.');
@@ -105,13 +106,12 @@ export default function StaffManagementPage() {
     if (!role || (row.roles.length === 1 && row.roles[0] === role)) return;
     setSaving(row.id);
     setError('');
-    setNotice('');
     try {
       await request(`staff/${row.id}/role/`, {
         method: 'PATCH',
         body: JSON.stringify({ role }),
       });
-      setNotice(`نقش ${row.full_name || row.mobile || row.username} به «${role}» تغییر کرد.`);
+      showToast(`نقش ${row.full_name || row.mobile || row.username} به «${role}» تغییر کرد.`);
       await load(true);
     } catch (err) {
       setError(getRequestErrorMessage(err, 'تغییر نقش انجام نشد.'));
@@ -130,10 +130,9 @@ export default function StaffManagementPage() {
 
     setRevoking(row.id);
     setError('');
-    setNotice('');
     try {
       await request(`staff/${row.id}/revoke-superuser/`, { method: 'POST' });
-      setNotice(`دسترسی مدیر سیستمی حساب ${label} لغو شد و نقش آن به مشتری تغییر کرد.`);
+      showToast(`دسترسی مدیر سیستمی حساب ${label} لغو شد و نقش آن به مشتری تغییر کرد.`);
       await load(true);
     } catch (err) {
       setError(getRequestErrorMessage(err, 'لغو دسترسی مدیر سیستمی انجام نشد.'));
@@ -162,11 +161,10 @@ export default function StaffManagementPage() {
             <h1 className="text-3xl font-bold text-pink-950">کارکنان و نقش‌ها</h1>
             <p className="mt-2 text-sm text-slate-600">تخصیص یکی از هفت نقش استاندارد و مشاهده سوابق تغییر نقش</p>
           </div>
-          <a href="/admin/inventory" className={buttonClass}>داشبورد انبار</a>
+          <a href="/admin/inventory" className={buttonClass + ' transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-sm active:translate-y-0 active:scale-[0.98]'}>داشبورد انبار</a>
         </header>
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
-        {notice && <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</div>}
 
         <section className="rounded-2xl border border-pink-200 bg-rose-50/60 p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -215,12 +213,12 @@ export default function StaffManagementPage() {
                       <td className="space-y-2">
                         {row.is_superuser ? (
                           user.is_superuser && row.id !== user.id ? (
-                            <button type="button" className="block rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-40" disabled={revoking === row.id} onClick={() => void revokeSuperuser(row)}>
+                            <button type="button" className="block rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-red-800 hover:shadow-md active:scale-[0.98] disabled:opacity-40" disabled={revoking === row.id} onClick={() => void revokeSuperuser(row)}>
                               {revoking === row.id ? 'در حال لغو دسترسی...' : 'لغو دسترسی ادمین'}
                             </button>
                           ) : <span className="text-xs text-slate-500">حساب مدیر سیستمی محافظت‌شده</span>
                         ) : (
-                          <button type="button" className="rounded-lg bg-pink-800 px-3 py-2 text-xs font-bold text-white disabled:opacity-40" disabled={saving === row.id || row.id === user.id || (row.roles.length === 1 && row.roles[0] === draftRoles[row.id])} onClick={() => void saveRole(row)}>{saving === row.id ? 'در حال ذخیره...' : 'ثبت نقش'}</button>
+                          <button type="button" className="rounded-lg bg-pink-800 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:scale-[0.98] disabled:opacity-40" disabled={saving === row.id || row.id === user.id || (row.roles.length === 1 && row.roles[0] === draftRoles[row.id])} onClick={() => void saveRole(row)}>{saving === row.id ? 'در حال ذخیره...' : 'ثبت نقش'}</button>
                         )}
                       </td>
                     </tr>
