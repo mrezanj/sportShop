@@ -8,6 +8,7 @@ const tools = [
   { href: '/admin/catalog-import', title: 'ورود گروهی کاتالوگ', description: 'ایجاد و به‌روزرسانی محصولات و تنوع‌ها از فایل', permission: ['catalog.can_manage_catalog', 'catalog.can_manage_product_prices'], icon: '⇧' },
   { href: '/admin/pricing', title: 'مدیریت قیمت‌ها', description: 'تعیین قیمت محصولات و مشاهده سوابق تغییر قیمت', permission: 'catalog.can_manage_product_prices', icon: '$' },
   { href: '/admin/discounts', title: 'مدیریت تخفیف‌ها', description: 'تعریف کمپین‌ها، کدها و قوانین تخفیف', permission: 'catalog.can_manage_discounts', icon: '%' },
+  { href: '/admin/returns-refunds', title: 'مرجوعی و بازپرداخت', description: 'رسیدگی به درخواست‌های مرجوعی، بازپرداخت و مغایرت سفارش‌ها', anyPermission: ['orders.can_review_return_requests', 'orders.can_manage_order_discrepancies', 'payments.can_manage_refunds'], icon: '↩' },
 ];
 
 export default function ProductManagementPage() {
@@ -18,9 +19,11 @@ export default function ProductManagementPage() {
 
   const available = tools.filter((item) =>
     user.is_superuser ||
-    (Array.isArray(item.permission)
-      ? item.permission.every((permission) => user.permissions.includes(permission))
-      : user.permissions.includes(item.permission))
+    ('anyPermission' in item && item.anyPermission
+      ? item.anyPermission.some((permission) => user.permissions.includes(permission))
+      : Array.isArray(item.permission)
+        ? item.permission.every((permission) => user.permissions.includes(permission))
+        : user.permissions.includes(item.permission))
   );
 
   if (!available.length) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت محصولات مجوز لازم را ندارید.</main>;
