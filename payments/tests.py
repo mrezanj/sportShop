@@ -286,6 +286,9 @@ class PaymentFlowTests(TestCase):
         payment = self.start_payment(order)
         payment.status = "failed"
         payment.save(update_fields=["status"])
+        mock_transaction = MockGatewayTransaction.objects.get(payment=payment)
+        mock_transaction.status = "failed"
+        mock_transaction.save(update_fields=["status", "updated_at"])
         reservation = StockReservation.objects.get(order=order)
 
         response = self.client.post(
