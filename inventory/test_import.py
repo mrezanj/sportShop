@@ -105,8 +105,8 @@ class InventoryBulkImportAPITests(TestCase):
 
         expected_gregorian = jdatetime.date(1409, 1, 1).togregorian()
         response = self.post_import(
-            "sku,quantity,batch_number,expiration_date\\n"
-            "BULK-001,5,BATCH-JALALI,۱۴۰۹/۰۱/۰۱\\n",
+            "sku,quantity,batch_number,expiration_date\n"
+            "BULK-001,5,BATCH-JALALI,۱۴۰۹/۰۱/۰۱\n",
             document_number="BULK-DOC-JALALI",
         )
         self.assertEqual(response.status_code, 201)
@@ -118,8 +118,8 @@ class InventoryBulkImportAPITests(TestCase):
 
         expected_gregorian = jdatetime.date(1409, 1, 1).togregorian()
         response = self.post_import(
-            "sku,quantity,batch_number,expiration_date\\n"
-            "BULK-001,5,BATCH-JALALI-ASCII,1409/01/01\\n",
+            "sku,quantity,batch_number,expiration_date\n"
+            "BULK-001,5,BATCH-JALALI-ASCII,1409/01/01\n",
             document_number="BULK-DOC-JALALI-ASCII",
         )
         self.assertEqual(response.status_code, 201)
@@ -128,8 +128,8 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_batch_number_is_optional_for_products_without_batches(self):
         response = self.post_import(
-            "sku,quantity\\n"
-            "BULK-001,5\\n",
+            "sku,quantity\n"
+            "BULK-001,5\n",
             document_number="BULK-DOC-NO-BATCH",
         )
         self.assertEqual(response.status_code, 201)
@@ -139,7 +139,7 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_purchase_import_requires_positive_unit_cost(self):
         response = self.post_import(
-            "sku,quantity,batch_number\\nBULK-001,5,BATCH-PURCHASE\\n",
+            "sku,quantity,batch_number\nBULK-001,5,BATCH-PURCHASE\n",
             document_number="BULK-DOC-PURCHASE-NO-COST",
             document_type="purchase",
         )
@@ -148,7 +148,7 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_purchase_import_accepts_unit_cost(self):
         response = self.post_import(
-            "sku,quantity,batch_number,unit_cost\\nBULK-001,5,BATCH-PURCHASE,100000\\n",
+            "sku,quantity,batch_number,unit_cost\nBULK-001,5,BATCH-PURCHASE,100000\n",
             document_number="BULK-DOC-PURCHASE-COST",
             document_type="purchase",
         )
