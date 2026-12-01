@@ -231,7 +231,11 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "otp_request": "10/hour",
+        # Keep local OTP testing practical without weakening production protection.
+        "otp_request": os.getenv(
+            "OTP_REQUEST_THROTTLE_RATE",
+            "30/hour" if DEBUG else "10/hour",
+        ).strip(),
         "otp_verify": "30/hour",
     },
 }
