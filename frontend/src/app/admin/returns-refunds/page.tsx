@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { formatPersianDateTime } from '@/lib/dates';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-pink-500';
+const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500';
 const number = (value: number | string) => Number(value).toLocaleString('fa-IR');
 const date = (value: string | null) => formatPersianDateTime(value);
 
@@ -168,17 +168,17 @@ export default function ReturnsRefundsAdminPage() {
   const activeTab = tabs.some((item) => item.id === tab) ? tab : tabs[0].id;
 
   return (
-    <main className="min-h-screen bg-page py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 px-4">
+    <main className="min-h-screen bg-gradient-to-br from-indigo-50 via-slate-50 to-violet-100 py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-4 shadow-sm sm:p-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
-            <h1 className="text-3xl font-bold text-pink-950">مرجوعی، بازپرداخت و مغایرت سفارش</h1>
+            <h1 className="text-3xl font-bold text-indigo-950">مرجوعی، بازپرداخت و مغایرت سفارش</h1>
             <p className="mt-2 text-sm text-gray-600">گردش کار عملیاتی با کنترل مجوزهای مستقل در Backend</p>
           </div>
           <nav className="flex flex-wrap gap-2">
-            <button onClick={() => void load()} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">به‌روزرسانی</button>
-            <a href="/admin/products" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
+            <button onClick={() => void load()} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">به‌روزرسانی</button>
+            <a href="/admin/products" className="rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-bold text-indigo-900 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-indigo-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
           </nav>
         </header>
 
@@ -188,15 +188,15 @@ export default function ReturnsRefundsAdminPage() {
           <Metric label="مغایرت باز" value={discrepancies.filter((row) => row.status === 'open').length} />
         </section>
 
-        {notice && <div role="status" className="rounded-xl border border-pink-200 bg-white p-3 text-sm text-pink-900">{notice}</div>}
-        <div className="flex flex-wrap gap-2 border-b border-pink-100 pb-3">
-          {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 ${activeTab === item.id ? 'bg-pink-800 text-white' : 'border border-pink-100 bg-white text-pink-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
+        {notice && <div role="status" className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-950">{notice}</div>}
+        <div className="flex flex-wrap gap-2 border-b border-indigo-200 pb-3">
+          {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${activeTab === item.id ? 'bg-indigo-800 text-white shadow-sm' : 'border border-indigo-200 bg-violet-50 text-indigo-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
         </div>
 
         {errors[activeTab] && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errors[activeTab]}</div>}
 
         {activeTab === 'returns' && <section className="space-y-3">
-          {returns.map((item) => <article key={item.id} className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          {returns.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-white to-violet-50 p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div><h2 className="text-lg font-bold text-gray-900">درخواست #{number(item.id)} · سفارش داخلی #{number(item.order_id)}</h2><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)}</p></div>
               <Status status={item.status} label={item.status_display || returnLabels[item.status] || item.status} />
@@ -211,12 +211,12 @@ export default function ReturnsRefundsAdminPage() {
                   <button disabled={!!busy} onClick={() => reviewReturn(item, 'approved')} className="rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy === `return-${item.id}` ? 'در حال ثبت...' : 'تأیید درخواست'}</button>
                   <button disabled={!!busy} onClick={() => reviewReturn(item, 'rejected')} className="rounded-xl border border-red-200 px-4 py-2.5 text-sm font-bold text-red-700 transition-all duration-200 hover:-translate-y-0.5 hover:bg-red-50 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">رد درخواست</button>
                 </>}
-                {item.status === 'approved' && <button disabled={!!busy} onClick={() => receiveReturn(item)} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت دریافت و بررسی کالا</button>}
+                {item.status === 'approved' && <button disabled={!!busy} onClick={() => receiveReturn(item)} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت دریافت و بررسی کالا</button>}
               </div>
             </div>}
             {canReviewRefunds && item.status === 'received' && <div className="mt-4 grid gap-2 border-t border-gray-100 pt-4 sm:grid-cols-[1fr_auto]">
               <input className={inputClass} inputMode="numeric" value={refundAmounts[item.id] || ''} onChange={(event) => setRefundAmounts((current) => ({ ...current, [item.id]: event.target.value }))} placeholder="مبلغ بازپرداخت به تومان" />
-              <button disabled={!!busy} onClick={() => createRefund(item)} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ایجاد درخواست بازپرداخت</button>
+              <button disabled={!!busy} onClick={() => createRefund(item)} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ایجاد درخواست بازپرداخت</button>
             </div>}
           </article>)}
           {!returns.length && !errors.returns && <Empty text="درخواستی برای مرجوعی ثبت نشده است." />}
@@ -224,10 +224,10 @@ export default function ReturnsRefundsAdminPage() {
 
         {activeTab === 'refunds' && <section className="space-y-3">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-900">اتصال خودکار به درگاه بازپرداخت هنوز انجام نشده است. وضعیت «انجام‌شده» فقط پس از انجام واقعی انتقال وجه توسط اپراتور و ثبت شناسه پیگیری و مستند معتبر مجاز است.</div>
-          {refunds.map((item) => <article key={item.id} className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          {refunds.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">بازپرداخت #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-sm text-gray-600">مبلغ: <strong>{number(item.amount)} تومان</strong> · درخواست مرجوعی #{number(item.return_request_id)}</p><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · پرداخت مبنا #{number(item.payment_id)}</p></div><Status status={item.status} label={refundLabels[item.status] || item.status} /></div>
             {item.provider_reference && <p className="mt-3 text-sm text-gray-700">شناسه پیگیری: <span dir="ltr" className="font-mono">{item.provider_reference}</span></p>}
-            {item.history?.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-pink-900">تاریخچه وضعیت‌ها ({number(item.history.length)})</summary><div className="mt-2 space-y-2 border-r-2 border-pink-100 pr-3">{item.history.map((entry, index) => <div key={index}><p>{refundLabels[entry.old_status] || '—'} ← {refundLabels[entry.new_status] || entry.new_status}</p><p className="text-xs text-gray-500">{date(entry.created_at)} · {entry.note}</p></div>)}</div></details>}
+            {item.history?.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-indigo-900">تاریخچه وضعیت‌ها ({number(item.history.length)})</summary><div className="mt-2 space-y-2 border-r-2 border-indigo-100 pr-3">{item.history.map((entry, index) => <div key={index}><p>{refundLabels[entry.old_status] || '—'} ← {refundLabels[entry.new_status] || entry.new_status}</p><p className="text-xs text-gray-500">{date(entry.created_at)} · {entry.note}</p></div>)}</div></details>}
             {!['succeeded', 'failed', 'rejected'].includes(item.status) && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
               <textarea rows={2} className={inputClass} value={notes[`refund-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`refund-${item.id}`]: event.target.value }))} placeholder="یادداشت اقدام" />
               {['approved', 'processing'].includes(item.status) && <>
@@ -251,11 +251,11 @@ export default function ReturnsRefundsAdminPage() {
         </section>}
 
         {activeTab === 'discrepancies' && <section className="space-y-3">
-          {discrepancies.map((item) => <article key={item.id} className="rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
+          {discrepancies.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">پرونده #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · وضعیت قبلی سفارش: {item.previous_order_status}</p></div><Status status={item.status} label={discrepancyLabels[item.status] || item.status} /></div>
             <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-gray-700">{item.reason}</p>
             {item.resolution && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">نتیجه: {item.resolution}</p>}
-            {item.status === 'open' && <div className="mt-4 space-y-2 border-t border-gray-100 pt-4"><textarea rows={2} className={inputClass} value={notes[`case-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`case-${item.id}`]: event.target.value }))} placeholder="شرح نتیجه رسیدگی؛ الزامی" /><button disabled={!!busy} onClick={() => resolveDiscrepancy(item)} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت نتیجه و رفع توقف سفارش</button></div>}
+            {item.status === 'open' && <div className="mt-4 space-y-2 border-t border-gray-100 pt-4"><textarea rows={2} className={inputClass} value={notes[`case-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`case-${item.id}`]: event.target.value }))} placeholder="شرح نتیجه رسیدگی؛ الزامی" /><button disabled={!!busy} onClick={() => resolveDiscrepancy(item)} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت نتیجه و رفع توقف سفارش</button></div>}
           </article>)}
           {!discrepancies.length && !errors.discrepancies && <Empty text="پرونده مغایرتی ثبت نشده است." />}
         </section>}
@@ -265,7 +265,7 @@ export default function ReturnsRefundsAdminPage() {
 }
 
 function Metric({ label, value }: { label: string; value: number }) {
-  return <div className="rounded-2xl border border-pink-100 bg-white p-4 shadow-sm"><p className="text-xs text-gray-500">{label}</p><p className="mt-2 text-3xl font-extrabold text-pink-950">{number(value)}</p></div>;
+  return <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-white p-4 shadow-sm"><p className="text-xs text-gray-500">{label}</p><p className="mt-2 text-3xl font-extrabold text-indigo-950">{number(value)}</p></div>;
 }
 function Status({ status, label }: { status: string; label: string }) {
   const color = status === 'succeeded' || status === 'resolved' || status === 'received' ? 'bg-emerald-50 text-emerald-800' : status === 'failed' || status === 'rejected' ? 'bg-red-50 text-red-700' : 'bg-amber-50 text-amber-800';
@@ -275,5 +275,5 @@ function Empty({ text }: { text: string }) {
   return <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center text-sm text-gray-500">{text}</div>;
 }
 function ActionButton({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label: string }) {
-  return <button disabled={disabled} onClick={onClick} className="rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{label}</button>;
+  return <button disabled={disabled} onClick={onClick} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{label}</button>;
 }
