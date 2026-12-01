@@ -35,6 +35,22 @@ const STATUS_LABELS: Record<string, string> = {
   rejected: 'ردشده',
   cancelled: 'لغوشده',
 };
+const TYPE_DESCRIPTIONS: Record<string, string> = {
+  inbound: 'ثبت موجودی کالایی که از قبل در فهرست کالاهای سایت تعریف شده و اکنون در انبار وجود دارد؛ این اقدام محصول جدیدی ایجاد نمی‌کند.',
+  outbound: 'ثبت خروج فیزیکی کالا یا فروش خارج از سفارش‌های آنلاین. خروج سفارش‌های آنلاین پس از پرداخت موفق به‌صورت خودکار ثبت می‌شود.',
+  purchase: 'ثبت خرید کالا از تأمین‌کننده؛ موجودی پس از تأیید افزایش می‌یابد و بهای خرید هر واحد برای هر ردیف الزامی است.',
+  return: 'ثبت کالایی که مشتری خریداری کرده و بازگردانده است؛ کالای برگشتی طبق روال مرجوعی در وضعیت قرنطینه نگهداری می‌شود.',
+  waste: 'خارج‌کردن کالای آسیب‌دیده، منقضی یا غیرقابل‌فروش از موجودی قابل فروش؛ سابقه ضایعات در گردش انبار حفظ می‌شود.',
+  adjustment: 'اصلاح اختلاف موجودی واقعی شمارش‌شده با موجودی سیستم، بدون ثبت خرید یا فروش. هر ردیف می‌تواند افزایشی یا کاهشی باشد.',
+};
+const TYPE_OPTIONAL_FIELDS: Record<string, string> = {
+  inbound: 'شماره مرجع، دلیل عملیات، توضیحات، شماره بچ، تاریخ انقضا و بهای واحد اختیاری‌اند.',
+  outbound: 'شماره مرجع، دلیل عملیات و توضیحات اختیاری‌اند. بچ هنگام تأیید با اولویت FEFO تخصیص داده می‌شود.',
+  purchase: 'شماره مرجع، دلیل عملیات، توضیحات، شماره بچ و تاریخ انقضا اختیاری‌اند؛ بهای واحد الزامی است.',
+  return: 'شماره مرجع، دلیل عملیات، توضیحات و بهای واحد اختیاری‌اند.',
+  waste: 'شماره مرجع، دلیل عملیات و توضیحات اختیاری‌اند. بچ هنگام تأیید با اولویت FEFO تخصیص داده می‌شود.',
+  adjustment: 'شماره مرجع و توضیحات اختیاری‌اند؛ ثبت دلیل عملیات الزامی است. جهت افزایش یا کاهش برای هر ردیف تعیین می‌شود.',
+};
 const TYPE_LABELS: Record<string, string> = {
   inbound: 'ورود کالا', outbound: 'خروج کالا', purchase: 'خرید',
   return: 'مرجوعی', waste: 'ضایعات', adjustment: 'اصلاح موجودی',
@@ -486,15 +502,22 @@ export default function InventoryDashboardPage() {
         )}
       </div>
 
-      {creating && <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-8" onClick={()=>setCreating(false)}><div role="dialog" aria-modal="true" aria-label="ایجاد سند انبار" className="my-4 w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7" onClick={e=>e.stopPropagation()}>
-        <div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-bold">ایجاد سند پیش‌نویس</h2><button onClick={()=>setCreating(false)} className="rounded-lg border px-3 py-2 text-sm">بستن</button></div>
+      {creating && <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:p-8" onClick={()=>{if(!saving)setCreating(false);}}><div role="dialog" aria-modal="true" aria-label="ایجاد سند انبار" className="my-4 w-full max-w-2xl rounded-2xl border border-pink-200 bg-[#FFF8FB] p-5 shadow-2xl sm:p-7" onClick={e=>e.stopPropagation()}>
+        <div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-xl font-bold text-pink-950">ایجاد سند پیش‌نویس</h2><button type="button" onClick={()=>setCreating(false)} disabled={saving} className="rounded-lg border border-pink-200 bg-pink-50 px-3 py-2 text-sm font-bold text-pink-900 transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-100 hover:shadow-sm active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 disabled:cursor-not-allowed disabled:opacity-50">بستن</button></div>
         <form onSubmit={createDocument} className="grid gap-4 sm:grid-cols-2">
           <Field label="شماره سند *"><input required maxLength={50} value={docForm.document_number} onChange={e=>setDocForm(p=>({...p,document_number:e.target.value}))} className={inputClass} /></Field>
-          <Field label="نوع سند"><select value={docForm.document_type} onChange={e=>setDocForm(p=>({...p,document_type:e.target.value}))} className={inputClass}>{Object.entries(TYPE_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></Field>
-          <Field label="شماره مرجع"><input value={docForm.reference} onChange={e=>setDocForm(p=>({...p,reference:e.target.value}))} className={inputClass} /></Field>
-          <Field label="دلیل عملیات"><input value={docForm.reason} onChange={e=>setDocForm(p=>({...p,reason:e.target.value}))} className={inputClass} /></Field>
-          <div className="sm:col-span-2"><Field label="توضیحات"><textarea value={docForm.notes} onChange={e=>setDocForm(p=>({...p,notes:e.target.value}))} className={inputClass} rows={3} /></Field></div>
-          <div className="sm:col-span-2 flex justify-end gap-2"><button type="button" onClick={()=>setCreating(false)} className="rounded-xl border px-4 py-2.5 text-sm">انصراف</button><button disabled={saving} className="rounded-xl bg-pink-800 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?'در حال ثبت...':'ایجاد پیش‌نویس'}</button></div>
+          <Field label="نوع سند *"><select value={docForm.document_type} onChange={e=>setDocForm(p=>({...p,document_type:e.target.value}))} className={inputClass}>{Object.entries(TYPE_LABELS).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></Field>
+          <div className="sm:col-span-2 rounded-xl border border-violet-200 bg-violet-100/80 p-4">
+            <h3 className="text-sm font-bold text-violet-950">{TYPE_LABELS[docForm.document_type] ?? 'نوع سند'}</h3>
+            <p className="mt-1 text-sm leading-7 text-violet-950">{TYPE_DESCRIPTIONS[docForm.document_type] ?? ''}</p>
+            <p className="mt-2 text-xs leading-6 text-violet-900"><strong>فیلدهای اختیاری:</strong> {TYPE_OPTIONAL_FIELDS[docForm.document_type] ?? ''}</p>
+            {docForm.document_type === 'purchase' && <p className="mt-2 text-xs font-bold text-rose-800">توجه: بهای واحد در زمان افزودن هر ردیف کالا الزامی خواهد بود.</p>}
+            {docForm.document_type === 'adjustment' && <p className="mt-2 text-xs font-bold text-rose-800">توجه: برای اصلاح موجودی، دلیل عملیات الزامی است و جهت هر ردیف جداگانه تعیین می‌شود.</p>}
+          </div>
+          <Field label="شماره مرجع / فاکتور تأمین‌کننده (اختیاری)"><input value={docForm.reference} onChange={e=>setDocForm(p=>({...p,reference:e.target.value}))} className={inputClass} /></Field>
+          <Field label={docForm.document_type === 'adjustment' ? 'دلیل عملیات *' : 'دلیل عملیات (اختیاری)'}><input required={docForm.document_type === 'adjustment'} value={docForm.reason} onChange={e=>setDocForm(p=>({...p,reason:e.target.value}))} placeholder={docForm.document_type === 'inbound' ? 'مثلاً ثبت موجودی اولیه انبار' : docForm.document_type === 'purchase' ? 'مثلاً خرید از تأمین‌کننده' : docForm.document_type === 'return' ? 'مثلاً مرجوعی مشتری' : docForm.document_type === 'outbound' ? 'مثلاً خروج فیزیکی کالا' : docForm.document_type === 'waste' ? 'مثلاً کالای آسیب‌دیده یا منقضی' : 'مثلاً اصلاح پس از شمارش دوره‌ای'} className={inputClass} /></Field>
+          <div className="sm:col-span-2"><Field label="توضیحات تکمیلی (اختیاری)"><textarea value={docForm.notes} onChange={e=>setDocForm(p=>({...p,notes:e.target.value}))} className={inputClass} rows={3} /></Field></div>
+          <div className="sm:col-span-2 flex flex-wrap justify-end gap-2 border-t border-pink-100 pt-4"><button type="button" onClick={()=>setCreating(false)} disabled={saving} className="rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 transition-all hover:-translate-y-0.5 hover:border-gray-400 hover:bg-gray-50 hover:shadow-sm active:translate-y-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 disabled:cursor-not-allowed disabled:opacity-50">انصراف</button><button type="submit" disabled={saving || !docForm.document_number.trim() || (docForm.document_type === 'adjustment' && !docForm.reason.trim())} className="rounded-xl border border-pink-900 bg-pink-800 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-950 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{saving?'در حال ثبت...':'ایجاد پیش‌نویس'}</button></div>
         </form>
       </div></div>}
 
