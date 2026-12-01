@@ -23,7 +23,7 @@ MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ROWS = 5000
 MAX_XLSX_UNCOMPRESSED_SIZE = 20 * 1024 * 1024
 MAX_XLSX_ENTRIES = 1000
-REQUIRED_COLUMNS = {"sku", "quantity"}
+REQUIRED_COLUMNS = {"sku", "quantity", "unit_cost"}
 
 
 def _text(value):
