@@ -147,8 +147,8 @@ export default function InventoryImportPage() {
           <button type="submit" disabled={busy || !file || !documentNumber.trim()} aria-busy={busy} className="group w-full rounded-xl border border-pink-900 bg-pink-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-950 hover:bg-pink-900 hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm"><span className="inline-flex items-center justify-center gap-2">{busy ? 'در حال اعتبارسنجی و ثبت پیش‌نویس...' : 'اعتبارسنجی و ایجاد سند پیش‌نویس'}</span></button>
         </form>
 
-        <section className="space-y-4 rounded-3xl border border-[#D8C6E8] bg-[#E8DFF1] p-4 shadow-sm md:p-5">
-          <div className="rounded-2xl border border-[#D4BFE5] bg-[#DCD0EA] p-5">
+        <section className="space-y-4 rounded-3xl border border-[#CDBBDF] bg-[#D9CBE8] p-4 shadow-sm md:p-5">
+          <div className="rounded-2xl border border-[#CDB5E1] bg-[#E2D5EF] p-5">
             <p className="text-xs font-bold tracking-wide text-violet-700">راهنمای اقدام انتخاب‌شده</p>
             <h2 className="mt-1 text-lg font-bold text-violet-950">{selectedType.label}</h2>
             <p className="mt-2 text-sm leading-7 text-violet-950">
@@ -166,7 +166,7 @@ export default function InventoryImportPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#DCCDE9] bg-[#E9E0F1] p-5">
+          <div className="rounded-2xl border border-[#D8C4E5] bg-[#EDE3F3] p-5">
             <h3 className="font-bold text-pink-950">۱. سربرگ‌های الزامی فایل</h3>
             <p className="mt-1 text-xs leading-6 text-pink-900">این ستون‌ها باید در ردیف اول فایل وجود داشته باشند. نام انگلیسی آن‌ها را دقیقاً مطابق نمونه وارد کنید.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -182,7 +182,7 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#DCCDE9] bg-[#E9E0F1] p-5">
+          <div className="rounded-2xl border border-[#E6C9D9] bg-[#F0E1E9] p-5">
             <h3 className="font-bold text-[#633D4B]">۲. سربرگ‌های اختیاری فایل</h3>
             <p className="mt-1 text-xs leading-6 text-[#805567]">در صورت نیاز این ستون‌ها را به فایل اضافه کنید؛ خالی‌گذاشتن آن‌ها مانع ثبت فایل نیست، مگر توضیح اختصاصی هر ستون خلاف آن را مشخص کند.</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -198,7 +198,7 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#D8CBE5] bg-[#E5DCEB] p-5">
+          <div className="rounded-2xl border border-[#C8D1E5] bg-[#DFE4F0] p-5">
             <h3 className="font-bold text-[#624B4B]">۳. توضیحات کلی فایل</h3>
             <ul className="list-disc space-y-1.5 pr-5 text-sm leading-7 text-amber-950">
               <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
@@ -211,7 +211,7 @@ export default function InventoryImportPage() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#DCCDE9] bg-[#E9E0F1] p-5">
+          <div className="rounded-2xl border border-[#D8CFB9] bg-[#EAE4D5] p-5">
             <h3 className="font-bold text-gray-900">۴. ساختار سربرگ فایل</h3>
             <p className="mt-1 text-xs leading-6 text-gray-600">ردیف زیر را می‌توانید به‌عنوان سربرگ در فایل Excel یا CSV کپی کنید. ستون‌های اختیاری را در صورت نیاز نگه دارید یا حذف کنید.</p>
             <div className="mt-3 overflow-x-auto rounded-xl border border-[#D4C4E4] bg-[#DED2E9] p-3">
