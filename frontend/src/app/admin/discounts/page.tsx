@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { formatPersianDateTime, jalaliDateTimeToIso, toJalaliDateTimeInput } from '@/lib/dates';
 import {
   createDiscountCampaign,
   fetchDiscountCampaigns,
@@ -37,19 +38,14 @@ type CampaignForm = {
   is_active: boolean;
 };
 
-function localDateValue(date: Date) {
-  const adjusted = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-  return adjusted.toISOString().slice(0, 16);
-}
-
 function emptyForm(now?: Date): CampaignForm {
   const start = now;
   const end = start ? new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
   return {
     name: '', code: '', scope: 'product', product: '', category: '', brand: '',
     discount_type: 'percent', value: '10', maximum_discount_amount: '',
-    minimum_order_amount: '0', starts_at: start ? localDateValue(start) : '',
-    ends_at: end ? localDateValue(end) : '', priority: '100', is_stackable: false,
+    minimum_order_amount: '0', starts_at: start ? toJalaliDateTimeInput(start) : '',
+    ends_at: end ? toJalaliDateTimeInput(end) : '', priority: '100', is_stackable: false,
     first_purchase_only: false, max_uses: '', per_user_limit: '', is_active: true,
   };
 }
@@ -61,8 +57,8 @@ function formFromCampaign(item: DiscountCampaign): CampaignForm {
     brand: item.brand?.toString() ?? '', discount_type: item.discount_type,
     value: String(item.value), maximum_discount_amount: item.maximum_discount_amount ?? '',
     minimum_order_amount: String(item.minimum_order_amount),
-    starts_at: localDateValue(new Date(item.starts_at)),
-    ends_at: localDateValue(new Date(item.ends_at)), priority: String(item.priority),
+    starts_at: toJalaliDateTimeInput(item.starts_at),
+    ends_at: toJalaliDateTimeInput(item.ends_at), priority: String(item.priority),
     is_stackable: item.is_stackable, first_purchase_only: item.first_purchase_only,
     max_uses: item.max_uses?.toString() ?? '',
     per_user_limit: item.per_user_limit?.toString() ?? '', is_active: item.is_active,
@@ -81,8 +77,8 @@ function makePayload(form: CampaignForm): DiscountCampaignPayload {
     value: form.value,
     maximum_discount_amount: form.maximum_discount_amount || null,
     minimum_order_amount: form.minimum_order_amount || '0',
-    starts_at: new Date(form.starts_at).toISOString(),
-    ends_at: new Date(form.ends_at).toISOString(),
+    starts_at: jalaliDateTimeToIso(form.starts_at) ?? '',
+    ends_at: jalaliDateTimeToIso(form.ends_at) ?? '',
     priority: Number(form.priority || 100),
     is_stackable: form.is_stackable,
     first_purchase_only: form.first_purchase_only,
@@ -140,7 +136,9 @@ export default function DiscountsAdminPage() {
       setError('برای دامنه انتخاب‌شده، شناسه هدف الزامی است.');
       return;
     }
-    if (!form.starts_at || !form.ends_at || new Date(form.ends_at) <= new Date(form.starts_at)) {
+    const startsAt = jalaliDateTimeToIso(form.starts_at);
+    const endsAt = jalaliDateTimeToIso(form.ends_at);
+    if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) {
       setError('زمان پایان باید بعد از زمان شروع باشد.');
       return;
     }
@@ -238,8 +236,8 @@ export default function DiscountsAdminPage() {
             <label className="space-y-1 text-sm font-medium">حداقل مبلغ کالاها (تومان)<input type="number" min="0" className={inputClass} value={form.minimum_order_amount} onChange={(e) => change('minimum_order_amount', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">سقف مبلغ تخفیف (اختیاری)<input type="number" min="1" className={inputClass} value={form.maximum_discount_amount} onChange={(e) => change('maximum_discount_amount', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">اولویت (عدد بیشتر = اولویت بالاتر)<input type="number" min="0" className={inputClass} value={form.priority} onChange={(e) => change('priority', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">شروع کمپین<input required type="datetime-local" className={inputClass} value={form.starts_at} onChange={(e) => change('starts_at', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">پایان کمپین<input required type="datetime-local" className={inputClass} value={form.ends_at} onChange={(e) => change('ends_at', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">شروع کمپین<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۰۹/۱۰ ۱۴:۳۰" className={inputClass} value={form.starts_at} onChange={(e) => change('starts_at', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">پایان کمپین<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۱۰/۱۰ ۲۳:۵۹" className={inputClass} value={form.ends_at} onChange={(e) => change('ends_at', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">حداکثر استفاده کل<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.max_uses} onChange={(e) => change('max_uses', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">حداکثر استفاده هر مشتری<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.per_user_limit} onChange={(e) => change('per_user_limit', e.target.value)} /></label>
           </div>
@@ -266,7 +264,7 @@ export default function DiscountsAdminPage() {
                   <td className="p-2"><div className="font-bold">{item.name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{item.code || 'خودکار'}</div></td>
                   <td className="p-2">{({ product: 'محصول', category: 'دسته', brand: 'برند', cart: 'سبد خرید' })[item.scope]}</td>
                   <td className="p-2">{item.discount_type === 'percent' ? `${number(item.value)}٪` : `${number(item.value)} تومان`}</td>
-                  <td className="p-2 whitespace-nowrap">{new Date(item.starts_at).toLocaleString('fa-IR')}<br />تا {new Date(item.ends_at).toLocaleString('fa-IR')}</td>
+                  <td className="p-2 whitespace-nowrap">{formatPersianDateTime(item.starts_at)}<br />تا {formatPersianDateTime(item.ends_at)}</td>
                   <td className="p-2">{number(item.usage_count)}{item.max_uses ? ` / ${number(item.max_uses)}` : ' / نامحدود'}</td>
                   <td className="p-2">{item.is_active ? 'فعال' : 'غیرفعال'}</td>
                   <td className="p-2"><div className="flex gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-pink-200 px-3 py-1.5 font-bold text-pink-900">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-gray-200 px-3 py-1.5 text-gray-700 disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
