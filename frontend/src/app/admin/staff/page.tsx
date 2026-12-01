@@ -74,8 +74,8 @@ export default function StaffManagementPage() {
     return data as T;
   }, [token]);
 
-  const load = useCallback(async (preserveDrafts = false) => {
-    if (!token) return;
+  const load = useCallback(async (preserveDrafts = false): Promise<boolean> => {
+    if (!token) return false;
     setLoading(true);
     setError('');
     try {
@@ -92,8 +92,10 @@ export default function StaffManagementPage() {
         row.id,
         (preserveDrafts && prev[row.id] ? prev[row.id] : (row.roles.length === 1 ? row.roles[0] : 'مشتری')) as Role,
       ])));
+      return true;
     } catch (err) {
       setError(getRequestErrorMessage(err, 'دریافت اطلاعات کارکنان ناموفق بود.'));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -161,7 +163,6 @@ export default function StaffManagementPage() {
             <h1 className="text-3xl font-bold text-pink-950">کارکنان و نقش‌ها</h1>
             <p className="mt-2 text-sm text-slate-600">تخصیص یکی از هفت نقش استاندارد و مشاهده سوابق تغییر نقش</p>
           </div>
-          <a href="/admin/inventory" className={buttonClass + ' transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-sm active:translate-y-0 active:scale-[0.98]'}>داشبورد انبار</a>
         </header>
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
@@ -172,7 +173,7 @@ export default function StaffManagementPage() {
               <h2 className="text-xl font-bold text-slate-900">فهرست حساب‌ها</h2>
               <p className="mt-1 text-sm text-slate-600">{error ? 'تعداد حساب‌ها به دلیل خطای دریافت مشخص نیست.' : <>تعداد کل: {number(count)} · نمایش ۲۵ حساب در هر صفحه</>}</p>
             </div>
-            <button type="button" className={buttonClass} onClick={() => void load()} disabled={loading}>به‌روزرسانی</button>
+            <button type="button" className={buttonClass + ' transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-sm active:translate-y-0 active:scale-[0.98]'} onClick={async () => { const refreshed = await load(true); if (refreshed) showToast('اطلاعات کارکنان با موفقیت به‌روزرسانی شد.'); }} disabled={loading}>{loading ? 'در حال دریافت...' : 'به‌روزرسانی'}</button>
           </div>
           <form onSubmit={submitSearch} className="mb-4 flex flex-col gap-2 sm:flex-row">
             <input className={inputClass} value={search} onChange={event => setSearch(event.target.value)} placeholder="جست‌وجو با نام، نام خانوادگی یا شماره موبایل" />
