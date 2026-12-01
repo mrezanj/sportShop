@@ -180,6 +180,9 @@ export default function Header({ categories }: { categories: Category[] }) {
             ) : (
               <Link
                 href="/login"
+                onClick={(event) => {
+                  if (pathname === '/login') event.preventDefault();
+                }}
                 className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-[#F0AFC8] sm:inline-flex"
               >
                 ورود / ثبت‌نام
@@ -524,7 +527,10 @@ export default function Header({ categories }: { categories: Category[] }) {
               ) : (
                 <Link
                   href="/login"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(event) => {
+                    setMenuOpen(false);
+                    if (pathname === '/login') event.preventDefault();
+                  }}
                   className="block rounded-lg bg-slate-800 py-3 text-center text-sm font-bold text-white transition-colors hover:bg-slate-700"
                 >
                   ورود / ثبت‌نام
