@@ -1,12 +1,36 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
+import { cancelOrder } from '@/lib/api';
 
 function FailedContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get('order') || '';
+  const router = useRouter();
+  const { token } = useAuth();
+  const { refreshCart } = useCart();
+  const [cancelling, setCancelling] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleCancelOrder = async () => {
+    if (!token || !orderNumber) return;
+    if (!window.confirm('با لغو سفارش، رزرو موجودی آزاد می‌شود. آیا مطمئن هستید؟')) return;
+    setCancelling(true);
+    setError(null);
+    try {
+      await cancelOrder(orderNumber, token);
+      await refreshCart();
+      router.replace('/cart');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'لغو سفارش انجام نشد.');
+      setCancelling(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center px-4 py-12" dir="rtl">
@@ -17,7 +41,7 @@ function FailedContent() {
         </h1>
         <p className="text-gray-600 mb-6">
           پرداخت شما لغو شد یا ناموفق بود. سفارش شما همچنان در وضعیت
-          «در انتظار پرداخت» باقی مانده است. می‌توانید دوباره تلاش کنید.
+          «در انتظار پرداخت» باقی مانده است. می‌توانید دوباره تلاش کنید یا سفارش را لغو کنید.
         </p>
 
         {orderNumber && (
@@ -29,6 +53,8 @@ function FailedContent() {
           </div>
         )}
 
+        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+
         <div className="space-y-3">
           {orderNumber && (
             <Link
@@ -37,6 +63,16 @@ function FailedContent() {
             >
               تلاش مجدد برای پرداخت
             </Link>
+          )}
+          {orderNumber && (
+            <button
+              type="button"
+              onClick={handleCancelOrder}
+              disabled={cancelling}
+              className="block w-full border border-pink-300 text-pink-800 hover:bg-pink-50 disabled:opacity-50 font-medium py-3 rounded-lg transition-colors"
+            >
+              {cancelling ? 'در حال لغو سفارش...' : 'لغو سفارش و بازگشت به سبد خرید'}
+            </button>
           )}
           <Link
             href="/account"
