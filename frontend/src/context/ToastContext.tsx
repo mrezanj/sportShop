@@ -3,15 +3,21 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 type ToastTone = 'success' | 'error' | 'info';
-type ToastMessage = { id: number; message: string; tone: ToastTone };
+type ToastMessage = { id: number; message: string; tone: ToastTone; leaving?: boolean };
 type ToastApi = { showToast: (message: string, tone?: ToastTone) => void; dismissToast: (id: number) => void };
 
 const ToastContext = createContext<ToastApi | null>(null);
 
 function ToastCard({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: number) => void }) {
+  const [leaving, setLeaving] = useState(false);
+
   useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(toast.id), 5000);
-    return () => window.clearTimeout(timer);
+    const fadeTimer = window.setTimeout(() => setLeaving(true), 4400);
+    const removeTimer = window.setTimeout(() => onDismiss(toast.id), 5000);
+    return () => {
+      window.clearTimeout(fadeTimer);
+      window.clearTimeout(removeTimer);
+    };
   }, [toast.id, onDismiss]);
 
   const tones: Record<ToastTone, string> = {
@@ -21,7 +27,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastMessage; onDismiss: (id: 
   };
 
   return (
-    <div role={toast.tone === 'error' ? 'alert' : 'status'} className={`pointer-events-auto flex w-full items-start gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur transition-all animate-in slide-in-from-top-2 ${tones[toast.tone]}`}>
+    <div role={toast.tone === 'error' ? 'alert' : 'status'} className={`pointer-events-auto flex w-full items-start gap-3 rounded-2xl border px-4 py-3 shadow-xl backdrop-blur transition-all duration-600 ease-in-out ${leaving ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100 animate-in slide-in-from-top-2'} ${tones[toast.tone]}`}>
       <span aria-hidden="true" className="mt-0.5 text-lg">{toast.tone === 'success' ? '✓' : toast.tone === 'error' ? '!' : '•'}</span>
       <p className="min-w-0 flex-1 text-sm font-semibold leading-6">{toast.message}</p>
       <button type="button" onClick={() => onDismiss(toast.id)} aria-label="بستن اعلان" className="rounded-lg px-2 py-1 text-lg leading-none opacity-60 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400">×</button>
