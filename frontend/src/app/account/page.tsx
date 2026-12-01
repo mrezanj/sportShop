@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import {
+  cancelOrder,
   fetchMyOrders,
   fetchProfile,
   updateProfile,
@@ -107,6 +108,9 @@ export default function AccountPage() {
 
   const [orders, setOrders] =
     useState<PaginatedResponse<OrderDetail> | null>(null);
+  const [cancellingOrder, setCancellingOrder] = useState<string | null>(null);
+  const [orderActionNotice, setOrderActionNotice] = useState<string | null>(null);
+  const [orderActionError, setOrderActionError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,6 +129,23 @@ export default function AccountPage() {
       router.push('/login?returnTo=/account');
     }
   }, [authLoading, isAuthenticated, router]);
+
+  const handleCancelOrder = async (orderNumber: string) => {
+    if (!token || cancellingOrder) return;
+    if (!window.confirm(`آیا از لغو سفارش ${orderNumber} و آزادسازی موجودی رزروشده مطمئن هستید؟`)) return;
+    setCancellingOrder(orderNumber);
+    setOrderActionError(null);
+    setOrderActionNotice(null);
+    try {
+      await cancelOrder(orderNumber, token);
+      setOrders(await fetchMyOrders(token));
+      setOrderActionNotice(`سفارش ${orderNumber} با موفقیت لغو شد و موجودی رزروشده آزاد شد.`);
+    } catch (err) {
+      setOrderActionError(err instanceof Error ? err.message : 'لغو سفارش انجام نشد.');
+    } finally {
+      setCancellingOrder(null);
+    }
+  };
 
   const handleProfileSave = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -343,6 +364,8 @@ export default function AccountPage() {
               {error}
             </div>
           )}
+          {orderActionNotice && <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{orderActionNotice}</div>}
+          {orderActionError && <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{orderActionError}</div>}
 
           {!orders || orders.results.length === 0 ? (
             <div className="text-center py-16 rounded-xl border border-dashed border-rose-200 bg-white">
@@ -362,11 +385,14 @@ export default function AccountPage() {
           ) : (
             <div className="space-y-3">
               {orders.results.map((order) => (
-                <Link
+                <div
                   key={order.id}
-                  href={`/account/orders/${order.order_number}`}
-                  className="block rounded-xl border border-rose-200 bg-white p-4 shadow-sm hover:border-pink-400 hover:shadow-md transition-all"
+                  className="rounded-xl border border-rose-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:shadow-md"
                 >
+                  <Link
+                    href={`/account/orders/${order.order_number}`}
+                    className="block rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-pink-400"
+                  >
                   <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                     <div>
                       <p className="text-xs text-gray-500">شماره سفارش</p>
@@ -408,7 +434,20 @@ export default function AccountPage() {
                       کد رهگیری: <span dir="ltr">{order.tracking_code}</span>
                     </div>
                   )}
-                </Link>
+                  </Link>
+                  {order.status === 'pending' && (
+                    <div className="mt-3 flex justify-end border-t border-rose-100 pt-3">
+                      <button
+                        type="button"
+                        disabled={!!cancellingOrder}
+                        onClick={() => void handleCancelOrder(order.order_number)}
+                        className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 transition-all hover:border-red-300 hover:bg-red-100 hover:text-red-800 hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {cancellingOrder === order.order_number ? 'در حال لغو سفارش...' : 'لغو سفارش'}
+                      </button>
+                    </div>
+                  )}
+                </div>
               ))}
             </div>
           )}
