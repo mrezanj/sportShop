@@ -1,6 +1,30 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+export function getApiErrorMessage(value: unknown, fallback: string): string {
+  const messages: string[] = [];
+  const visit = (item: unknown) => {
+    if (typeof item === 'string') {
+      const message = item.trim();
+      if (message) messages.push(message);
+      return;
+    }
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+      return;
+    }
+    if (item && typeof item === 'object') {
+      const record = item as Record<string, unknown>;
+      const preferred = ['detail', 'message', 'error', 'non_field_errors', 'file', 'mobile', 'code', 'sku', 'items'];
+      const keys = [...preferred.filter(key => key in record), ...Object.keys(record).filter(key => !preferred.includes(key))];
+      keys.forEach(key => visit(record[key]));
+    }
+  };
+  visit(value);
+  const message = [...new Set(messages)].join('، ');
+  return message.length > 1 ? message : fallback;
+}
+
 export interface Brand {
   id: number;
   name: string;
@@ -185,11 +209,7 @@ export async function requestOTP(
       : typeof data?.mobile === 'string'
         ? data.mobile
         : undefined;
-    const msg = String(
-      mobileError ||
-      data?.detail ||
-      'خطا در ارسال کد. لطفاً دوباره تلاش کنید.'
-    );
+    const msg = getApiErrorMessage(data, 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.');
     const retryAfterHeader = Number(res.headers.get('Retry-After'));
     const retryMatch = msg.match(/(?:در|تا|after|in)\s*(\d+)\s*(?:ثانیه|second)/i)
       || msg.match(/(\d+)\s*(?:ثانیه|second)/i);
@@ -219,7 +239,7 @@ export async function verifyOTP(
       : typeof data?.code === 'string'
         ? data.code
         : undefined;
-    const msg = codeError || data?.detail || 'کد وارد شده صحیح نیست.';
+    const msg = getApiErrorMessage(data, 'کد وارد شده صحیح نیست.');
     throw new Error(String(msg));
   }
   return data;
@@ -250,7 +270,7 @@ export async function fetchProfile(token: string): Promise<UserProfile> {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data?.detail || 'خطا در دریافت اطلاعات پروفایل.');
+    throw new Error(getApiErrorMessage(data, 'خطا در دریافت اطلاعات پروفایل.'));
   }
 
   return data;
@@ -272,11 +292,7 @@ export async function updateProfile(
   const data = await res.json();
 
   if (!res.ok) {
-    const message =
-      data?.birth_date?.[0] ||
-      data?.detail ||
-      'خطا در به‌روزرسانی پروفایل.';
-    throw new Error(message);
+    throw new Error(getApiErrorMessage(data, 'خطا در به‌روزرسانی پروفایل.'));
   }
 
   return data;
@@ -842,11 +858,7 @@ async function inventoryRequest<T>(path: string, token: string, init?: RequestIn
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message =
-      data?.detail ||
-      (typeof data === 'object' ? Object.values(data).flat().find((v) => typeof v === 'string') : null) ||
-      'خطا در دریافت اطلاعات انبار.';
-    throw new Error(String(message));
+    throw new Error(getApiErrorMessage(data, 'خطا در دریافت اطلاعات انبار.'));
   }
   return data as T;
 }
@@ -1004,7 +1016,7 @@ export async function bulkUpdateProductPrices(
     body: JSON.stringify(payload),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.detail || data?.sku || data?.items || 'به‌روزرسانی قیمت انجام نشد.');
+  if (!res.ok) throw new Error(getApiErrorMessage(data, 'به‌روزرسانی قیمت انجام نشد.'));
   return data;
 }
 
@@ -1022,7 +1034,7 @@ export async function importProductPrices(
     body: form,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.detail || data?.file || data?.sku || 'ورود قیمت انجام نشد.');
+  if (!res.ok) throw new Error(getApiErrorMessage(data, 'ورود قیمت انجام نشد.'));
   return data;
 }
 
@@ -1092,16 +1104,7 @@ async function discountApiRequest<T>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const firstFieldError = data && typeof data === 'object'
-      ? Object.values(data as Record<string, unknown>)
-          .flatMap((value) => Array.isArray(value) ? value : [value])
-          .find((value) => typeof value === 'string')
-      : undefined;
-    const message =
-      data?.detail ||
-      (typeof firstFieldError === 'string' ? firstFieldError : undefined) ||
-      'عملیات مدیریت تخفیف انجام نشد.';
-    throw new Error(message);
+    throw new Error(getApiErrorMessage(data, 'عملیات مدیریت تخفیف انجام نشد.'));
   }
   return data as T;
 }
