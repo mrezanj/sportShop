@@ -161,8 +161,7 @@ export default function InventoryImportPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#D8C4E5] bg-[#EDE3F3] p-5">
-            <h3 className="font-bold text-pink-950">۱. سربرگ‌های الزامی فایل</h3>
+          <details className="rounded-2xl border border-[#D8C4E5] bg-[#EDE3F3] p-5"><summary className="cursor-pointer font-bold text-pink-950">۱. سربرگ‌های الزامی فایل</summary><div className="pt-4">
             <p className="mt-1 text-xs leading-6 text-pink-900">این ستون‌ها باید در ردیف اول فایل وجود داشته باشند. نام انگلیسی آن‌ها را دقیقاً مطابق نمونه وارد کنید.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {["sku", "quantity", ...(isAdjustment ? ["direction"] : []), ...(documentType === "purchase" ? ["unit_cost"] : [])].map(name => (
@@ -175,10 +174,9 @@ export default function InventoryImportPage() {
               {isAdjustment && <li><strong>direction:</strong> جهت اصلاح در همان ردیف؛ مقدار <code dir="ltr">inbound</code> برای افزایش و <code dir="ltr">outbound</code> برای کاهش موجودی.</li>}
               {documentType === "purchase" && <li><strong>unit_cost:</strong> بهای خرید هر واحد به تومان؛ در سند خرید الزامی و باید عددی بزرگ‌تر از صفر باشد.</li>}
             </ul>
-          </div>
+          </div></details>
 
-          <div className="rounded-2xl border border-[#E6C9D9] bg-[#F0E1E9] p-5">
-            <h3 className="font-bold text-[#633D4B]">۲. سربرگ‌های اختیاری فایل</h3>
+          <details className="rounded-2xl border border-[#E6C9D9] bg-[#F0E1E9] p-5"><summary className="cursor-pointer font-bold text-[#633D4B]">۲. سربرگ‌های اختیاری فایل</summary><div className="pt-4">
             <p className="mt-1 text-xs leading-6 text-[#805567]">در صورت نیاز این ستون‌ها را به فایل اضافه کنید؛ خالی‌گذاشتن آن‌ها مانع ثبت فایل نیست، مگر توضیح اختصاصی هر ستون خلاف آن را مشخص کند.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(inbound || isAdjustment ? ["batch_number", "expiration_date"] : []).concat(documentType !== "purchase" ? ["unit_cost"] : []).concat(["reason"]).map(name => (
@@ -191,10 +189,9 @@ export default function InventoryImportPage() {
               {documentType !== "purchase" && <li><strong>unit_cost:</strong> بهای هر واحد به تومان؛ در ورود کالا، مرجوعی، خروج، ضایعات و اصلاح موجودی اختیاری است.</li>}
               <li><strong>reason:</strong> توضیح اختصاصی همان ردیف؛ اختیاری است. دلیل اصلی سند را می‌توانید در بخش مشخصات سند وارد یا ویرایش کنید.</li>
             </ul>
-          </div>
+          </div></details>
 
-          <div className="rounded-2xl border border-[#C8D1E5] bg-[#DFE4F0] p-5">
-            <h3 className="font-bold text-[#624B4B]">۳. توضیحات کلی فایل</h3>
+          <details className="rounded-2xl border border-[#C8D1E5] bg-[#DFE4F0] p-5"><summary className="cursor-pointer font-bold text-[#624B4B]">۳. توضیحات کلی فایل</summary><div className="pt-4">
             <ul className="list-disc space-y-1.5 pr-5 text-sm leading-7 text-amber-950">
               <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
               <li>در فایل XLSX فقط برگه فعال خوانده می‌شود؛ فایل CSV باید با کدگذاری UTF-8 ذخیره شده باشد.</li>
@@ -204,10 +201,9 @@ export default function InventoryImportPage() {
               <li>شماره مرجع / فاکتور تأمین‌کننده اختیاری است. دلیل عملیات در مشخصات سند وارد می‌شود و برای اصلاح موجودی الزامی است.</li>
               <li>پس از اعتبارسنجی، یک سند پیش‌نویس ایجاد می‌شود؛ موجودی تنها پس از طی مراحل بررسی و تأیید نهایی تغییر می‌کند.</li>
             </ul>
-          </div>
+          </div></details>
 
-          <div className="rounded-2xl border border-[#D8CFB9] bg-[#EAE4D5] p-5">
-            <h3 className="font-bold text-gray-900">۴. ساختار سربرگ فایل</h3>
+          <details className="rounded-2xl border border-[#D8CFB9] bg-[#EAE4D5] p-5"><summary className="cursor-pointer font-bold text-gray-900">۴. ساختار سربرگ فایل</summary><div className="pt-4">
             <p className="mt-1 text-xs leading-6 text-gray-600">ردیف زیر را می‌توانید به‌عنوان سربرگ در فایل Excel یا CSV کپی کنید. ستون‌های اختیاری را در صورت نیاز نگه دارید یا حذف کنید.</p>
             <div className="mt-3 overflow-x-auto rounded-xl border border-[#B7AA90] bg-[#C9BFA9] p-3 shadow-inner">
               <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-[#3F382D] selection:bg-amber-200">
@@ -218,7 +214,7 @@ export default function InventoryImportPage() {
                     : "sku,quantity,reason"}
               </code>
             </div>
-          </div>
+          </div></details>
         </section>
       </div>
     </main>
