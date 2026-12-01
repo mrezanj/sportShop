@@ -214,8 +214,8 @@ export default function InventoryImportPage() {
           <div className="rounded-2xl border border-[#D8CFB9] bg-[#EAE4D5] p-5">
             <h3 className="font-bold text-gray-900">۴. ساختار سربرگ فایل</h3>
             <p className="mt-1 text-xs leading-6 text-gray-600">ردیف زیر را می‌توانید به‌عنوان سربرگ در فایل Excel یا CSV کپی کنید. ستون‌های اختیاری را در صورت نیاز نگه دارید یا حذف کنید.</p>
-            <div className="mt-3 overflow-x-auto rounded-xl border border-[#A87998] bg-[#B98DAA] p-3 shadow-inner">
-              <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-white selection:bg-pink-200">
+            <div className="mt-3 overflow-x-auto rounded-xl border border-[#B7AA90] bg-[#C9BFA9] p-3 shadow-inner">
+              <code dir="ltr" className="block min-w-max whitespace-nowrap text-sm font-bold leading-7 text-[#3F382D] selection:bg-amber-200">
                 {isAdjustment
                   ? "sku,quantity,direction,batch_number,expiration_date,unit_cost,reason"
                   : inbound
