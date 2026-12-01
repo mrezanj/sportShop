@@ -53,6 +53,30 @@ const movementBadgeClass = (type: string) => {
   return tones[type] ?? 'bg-slate-200 text-slate-700 ring-slate-300';
 };
 const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-pink-500';
+type SortDirection = 'asc' | 'desc' | null;
+type SortState = { key: string; direction: SortDirection };
+function cycleSort(current: SortState, key: string): SortState {
+  if (current.key !== key || current.direction === null) return { key, direction: 'asc' };
+  if (current.direction === 'asc') return { key, direction: 'desc' };
+  return { key, direction: null };
+}
+function sortRows<T>(rows: T[], sort: SortState, getValue: (row: T, key: string) => string | number) {
+  if (!sort.direction) return rows;
+  return rows.map((row, index) => ({ row, index, value: getValue(row, sort.key) }))
+    .sort((a, b) => {
+      const result = typeof a.value === 'string' && typeof b.value === 'string'
+        ? a.value.localeCompare(b.value, 'fa') : Number(a.value) - Number(b.value);
+      return (sort.direction === 'asc' ? result : -result) || a.index - b.index;
+    }).map(item => item.row);
+}
+function SortableHeader({ label, active, direction, onClick }: {
+  label: string; active: boolean; direction: SortDirection; onClick: () => void;
+}) {
+  return <button type="button" onClick={onClick} className="inline-flex items-center justify-center gap-1 rounded-md px-1 py-1 text-inherit transition-colors hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500" aria-label={`مرتب‌سازی بر اساس ${label}`}>
+    <span>{label}</span><span aria-hidden="true" className={`text-xs ${active && direction ? 'font-extrabold opacity-100' : 'opacity-45'}`}>{!active || !direction ? '↕' : direction === 'asc' ? '↑' : '↓'}</span>
+  </button>;
+}
+
 
 function PersonEntry({ label, name, role }: { label: string; name: string | null; role: string | null }) {
   const isDocumentCreator = label === 'ثبت‌کننده سند';
@@ -76,6 +100,8 @@ export default function InventoryReportsPage() {
   const [movementData, setMovementData] = useState<{count:number;results:InventoryMovementReportRow[];next:string|null;previous:string|null} | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [batchSort, setBatchSort] = useState<SortState>({ key: 'expiration_date', direction: null });
+  const [movementSort, setMovementSort] = useState<SortState>({ key: 'created_at', direction: null });
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -117,6 +143,31 @@ export default function InventoryReportsPage() {
   const currentCount = tab === 'batches' ? batchData?.count ?? 0 : movementData?.count ?? 0;
   const hasPrevious = tab === 'batches' ? !!batchData?.previous : !!movementData?.previous;
   const hasNext = tab === 'batches' ? !!batchData?.next : !!movementData?.next;
+  const sortedBatches = sortRows(batchData?.results ?? [], batchSort, (row, key) => {
+    switch (key) {
+      case 'sku': return row.sku;
+      case 'batch_number': return row.batch_number ?? '';
+      case 'status': return row.is_expired ? 'منقضی' : row.status_display;
+      case 'expiration_date': return row.expiration_date ? Date.parse(row.expiration_date) : Number.POSITIVE_INFINITY;
+      case 'physical': return row.physical;
+      case 'reserved': return row.reserved;
+      default: return row.available;
+    }
+  });
+  const sortedMovements = sortRows(movementData?.results ?? [], movementSort, (row, key) => {
+    switch (key) {
+      case 'sku': return row.sku;
+      case 'batch_number': return row.batch_number ?? '';
+      case 'movement_type': return row.movement_type_display;
+      case 'quantity_delta': return row.quantity_delta;
+      case 'document_number': return row.document_number ?? '';
+      case 'document_status': return row.document_status_display;
+      case 'unit_cost': return row.unit_cost === null ? Number.NEGATIVE_INFINITY : Number(row.unit_cost);
+      default: return Date.parse(row.created_at);
+    }
+  });
+  const batchHeader = (label: string, key: string) => <SortableHeader label={label} active={batchSort.key === key} direction={batchSort.key === key ? batchSort.direction : null} onClick={() => setBatchSort(current => cycleSort(current, key))} />;
+  const movementHeader = (label: string, key: string) => <SortableHeader label={label} active={movementSort.key === key} direction={movementSort.key === key ? movementSort.direction : null} onClick={() => setMovementSort(current => cycleSort(current, key))} />;
 
   return (
     <main className="min-h-screen bg-page py-8 sm:py-10">
@@ -166,10 +217,10 @@ export default function InventoryReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px] border-separate border-spacing-y-2 border-spacing-x-0 text-sm">
                 <thead><tr className="bg-slate-200 text-right text-slate-700">
-                  <th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold">SKU / کالا</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">شماره بچ</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">وضعیت</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">انقضا</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">فیزیکی</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">رزرو</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">قابل فروش</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">افراد مرتبط</th>
+                  <th scope="col" aria-sort={batchSort.key === 'sku' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold">{batchHeader('SKU / کالا','sku')}</th><th scope="col" aria-sort={batchSort.key === 'batch_number' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('شماره بچ','batch_number')}</th><th scope="col" aria-sort={batchSort.key === 'status' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('وضعیت','status')}</th><th scope="col" aria-sort={batchSort.key === 'expiration_date' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('انقضا','expiration_date')}</th><th scope="col" aria-sort={batchSort.key === 'physical' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('فیزیکی','physical')}</th><th scope="col" aria-sort={batchSort.key === 'reserved' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('رزرو','reserved')}</th><th scope="col" aria-sort={batchSort.key === 'available' && batchSort.direction ? (batchSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">{batchHeader('قابل فروش','available')}</th><th className="border-b-2 border-slate-300 p-3 text-center align-middle font-bold whitespace-nowrap">افراد مرتبط</th>
                 </tr></thead>
                 <tbody>
-                  {(batchData?.results ?? []).map((row: InventoryBatchReportRow) => <tr key={row.id} className="bg-slate-100 even:bg-sky-50 hover:bg-sky-100 transition-colors [&>td]:border-y [&>td]:border-slate-200 [&>td]:shadow-sm [&>td]:first:rounded-r-xl [&>td]:last:rounded-l-xl">
+                  {sortedBatches.map((row: InventoryBatchReportRow) => <tr key={row.id} className="bg-slate-100 even:bg-sky-50 hover:bg-sky-100 transition-colors [&>td]:border-y [&>td]:border-slate-200 [&>td]:shadow-sm [&>td]:first:rounded-r-xl [&>td]:last:rounded-l-xl">
                     <td className="border-b-2 border-slate-200 p-3 text-center align-middle"><strong>{row.sku}</strong><span className="block text-xs text-gray-500">{row.product_name} · {row.brand_name}</span></td>
                     <td className="border-b-2 border-slate-200 p-3 text-center align-middle font-mono text-slate-700">{row.batch_number}</td>
                     <td className="border-b-2 border-slate-200 p-3 text-center align-middle"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${row.is_expired ? 'bg-rose-100 text-rose-800' : row.status === 'available' ? 'bg-emerald-100 text-emerald-800' : row.status === 'quarantined' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}`}>{row.is_expired ? 'منقضی' : row.status_display}</span></td>
@@ -190,10 +241,10 @@ export default function InventoryReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1080px] table-fixed border-separate border-spacing-y-2 border-spacing-x-0 text-xs sm:text-sm [&_th]:whitespace-normal [&_td]:[overflow-wrap:anywhere]">
                 <thead><tr className="bg-slate-200 text-right text-slate-700">
-                  <th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">تاریخ</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">SKU</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">بچ</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">نوع گردش</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">تغییر تعداد</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">شماره سند</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">وضعیت سند</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">بهای واحد (تومان)</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">افراد مرتبط</th>
+                  <th scope="col" aria-sort={movementSort.key === 'created_at' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('تاریخ','created_at')}</th><th scope="col" aria-sort={movementSort.key === 'sku' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('SKU','sku')}</th><th scope="col" aria-sort={movementSort.key === 'batch_number' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('بچ','batch_number')}</th><th scope="col" aria-sort={movementSort.key === 'movement_type' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('نوع گردش','movement_type')}</th><th scope="col" aria-sort={movementSort.key === 'quantity_delta' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('تغییر تعداد','quantity_delta')}</th><th scope="col" aria-sort={movementSort.key === 'document_number' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('شماره سند','document_number')}</th><th scope="col" aria-sort={movementSort.key === 'document_status' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('وضعیت سند','document_status')}</th><th scope="col" aria-sort={movementSort.key === 'unit_cost' && movementSort.direction ? (movementSort.direction === 'asc' ? 'ascending' : 'descending') : 'none'} className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">{movementHeader('بهای واحد (تومان)','unit_cost')}</th><th className="border-b-2 border-slate-300 px-2 py-2 text-center align-middle font-bold whitespace-nowrap">افراد مرتبط</th>
                 </tr></thead>
                 <tbody>
-                  {(movementData?.results ?? []).map((row: InventoryMovementReportRow, index: number) => <tr key={row.id} className={movementRowClass(row.movement_type, index)}>
+                  {sortedMovements.map((row: InventoryMovementReportRow, index: number) => <tr key={row.id} className={movementRowClass(row.movement_type, index)}>
                     <td className="border-b-2 border-white/90 px-2 py-2 text-center align-middle whitespace-nowrap"><div className="font-semibold text-slate-800">{dateTimeParts(row.created_at).date}</div><div className="mt-1 text-xs tabular-nums text-slate-500">{dateTimeParts(row.created_at).time}</div></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.sku}<span className="block text-xs text-gray-500">{row.product_name}</span></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle font-mono">{row.batch_number}</td><td className="border-b-2 border-white/90 px-2 py-2 text-center align-middle"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${movementBadgeClass(row.movement_type)}`}>{row.movement_type_display}</span></td>
                     <td className={'border-b-2 border-slate-200 px-2 py-2 text-center align-middle font-bold tabular-nums ' + (row.quantity_delta > 0 ? 'text-green-700' : 'text-red-700')}>{row.quantity_delta > 0 ? '+' : ''}{number(row.quantity_delta)}</td>
                     <td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_number}<span className="block text-xs text-gray-500">{row.document_type_display}</span></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_status_display}</td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle tabular-nums">{row.unit_cost === null ? '—' : number(Number(row.unit_cost))}</td>
