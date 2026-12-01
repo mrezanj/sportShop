@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 from openpyxl import load_workbook
+import jdatetime
 
 from catalog.models import ProductVariant
 from .document_services import (
@@ -134,11 +135,16 @@ def _parse_date(value, line):
         return value.date()
     if isinstance(value, date):
         return value
-    raw = _text(value)
+    raw = _text(value).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
     try:
+        if "/" in raw:
+            year, month, day = (int(part.strip()) for part in raw.split("/"))
+            return jdatetime.date(year, month, day).togregorian()
         return date.fromisoformat(raw)
-    except ValueError as exc:
-        raise ValidationError({"file": f"تاریخ انقضای ردیف {line} باید با قالب YYYY-MM-DD باشد."}) from exc
+    except (ValueError, TypeError) as exc:
+        raise ValidationError({
+            "file": f"تاریخ انقضای ردیف {line} معتبر نیست؛ تاریخ شمسی را با قالب YYYY/MM/DD وارد کنید."
+        }) from exc
 
 
 def _parse_quantity(value, line):
