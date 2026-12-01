@@ -372,7 +372,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                       <Link href="/admin/products" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#EFA3C1] hover:text-pink-950">مدیریت محصولات</Link>
                     )}
                     {(user?.is_superuser || user?.is_employee) && (
-                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#EFA3C1] hover:text-pink-950">پنل انبار</Link>
+                      <Link href="/admin/inventory" onClick={closeMenus} className="block rounded-lg px-3 py-2 text-sm text-slate-700 transition-all duration-200 hover:translate-x-0.5 hover:bg-[#EFA3C1] hover:text-pink-950">مدیریت انبار</Link>
                     )}
                   </div>
                 )}
@@ -493,7 +493,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                   <div className="space-y-1 rounded-xl bg-slate-100/80 p-2">
                     {user?.can_manage_staff && <MobileLink href="/admin/staff" active={pathname.startsWith('/admin/staff')} onClick={() => setMenuOpen(false)}>مدیریت کارکنان</MobileLink>}
                     {(user?.is_superuser || user?.permissions?.some((permission) => ['catalog.can_manage_catalog', 'catalog.can_manage_product_prices', 'catalog.can_manage_discounts'].includes(permission))) && <MobileLink href="/admin/products" active={pathname.startsWith('/admin/products') || pathname.startsWith('/admin/catalog') || pathname.startsWith('/admin/pricing') || pathname.startsWith('/admin/discounts')} onClick={() => setMenuOpen(false)}>مدیریت محصولات</MobileLink>}
-                    {(user?.is_superuser || user?.is_employee) && <MobileLink href="/admin/inventory" active={pathname.startsWith('/admin/inventory')} onClick={() => setMenuOpen(false)}>پنل انبار</MobileLink>}
+                    {(user?.is_superuser || user?.is_employee) && <MobileLink href="/admin/inventory" active={pathname.startsWith('/admin/inventory')} onClick={() => setMenuOpen(false)}>مدیریت انبار</MobileLink>}
                   </div>
                 </MobileAccordion>
               )}
