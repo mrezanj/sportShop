@@ -74,15 +74,13 @@ export default function CatalogImportPage() {
     <main className="min-h-screen bg-gradient-to-br from-violet-50 via-fuchsia-50 to-pink-50 py-8" dir="rtl">
       <div className="container mx-auto max-w-6xl space-y-6 px-4">
         <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-violet-200/90 via-fuchsia-200/85 to-pink-200/90 p-4 shadow-sm sm:p-6">
+          <div dir="ltr" className="mb-5 flex justify-start">
+            <a href="/admin/products" className="inline-flex rounded-xl border border-rose-300 bg-gradient-to-br from-rose-200 via-pink-200 to-fuchsia-200 px-4 py-2 text-sm font-bold text-pink-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-300 hover:via-pink-300 hover:to-fuchsia-300 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
+          </div>
           <header className="rounded-2xl border border-violet-200 bg-gradient-to-l from-violet-200 via-fuchsia-100 to-pink-100 p-5">
             <p className="section-label">مدیریت فروشگاه</p>
             <h1 className="text-3xl font-bold text-pink-950">ورود گروهی کاتالوگ</h1>
             <p className="mt-2 text-sm leading-7 text-violet-950">ایجاد یا به‌روزرسانی هم‌زمان اطلاعات محصولات و تنوع‌های آن‌ها از طریق فایل CSV یا Excel</p>
-            <nav className="mt-4 flex flex-wrap gap-2">
-              <a href="/admin/catalog" className="rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-violet-950 shadow-sm transition-all hover:-translate-y-0.5 hover:border-violet-400 hover:bg-violet-200 hover:shadow-md">مدیریت کاتالوگ</a>
-              <a href="/admin/pricing" className="rounded-xl border border-fuchsia-300 bg-fuchsia-100 px-4 py-2 text-sm font-bold text-fuchsia-950 shadow-sm transition-all hover:-translate-y-0.5 hover:border-fuchsia-400 hover:bg-fuchsia-200 hover:shadow-md">مدیریت قیمت‌ها</a>
-              <a href="/admin/inventory" className="rounded-xl border border-pink-300 bg-pink-100 px-4 py-2 text-sm font-bold text-pink-950 shadow-sm transition-all hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-200 hover:shadow-md">مدیریت موجودی</a>
-            </nav>
           </header>
 
           {error && <div role="alert" className="mt-5 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
@@ -105,12 +103,16 @@ export default function CatalogImportPage() {
               <h2 className="text-xl font-bold text-violet-950">۱. انتخاب فایل و ثبت اطلاعات</h2>
               <p className="mt-1 text-sm leading-7 text-violet-900">ابتدا فایل آماده‌شده بر اساس ساختار زیر را انتخاب کنید. تمام ردیف‌ها قبل از ذخیره بررسی می‌شوند؛ در صورت وجود حتی یک ردیف نامعتبر، کل عملیات لغو می‌شود و هیچ بخشی از فایل ثبت نخواهد شد.</p>
             </div>
-            <label className="block space-y-2 text-sm font-bold text-violet-950">
-              فایل کاتالوگ (CSV یا XLSX)
-              <input id="catalog-import-file" required type="file" accept=".csv,.xlsx" className={inputClass} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
-            </label>
-            <p className="text-xs text-violet-800">{file ? `فایل انتخاب‌شده: ${file.name}` : 'هنوز فایلی انتخاب نشده است. حداکثر حجم فایل ۲ مگابایت است.'}</p>
-            <button type="submit" disabled={busy || !file} className="w-full rounded-xl border border-violet-900 bg-gradient-to-l from-violet-800 via-purple-800 to-fuchsia-800 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:from-violet-900 hover:via-purple-900 hover:to-fuchsia-900 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
+            <div className="space-y-2">
+              <span className="block text-sm font-bold text-violet-950">فایل کاتالوگ (CSV یا XLSX)</span>
+              <input id="catalog-import-file" required type="file" accept=".csv,.xlsx" className="sr-only" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+              <label htmlFor="catalog-import-file" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-violet-300 bg-gradient-to-l from-violet-100 via-fuchsia-100 to-pink-100 px-4 py-2.5 text-sm font-bold text-violet-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:from-violet-200 hover:via-fuchsia-200 hover:to-pink-200 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-within:outline-none focus-within:ring-2 focus-within:ring-violet-400 focus-within:ring-offset-2">
+                <span aria-hidden="true">↑</span>
+                انتخاب فایل کاتالوگ
+              </label>
+              <p className="text-xs text-violet-800">{file ? `فایل انتخاب‌شده: ${file.name}` : 'فایلی انتخاب نشده است؛ حداکثر حجم مجاز ۲ مگابایت است.'}</p>
+            </div>
+            <button type="submit" disabled={busy || !file} className="w-full rounded-xl border border-violet-400 bg-gradient-to-l from-violet-700 via-purple-700 to-fuchsia-700 px-4 py-2 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:from-violet-800 hover:via-purple-800 hover:to-fuchsia-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
           </form>
 
           <section className="mt-5 space-y-4 rounded-3xl border border-violet-300 bg-gradient-to-br from-violet-200 via-fuchsia-200 to-pink-200 p-4 shadow-sm md:p-5">
