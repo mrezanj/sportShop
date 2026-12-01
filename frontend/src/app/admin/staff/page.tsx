@@ -114,7 +114,7 @@ export default function StaffManagementPage() {
       showToast(`نقش ${row.full_name || row.mobile || row.username} به «${role}» تغییر کرد.`);
       await load(true);
     } catch (err) {
-      setError(getRequestErrorMessage(err, 'تغییر نقش انجام نشد.'));
+      showToast(getRequestErrorMessage(err, 'تغییر نقش انجام نشد.'), 'error');
     } finally {
       setSaving(null);
     }
@@ -135,7 +135,7 @@ export default function StaffManagementPage() {
       showToast(`دسترسی مدیر سیستمی حساب ${label} لغو شد و نقش آن به مشتری تغییر کرد.`);
       await load(true);
     } catch (err) {
-      setError(getRequestErrorMessage(err, 'لغو دسترسی مدیر سیستمی انجام نشد.'));
+      showToast(getRequestErrorMessage(err, 'لغو دسترسی مدیر سیستمی انجام نشد.'), 'error');
     } finally {
       setRevoking(null);
     }
