@@ -122,8 +122,11 @@ export default function CartPage() {
                   )}
 
                   <p className={`text-xs mt-1 ${item.quantity > item.stock ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
-                    موجودی قابل خرید: {item.stock.toLocaleString('fa-IR')} عدد
-                    {item.quantity > item.stock ? '؛ تعداد سبد بیشتر از موجودی است، لطفاً آن را کاهش دهید.' : ''}
+                    {item.stock === 0
+                      ? 'موجودی قابل سفارش این کالا کافی نیست. موجودی قابل خرید: ۰ عدد. لطفاً کالا را از سبد خرید حذف کنید یا پس از تأمین موجودی دوباره اقدام کنید.'
+                      : item.quantity > item.stock
+                        ? `موجودی قابل سفارش این کالا کافی نیست. موجودی قابل خرید: ${item.stock.toLocaleString('fa-IR')} عدد؛ لطفاً تعداد را کاهش دهید.`
+                        : `موجودی قابل خرید: ${item.stock.toLocaleString('fa-IR')} عدد`}
                   </p>
 
                   <div className="flex items-center justify-between mt-3">
