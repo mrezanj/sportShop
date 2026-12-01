@@ -18,6 +18,7 @@ export default function InventoryImportPage() {
   const { token, user, loading: authLoading } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [documentNumber, setDocumentNumber] = useState('');
+  const [documentType, setDocumentType] = useState<'inbound' | 'purchase' | 'return'>('inbound');
   const [reference, setReference] = useState('');
   const [reason, setReason] = useState('ورود گروهی موجودی');
   const [busy, setBusy] = useState(false);
@@ -37,6 +38,7 @@ export default function InventoryImportPage() {
       const body = new FormData();
       body.append('file', file);
       body.append('document_number', documentNumber.trim());
+      body.append('document_type', documentType);
       body.append('reference', reference.trim());
       body.append('reason', reason.trim());
       const response = await fetch(`${API_URL}/inventory/import/`, {
@@ -101,6 +103,13 @@ export default function InventoryImportPage() {
             <label className="space-y-2 text-sm font-medium text-gray-700">شماره سند
               <input required value={documentNumber} onChange={event => setDocumentNumber(event.target.value)} className={inputClass} maxLength={50} />
             </label>
+            <label className="space-y-2 text-sm font-medium text-gray-700">نوع سند
+              <select value={documentType} onChange={event => setDocumentType(event.target.value as 'inbound' | 'purchase' | 'return')} className={inputClass}>
+                <option value="inbound">ورود کالا (غیرخرید)</option>
+                <option value="purchase">خرید</option>
+                <option value="return">مرجوعی</option>
+              </select>
+            </label>
             <label className="space-y-2 text-sm font-medium text-gray-700">شماره مرجع / فاکتور تأمین‌کننده
               <input value={reference} onChange={event => setReference(event.target.value)} className={inputClass} maxLength={100} />
             </label>
@@ -128,16 +137,17 @@ export default function InventoryImportPage() {
             <code dir="ltr" className="block min-w-max rounded-lg bg-white px-4 py-3 text-sm font-bold leading-7 text-violet-950 selection:bg-violet-200">sku,quantity,batch_number,expiration_date,unit_cost,reason</code>
           </div>
           <ul className="mt-3 list-disc space-y-1.5 pr-5 text-sm leading-7 text-violet-950">
-            <li><strong>ستون‌های الزامی:</strong> sku، quantity و unit_cost؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
+            <li><strong>ستون‌های الزامی:</strong> sku و quantity؛ نام ستون‌ها باید دقیقاً انگلیسی و مطابق نمونه باشد.</li>
             <li><strong>sku:</strong> کد SKU کالا که باید از قبل در کاتالوگ ثبت شده باشد.</li>
             <li><strong>quantity:</strong> تعداد ورودی؛ عدد صحیح بزرگ‌تر از صفر.</li>
             <li><strong>batch_number:</strong> اختیاری؛ اگر کالا شماره بچ ندارد، این خانه را خالی بگذارید. در صورت درج شماره بچ، ترکیب SKU و شماره بچ نباید تکراری باشد.</li>
             <li><strong>expiration_date:</strong> اختیاری؛ تاریخ شمسی با قالب YYYY/MM/DD، مانند ۱۴۰۵/۰۹/۱۰. برای ورود تاریخ شمسی، مقدار را به‌صورت متن وارد کنید؛ سلول Date اکسل به‌عنوان تاریخ میلادی خوانده می‌شود.</li>
-            <li><strong>unit_cost:</strong> الزامی؛ بهای هر واحد به تومان و عدد صحیح بزرگ‌تر از صفر.</li>
+            <li><strong>unit_cost:</strong> اختیاری برای ورود کالا و مرجوعی؛ برای سند خرید الزامی و باید عدد صحیح بزرگ‌تر از صفر به تومان باشد.</li>
             <li><strong>reason:</strong> اختیاری؛ توضیح مربوط به همان ردیف.</li>
             <li>حداکثر حجم فایل ۲ مگابایت و حداکثر تعداد ردیف داده ۵۰۰۰ است؛ ردیف عنوان جزو این تعداد نیست.</li>
             <li>اگر شماره بچ وارد شود و بچی با همان SKU و شماره بچ از قبل وجود داشته باشد، به همان بچ متصل می‌شود؛ تاریخ انقضای مغایر پذیرفته نمی‌شود. اگر شماره بچ خالی باشد، موجودی با شناسه بچِ بدون شماره ثبت خواهد شد.</li>
-            <li>این فرایند فقط سند خریدِ پیش‌نویس ایجاد می‌کند. موجودی تا بررسی حسابدار و تأیید مدیریتی تغییر نمی‌کند.</li>
+            <li>نوع سند را پیش از بارگذاری انتخاب کنید. بهای واحد فقط برای سند خرید الزامی است؛ در ورود عادی کالا و مرجوعی می‌تواند خالی باشد.</li>
+            <li>فایل پس از اعتبارسنجی، سند پیش‌نویس از نوع انتخاب‌شده ایجاد می‌کند. موجودی تا بررسی و تأییدهای لازم تغییر نمی‌کند.</li>
             <li>این فایل فقط برای ورود موجودی است؛ خروج، ضایعات و اصلاح موجودی باید از طریق اسناد عادی انبار ثبت شوند.</li>
           </ul>
         </section>
