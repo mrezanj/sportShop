@@ -43,11 +43,12 @@ class InventoryBulkImportAPITests(TestCase):
     def upload(self, content, name="inventory.csv"):
         return SimpleUploadedFile(name, content.encode("utf-8"), content_type="text/csv")
 
-    def post_import(self, content, document_number="BULK-DOC-001"):
+    def post_import(self, content, document_number="BULK-DOC-001", document_type="inbound"):
         return self.client.post(
             "/api/inventory/import/",
             {
                 "document_number": document_number,
+                "document_type": document_type,
                 "reference": "SUPPLIER-REF",
                 "reason": "Bulk receipt",
                 "file": self.upload(content),
@@ -65,7 +66,7 @@ class InventoryBulkImportAPITests(TestCase):
         self.assertEqual(response.status_code, 201)
         document = InventoryDocument.objects.get(pk=response.data["document_id"])
         self.assertEqual(document.status, "draft")
-        self.assertEqual(document.document_type, "purchase")
+        self.assertEqual(document.document_type, "inbound")
         self.assertEqual(document.items.count(), 3)
         self.assertEqual(InventoryDocumentItem.objects.filter(document=document).count(), 3)
         self.assertEqual(InventoryMovement.objects.filter(document=document).count(), 0)
@@ -127,14 +128,33 @@ class InventoryBulkImportAPITests(TestCase):
 
     def test_batch_number_is_optional_for_products_without_batches(self):
         response = self.post_import(
-            "sku,quantity,unit_cost\\n"
-            "BULK-001,5,100000\\n",
+            "sku,quantity\\n"
+            "BULK-001,5\\n",
             document_number="BULK-DOC-NO-BATCH",
         )
         self.assertEqual(response.status_code, 201)
         item = InventoryDocumentItem.objects.get(document_id=response.data["document_id"])
         self.assertEqual(item.new_batch_number, "")
         self.assertIsNone(item.new_batch_expiration_date)
+
+    def test_purchase_import_requires_positive_unit_cost(self):
+        response = self.post_import(
+            "sku,quantity,batch_number\\nBULK-001,5,BATCH-PURCHASE\\n",
+            document_number="BULK-DOC-PURCHASE-NO-COST",
+            document_type="purchase",
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(InventoryDocument.objects.count(), 0)
+
+    def test_purchase_import_accepts_unit_cost(self):
+        response = self.post_import(
+            "sku,quantity,batch_number,unit_cost\\nBULK-001,5,BATCH-PURCHASE,100000\\n",
+            document_number="BULK-DOC-PURCHASE-COST",
+            document_type="purchase",
+        )
+        self.assertEqual(response.status_code, 201)
+        document = InventoryDocument.objects.get(pk=response.data["document_id"])
+        self.assertEqual(document.document_type, "purchase")
 
     def test_existing_batch_is_reused_without_creating_duplicate(self):
         batch = InventoryBatch.objects.create(
