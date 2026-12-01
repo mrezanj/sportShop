@@ -13,7 +13,7 @@ import {
   type DiscountType,
 } from '@/lib/api';
 
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-pink-500';
+const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-teal-500';
 const number = (value: number | string | null) =>
   value === null ? '—' : Number(value).toLocaleString('fa-IR');
 
@@ -194,24 +194,24 @@ export default function DiscountsAdminPage() {
   if (!user.is_superuser && !user.permissions.includes('catalog.can_manage_discounts')) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت کمپین‌های تخفیف مجوز لازم را ندارید.</main>;
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-fuchsia-100 via-pink-50 to-rose-100 py-8" dir="rtl">
-      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 via-pink-100 to-rose-100 p-4 shadow-sm sm:p-6">
+    <main className="min-h-screen bg-gradient-to-br from-teal-100 via-teal-50 to-cyan-100 py-8" dir="rtl">
+      <div className="container mx-auto max-w-7xl space-y-6 rounded-3xl border border-teal-200 bg-gradient-to-br from-teal-100 via-teal-100 to-cyan-100 p-4 shadow-sm sm:p-6">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="section-label">مدیریت فروشگاه</p>
-            <h1 className="text-3xl font-bold text-pink-950">مدیریت تخفیف‌ها</h1>
+            <h1 className="text-3xl font-bold text-teal-950">مدیریت تخفیف‌ها</h1>
             <p className="mt-2 text-sm text-gray-600">کمپین محصول، دسته، برند و سبد خرید؛ کد تخفیف و محدودیت مصرف</p>
           </div>
-          <a href="/admin/pricing" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">مدیریت قیمت‌گذاری</a>
+          <a href="/admin/pricing" className="rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-bold text-teal-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2">مدیریت قیمت‌گذاری</a>
         </header>
 
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
         {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-fuchsia-200 bg-gradient-to-br from-fuchsia-100 to-pink-100 p-5 shadow-sm">
+        <form onSubmit={submit} className="space-y-5 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-100 to-teal-100 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">{editingId ? 'ویرایش کمپین' : 'ایجاد کمپین جدید'}</h2>
-            {editingId && <button type="button" onClick={reset} className="text-sm font-bold text-pink-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">لغو ویرایش</button>}
+            {editingId && <button type="button" onClick={reset} className="text-sm font-bold text-teal-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">لغو ویرایش</button>}
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -248,13 +248,13 @@ export default function DiscountsAdminPage() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={form.is_active} onChange={(e) => change('is_active', e.target.checked)} /> فعال</label>
           </div>
 
-          <button disabled={busy} className="rounded-xl bg-pink-800 px-6 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ایجاد کمپین'}</button>
+          <button disabled={busy} className="rounded-xl bg-teal-800 px-6 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال ذخیره...' : editingId ? 'ذخیره تغییرات' : 'ایجاد کمپین'}</button>
         </form>
 
-        <section className="rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-100 to-orange-100 p-5 shadow-sm">
+        <section className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-100 via-sky-50 to-blue-100 p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900">کمپین‌های ثبت‌شده</h2>
-            <button type="button" onClick={() => void load()} className="rounded-lg border border-pink-300 bg-pink-100 px-3 py-2 text-sm font-bold text-pink-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بروزرسانی</button>
+            <button type="button" onClick={() => void load()} className="rounded-lg border border-teal-300 bg-teal-100 px-3 py-2 text-sm font-bold text-teal-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2">بروزرسانی</button>
           </div>
           {loading ? <p className="py-8 text-center text-sm text-gray-500">در حال دریافت کمپین‌ها...</p> : campaigns.length === 0 ? <p className="py-8 text-center text-sm text-gray-500">هنوز کمپینی ثبت نشده است.</p> : (
             <div className="overflow-x-auto">
@@ -267,7 +267,7 @@ export default function DiscountsAdminPage() {
                   <td className="p-2 whitespace-nowrap">{formatPersianDateTime(item.starts_at)}<br />تا {formatPersianDateTime(item.ends_at)}</td>
                   <td className="p-2">{number(item.usage_count)}{item.max_uses ? ` / ${number(item.max_uses)}` : ' / نامحدود'}</td>
                   <td className="p-2">{item.is_active ? 'فعال' : 'غیرفعال'}</td>
-                  <td className="p-2"><div className="flex gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-sky-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-amber-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
+                  <td className="p-2"><div className="flex gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-sky-300 bg-sky-100 px-3 py-1.5 font-bold text-sky-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-cyan-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2">ویرایش</button><button type="button" disabled={busy} onClick={() => void toggleActive(item)} className="rounded-lg border border-amber-300 bg-amber-100 px-3 py-1.5 text-amber-950 transition-all duration-200 hover:-translate-y-0.5 hover:bg-amber-200 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{item.is_active ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</button></div></td>
                 </tr>)}</tbody>
               </table>
             </div>
