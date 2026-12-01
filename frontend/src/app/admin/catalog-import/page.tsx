@@ -101,7 +101,7 @@ export default function CatalogImportPage() {
           <form onSubmit={submit} className="mt-5 space-y-5 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-100 via-fuchsia-100 to-pink-100 p-5 shadow-sm sm:p-6">
             <div>
               <h2 className="text-xl font-bold text-violet-950">۱. انتخاب فایل و ثبت اطلاعات</h2>
-              <p className="mt-1 text-sm leading-7 text-violet-900">ابتدا فایل آماده‌شده بر اساس ساختار زیر را انتخاب کنید. تمام ردیف‌ها قبل از ذخیره بررسی می‌شوند؛ در صورت وجود حتی یک ردیف نامعتبر، کل عملیات لغو می‌شود و هیچ بخشی از فایل ثبت نخواهد شد.</p>
+              <details className="mt-2 rounded-xl border border-violet-200 bg-white/70 p-3"><summary className="cursor-pointer text-sm font-semibold text-violet-900">راهنمای این مرحله</summary><p className="pt-2 text-sm leading-7 text-violet-900">ابتدا فایل آماده‌شده بر اساس ساختار زیر را انتخاب کنید. تمام ردیف‌ها قبل از ذخیره بررسی می‌شوند؛ در صورت وجود حتی یک ردیف نامعتبر، کل عملیات لغو می‌شود و هیچ بخشی از فایل ثبت نخواهد شد.</p></details>
             </div>
             <div className="space-y-2">
               <span className="block text-sm font-bold text-violet-950">فایل کاتالوگ (CSV یا XLSX)</span>
