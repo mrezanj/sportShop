@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 
 const tools = [
   { href: '/admin/catalog', title: 'مدیریت کاتالوگ', description: 'ایجاد و ویرایش محصولات، دسته‌بندی‌ها و برندها', permission: 'catalog.can_manage_catalog', icon: '▦' },
-  { href: '/admin/catalog-import', title: 'ورود گروهی کاتالوگ', description: 'ایجاد و به‌روزرسانی محصولات و تنوع‌ها از فایل', permission: 'catalog.can_manage_catalog', icon: '⇧' },
+  { href: '/admin/catalog-import', title: 'ورود گروهی کاتالوگ', description: 'ایجاد و به‌روزرسانی محصولات و تنوع‌ها از فایل', permission: ['catalog.can_manage_catalog', 'catalog.can_manage_product_prices'], icon: '⇧' },
   { href: '/admin/catalog-assets', title: 'تنوع‌ها و تصاویر', description: 'مدیریت تنوع‌ها، تصاویر و فایل‌های محصولات', permission: 'catalog.can_manage_catalog', icon: '▧' },
   { href: '/admin/pricing', title: 'مدیریت قیمت‌ها', description: 'تعیین قیمت محصولات و مشاهده سوابق تغییر قیمت', permission: 'catalog.can_manage_product_prices', icon: '٪' },
   { href: '/admin/discounts', title: 'مدیریت تخفیف‌ها', description: 'تعریف کمپین‌ها، کدها و قوانین تخفیف', permission: 'catalog.can_manage_discounts', icon: '◇' },
@@ -17,7 +17,7 @@ export default function ProductManagementPage() {
   if (loading) return <main className="grid min-h-[60vh] place-items-center">در حال بررسی دسترسی...</main>;
   if (!user) return <main className="container mx-auto px-4 py-16 text-center">برای ورود به مدیریت محصولات ابتدا وارد حساب کاربری شوید.</main>;
 
-  const available = tools.filter((item) => user.is_superuser || user.permissions.includes(item.permission));
+  const available = tools.filter((item) => user.is_superuser || (Array.isArray(item.permission) ? item.permission.every((permission) => user.permissions.includes(permission)) : user.permissions.includes(item.permission)));
   if (!available.length) return <main className="container mx-auto px-4 py-16 text-center text-amber-800">برای مدیریت محصولات مجوز لازم را ندارید.</main>;
 
   return (
