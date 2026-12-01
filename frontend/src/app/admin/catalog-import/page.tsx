@@ -68,8 +68,8 @@ export default function CatalogImportPage() {
           <h1 className="text-3xl font-bold text-pink-950">ورود گروهی کاتالوگ</h1>
           <p className="mt-2 text-sm text-gray-600">ایجاد یا به‌روزرسانی محصول و تنوع از فایل CSV یا Excel</p>
           <nav className="mt-4 flex flex-wrap gap-2">
-            <a href="/admin/pricing" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">مدیریت قیمت‌ها</a>
-            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">مدیریت موجودی</a>
+            <a href="/admin/pricing" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">مدیریت قیمت‌ها</a>
+            <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">مدیریت موجودی</a>
           </nav>
         </header>
 
@@ -98,7 +98,7 @@ export default function CatalogImportPage() {
             <input id="catalog-import-file" type="file" accept=".csv,.xlsx" className={inputClass} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
           </label>
           {file && <p className="text-xs text-gray-500">{file.name}</p>}
-          <button disabled={busy || !file} className="w-full rounded-xl bg-pink-800 px-4 py-3 font-bold text-white disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
+          <button disabled={busy || !file} className="w-full rounded-xl bg-pink-800 px-4 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال اعتبارسنجی و ورود...' : 'اعتبارسنجی و ورود کاتالوگ'}</button>
         </form>
 
         <section className="rounded-2xl border border-pink-100 bg-white p-5">
