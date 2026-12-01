@@ -144,7 +144,7 @@ function OrderDetailContent() {
     <div className="min-h-screen bg-page" dir="rtl">
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <nav className="text-sm text-gray-500 mb-6">
-          <Link href="/account" className="hover:text-pink-800">
+          <Link href="/account" className="rounded-md transition-colors duration-200 hover:text-pink-900 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2">
             سفارش‌های من
           </Link>
           <span className="mx-2">/</span>
@@ -199,7 +199,7 @@ function OrderDetailContent() {
             </div>
             <Link
               href={`/checkout/payment?order=${order.order_number}`}
-              className="bg-pink-800 hover:bg-pink-900 text-white font-semibold px-5 py-2 rounded-lg text-sm whitespace-nowrap transition-colors"
+              className="inline-flex items-center justify-center rounded-lg bg-pink-800 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 whitespace-nowrap"
             >
               پرداخت سفارش
             </Link>
@@ -214,7 +214,7 @@ function OrderDetailContent() {
             </div>
             <Link
               href={`/account/orders/${order.order_number}/invoice`}
-              className="rounded-lg bg-pink-800 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-900"
+              className="inline-flex items-center justify-center rounded-lg bg-pink-800 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2"
             >
               مشاهده و چاپ فاکتور
             </Link>
@@ -238,7 +238,7 @@ function OrderDetailContent() {
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/products/${item.product_slug}`} className="block text-sm font-semibold leading-6 text-gray-900 hover:text-pink-800 break-words sm:whitespace-nowrap">
+                  <Link href={`/products/${item.product_slug}`} className="block text-sm font-semibold leading-6 text-gray-900 transition-colors duration-200 hover:text-pink-800 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 break-words sm:whitespace-nowrap">
                     {item.product_name}
                   </Link>
                   <p className="mt-1 text-xs text-pink-700">{item.brand_name}</p>
@@ -408,7 +408,7 @@ function OrderDetailContent() {
                         }}
                         aria-label={`تعداد مرجوعی ${item.product_name}`}
                         aria-invalid={Boolean(invalidReturnQuantities[item.id])}
-                        className="w-20 rounded-lg border border-pink-200 bg-white px-2 py-1 text-center focus:border-pink-500"
+                        className="w-20 rounded-lg border border-pink-200 bg-white px-2 py-1 text-center transition-shadow focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-200"
                       />
                     </div>
                   ))}
@@ -419,14 +419,14 @@ function OrderDetailContent() {
                   value={returnReason}
                   onChange={(event) => setReturnReason(event.target.value)}
                   rows={3}
-                  className="w-full rounded-lg border border-gray-300 p-3 text-sm"
+                  className="w-full rounded-lg border border-pink-200 bg-white p-3 text-sm transition-shadow focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-200"
                   placeholder="علت درخواست را توضیح دهید..."
                 />
                 <button
                   type="button"
                   onClick={submitReturnRequest}
                   disabled={returnSubmitting}
-                  className="mt-3 rounded-lg bg-pink-800 px-5 py-2 text-sm font-semibold text-white hover:bg-pink-900 disabled:opacity-50"
+                  className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-lg bg-pink-800 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                 >
                   {returnSubmitting ? 'در حال ثبت...' : 'ثبت درخواست مرجوعی'}
                 </button>
@@ -437,7 +437,7 @@ function OrderDetailContent() {
         )}
 
         {order.notes && (
-          <div className="border border-gray-200 rounded-xl p-4 mt-4">
+          <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50/80 p-4 shadow-sm">
             <h2 className="font-bold text-gray-800 mb-2">یادداشت</h2>
             <p className="text-sm text-gray-700 whitespace-pre-line">
               {order.notes}
@@ -448,9 +448,9 @@ function OrderDetailContent() {
         <div className="mt-6 text-center">
           <Link
             href="/account"
-            className="text-sm text-pink-800 hover:text-pink-900 font-medium"
+            className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-pink-800 transition-all duration-200 hover:bg-pink-100 hover:text-pink-950 hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2"
           >
-            ← بازگشت به سفارش‌های من
+            بازگشت به سفارش‌های من ←
           </Link>
         </div>
       </div>
