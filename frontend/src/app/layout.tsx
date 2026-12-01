@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
+import { ToastProvider } from '@/context/ToastContext';
 import SiteChrome from '@/components/SiteChrome';
 import SiteFooter from '@/components/SiteFooter';
 
@@ -22,6 +23,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body className="antialiased flex min-h-screen flex-col">
         <AuthProvider>
+          <ToastProvider>
           <CartProvider>
             <Suspense fallback={null}>
               <SiteChrome />
@@ -33,6 +35,7 @@ export default function RootLayout({
               <SiteFooter />
             </Suspense>
           </CartProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>
