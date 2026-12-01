@@ -154,7 +154,7 @@ export default function CatalogImportPage() {
                     <li><b>sku:</b> شناسه تنوع؛ برای به‌روزرسانی دقیق تنوع موجود توصیه می‌شود و در فایل نباید تکراری باشد. در صورت خالی بودن، سیستم شناسه می‌سازد یا تنوع را با ترکیب ویژگی‌ها پیدا می‌کند.</li>
                     <li><b>flavor، weight، size، color:</b> طعم، وزن، اندازه و رنگ.</li>
                     <li><b>servings:</b> تعداد سروینگ؛ عدد صحیح غیرمنفی.</li>
-                    <li><b>attributes:</b> شیء JSON برای ویژگی‌های سفارشی، مانند <code dir="ltr">{"pack":"2 عدد","material":"نخی"}</code>.</li>
+                    <li><b>attributes:</b> شیء JSON برای ویژگی‌های سفارشی، مانند <code dir="ltr">{'{"pack":"2 عدد","material":"نخی"}'}</code>.</li>
                     <li><b>requires_special_packaging:</b> نیاز به بسته‌بندی ویژه؛ true یا false.</li>
                     <li><b>shipping_weight_grams:</b> وزن ارسال به گرم؛ عدد غیرمنفی.</li>
                     <li><b>shipping_length_cm، shipping_width_cm، shipping_height_cm:</b> ابعاد ارسال به سانتی‌متر.</li>
