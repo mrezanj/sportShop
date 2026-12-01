@@ -9,6 +9,7 @@ urlpatterns = [
     path("initiate/", views.initiate_payment, name="initiate-payment"),
     path("verify/", views.verify_payment, name="verify-payment"),
     path("recover/", views.recover_payment, name="recover-payment"),
+    path("cancel-order/", views.cancel_order, name="cancel-order"),
     path(
         "mock/<int:payment_id>/",
         views.mock_payment_page,
