@@ -130,7 +130,7 @@ export default function PricingAdminPage() {
             <p className="mt-2 text-sm text-gray-600">تغییر قیمت SKU، ورود گروهی و مشاهده سابقه تغییرات</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href="/admin/catalog" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900">مدیریت کاتالوگ</a>
+            <a href="/admin/catalog" className="rounded-xl border border-pink-200 bg-white px-4 py-2 text-sm font-bold text-pink-900 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">مدیریت کاتالوگ</a>
 <a href="/admin/catalog-import" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">ورود گروهی کاتالوگ</a>
             <a href="/admin/discounts" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">مدیریت تخفیف‌ها</a>
             <a href="/admin/inventory" className="rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-md active:scale-[0.98]">داشبورد انبار</a>
@@ -162,7 +162,7 @@ export default function PricingAdminPage() {
               توضیح تغییر (اختیاری)
               <input className={inputClass} value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} />
             </label>
-            <button disabled={busy} className="w-full rounded-xl bg-pink-800 px-4 py-3 font-bold text-white disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعمال تغییر قیمت'}</button>
+            <button disabled={busy} className="w-full rounded-xl bg-pink-800 px-4 py-3 font-bold text-white disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعمال تغییر قیمت'}</button>
           </form>
 
           <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-pink-100 bg-white p-5 shadow-sm">
@@ -182,7 +182,7 @@ export default function PricingAdminPage() {
               <input type="file" accept=".csv,.xlsx" className={inputClass} onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
             </label>
             {file && <p className="text-xs text-gray-600">{file.name}</p>}
-            <button disabled={busy || !file} className="w-full rounded-xl border border-pink-300 bg-white px-4 py-3 font-bold text-pink-900 disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعتبارسنجی و ورود فایل'}</button>
+            <button disabled={busy || !file} className="w-full rounded-xl border border-pink-300 bg-white px-4 py-3 font-bold text-pink-900 disabled:opacity-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعتبارسنجی و ورود فایل'}</button>
           </form>
         </section>
 
