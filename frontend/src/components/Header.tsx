@@ -493,7 +493,7 @@ export default function Header({ categories }: { categories: Category[] }) {
                 </div>
               </MobileAccordion>
 
-              {(user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
+              {authHydrated && !loading && (user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
                 <MobileAccordion title="مدیریت" open={openMobileSection === 'management'} onToggle={() => setOpenMobileSection((current) => current === 'management' ? null : 'management')}>
                   <div className="space-y-1 rounded-xl bg-slate-100/80 p-2">
                     {user?.can_manage_staff && <MobileLink href="/admin/staff" active={pathname.startsWith('/admin/staff')} onClick={() => setMenuOpen(false)}>مدیریت کارکنان</MobileLink>}
