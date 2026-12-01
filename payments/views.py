@@ -1116,6 +1116,70 @@ def recover_payment(request):
         )
 
 
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def cancel_order(request):
+    """Cancel an unpaid order on the customer's explicit request."""
+    order_number = request.data.get("order_number")
+    if not order_number:
+        return Response({"error": "شماره سفارش الزامی است."}, status=400)
+
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().get(
+                order_number=order_number,
+                user=request.user,
+            )
+        except Order.DoesNotExist:
+            return Response({"error": "سفارش یافت نشد."}, status=404)
+
+        if order.status == "cancelled":
+            return Response({
+                "success": True,
+                "already_cancelled": True,
+                "order_number": order.order_number,
+            })
+
+        if order.status != "pending":
+            return Response(
+                {"error": "فقط سفارش در انتظار پرداخت قابل لغو است."},
+                status=409,
+            )
+
+        payments = list(
+            Payment.objects.select_for_update()
+            .filter(order=order)
+            .order_by("id")
+        )
+        unsafe_payment_states = {"initiating", "verifying", "unknown", "pending"}
+        if any(payment.status in unsafe_payment_states for payment in payments):
+            return Response(
+                {
+                    "error": (
+                        "وضعیت تراکنش پرداخت هنوز نهایی نشده است. "
+                        "ابتدا نتیجه پرداخت را مشخص کنید و سپس سفارش را لغو کنید."
+                    )
+                },
+                status=409,
+            )
+
+        now = timezone.now()
+        _, reservations, _ = _lock_and_validate_reservations(order, now)
+        cancel_locked_order(
+            order,
+            reservations,
+            now,
+            changed_by=request.user,
+            note="لغو سفارش به درخواست مشتری.",
+        )
+
+    return Response({
+        "success": True,
+        "order_number": order.order_number,
+        "status": "cancelled",
+    })
+
+
 @require_http_methods(["GET", "POST"])
 def mock_payment_page(request, payment_id):
     """Mock bank page. Acts as the payment gateway UI."""
