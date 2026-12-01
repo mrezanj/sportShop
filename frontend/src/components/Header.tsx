@@ -45,6 +45,7 @@ export default function Header({ categories }: { categories: Category[] }) {
   const { totalItems } = useCart();
   const { user, token, loading, isAuthenticated, logout } = useAuth();
   const [profileName, setProfileName] = useState('');
+  const [authHydrated, setAuthHydrated] = useState(false);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -53,6 +54,10 @@ export default function Header({ categories }: { categories: Category[] }) {
   const headerRef = useRef<HTMLElement>(null);
 
   const categoryGroups = useMemo(() => buildCategoryTree(categories), [categories]);
+
+  useEffect(() => {
+    setAuthHydrated(true);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -153,7 +158,7 @@ export default function Header({ categories }: { categories: Category[] }) {
           </button>
 
           <div dir="rtl" className="order-1 flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
-            {loading ? (
+            {!authHydrated || loading ? (
               <span className="px-2 text-xs text-gray-400">...</span>
             ) : isAuthenticated && user ? (
               <div className="hidden items-center gap-1 rounded-xl border border-[#E8A6BF]/70 bg-[#FCE8EF]/85 p-1 shadow-sm sm:flex">
@@ -351,7 +356,7 @@ export default function Header({ categories }: { categories: Category[] }) {
               )}
             </div>
 
-            {(user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
+            {authHydrated && !loading && (user?.can_manage_staff || user?.is_superuser || user?.is_employee) && (
               <div className="relative">
                 <button
                   type="button"
@@ -500,7 +505,7 @@ export default function Header({ categories }: { categories: Category[] }) {
             </nav>
 
             <div className="flex-shrink-0 border-t border-[#D98BA9]/45 p-4">
-              {isAuthenticated && user ? (
+              {authHydrated && !loading && isAuthenticated && user ? (
                 <div className="space-y-3">
                   <Link href="/account" onClick={() => setMenuOpen(false)} className="flex justify-center rounded-xl border border-[#E8A6BF]/70 bg-[#FCE8EF]/90 px-3 py-3 text-center text-sm font-bold text-[#71364F] shadow-sm transition-all hover:border-[#A92F68] hover:bg-gradient-to-r hover:from-[#B83270] hover:to-[#D85B91] hover:text-white hover:shadow-md">
                     {profileName || user.mobile}
