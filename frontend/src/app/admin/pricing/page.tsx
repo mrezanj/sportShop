@@ -33,6 +33,11 @@ export default function PricingAdminPage() {
   const [file, setFile] = useState<File | null>(null);
   const [history, setHistory] = useState<ProductPriceHistoryRow[]>([]);
   const [historySku, setHistorySku] = useState('');
+  const [historyTimeSort, setHistoryTimeSort] = useState<'default' | 'asc' | 'desc'>('default');
+  const sortedHistory = historyTimeSort === 'default' ? history : [...history].sort((a, b) => {
+    const difference = new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+    return historyTimeSort === 'asc' ? difference : -difference;
+  });
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -135,7 +140,7 @@ export default function PricingAdminPage() {
         {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
-          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 p-5 shadow-sm">
+          <form onSubmit={submitBulk} className="space-y-4 rounded-2xl border border-blue-200 bg-gradient-to-br from-indigo-200 via-blue-100 to-violet-200 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">تغییر دستی یا گروهی قیمت</h2>
               <p className="mt-1 text-xs leading-6 text-slate-600">برای هر محصول، شناسه SKU و مقدار تغییر را در دو کادر مجزا وارد کنید.</p>
@@ -181,12 +186,12 @@ export default function PricingAdminPage() {
             <button disabled={busy} className="w-full rounded-xl bg-gradient-to-l from-slate-800 via-blue-900 to-indigo-900 px-4 py-3 font-bold text-white transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-900 hover:via-indigo-900 hover:to-slate-900 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعمال تغییر قیمت'}</button>
           </form>
 
-          <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-sky-200 bg-gradient-to-br from-blue-100 via-sky-50 to-slate-100 p-5 shadow-sm">
+          <form onSubmit={submitImport} className="space-y-4 rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-200 via-cyan-100 to-indigo-200 p-5 shadow-sm">
             <div>
               <h2 className="text-xl font-bold text-gray-900">ورود قیمت از فایل Excel یا CSV</h2>
               <p className="mt-1 text-xs leading-6 text-gray-500">فایل باید ستون‌های sku و price داشته باشد. حداکثر ۵۰۰۰ ردیف و ۲ مگابایت.</p>
             </div>
-            <div className="rounded-xl border border-blue-200 bg-white p-4 text-sm leading-7 text-slate-900">
+            <div className="rounded-xl border border-sky-300 bg-sky-100/80 p-4 text-sm leading-7 text-slate-900">
               <p className="font-bold">قالب فایل</p>
               <p dir="ltr">sku,price</p>
               <p dir="ltr">SKU-001,125000</p>
@@ -202,35 +207,35 @@ export default function PricingAdminPage() {
               </label>
               <p className="text-xs text-slate-600">{file ? `فایل انتخاب‌شده: ${file.name}` : 'هنوز فایلی انتخاب نشده است.'}</p>
             </div>
-            <button disabled={busy || !file} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-bold text-slate-800 disabled:opacity-50 hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعتبارسنجی و ورود فایل'}</button>
+            <button disabled={busy || !file} className="w-full rounded-xl border border-indigo-800 bg-gradient-to-l from-slate-800 via-blue-900 to-indigo-900 px-4 py-3 font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-500 hover:from-blue-900 hover:via-indigo-900 hover:to-violet-900 hover:shadow-lg active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'در حال پردازش...' : 'اعتبارسنجی و ورود فایل'}</button>
           </form>
         </section>
 
         {result && (
-          <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-100 via-blue-50 to-slate-100 p-5 shadow-sm">
+          <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-violet-200 via-indigo-100 to-blue-200 p-5 shadow-sm">
             <h2 className="mb-3 text-lg font-bold">نتیجه آخرین عملیات</h2>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
                 <thead><tr className="border-b bg-slate-200 text-center text-slate-800"><th className="p-3 text-center align-middle">SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th></tr></thead>
-                <tbody>{result.items.map((item) => <tr key={item.sku} className="border-b border-slate-200 odd:bg-white even:bg-blue-50/70 transition-colors hover:bg-blue-100"><td className="p-3 text-center align-middle font-mono" dir="ltr">{item.sku}</td><td className="p-3 text-center align-middle">{number(item.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(item.new_price)}</td></tr>)}</tbody>
+                <tbody>{result.items.map((item) => <tr key={item.sku} className="border-b border-slate-200 odd:bg-indigo-100/80 even:bg-sky-100/80 transition-colors hover:bg-violet-200"><td className="p-3 text-center align-middle font-mono" dir="ltr">{item.sku}</td><td className="p-3 text-center align-middle">{number(item.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(item.new_price)}</td></tr>)}</tbody>
               </table>
             </div>
           </section>
         )}
 
-        <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-100 via-blue-50 to-slate-100 p-5 shadow-sm">
+        <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-violet-200 via-indigo-100 to-blue-200 p-5 shadow-sm">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div><h2 className="text-xl font-bold text-gray-900">سوابق تغییر قیمت</h2><p className="mt-1 text-xs text-gray-500">۱۰۰ تغییر اخیر؛ فقط کاربران دارای مجوز مدیریت قیمت به این اطلاعات دسترسی دارند.</p></div>
             <div className="flex gap-2">
               <input className={inputClass + ' min-w-48 focus:border-blue-600 focus:ring-2 focus:ring-blue-100'} value={historySku} onChange={(event) => setHistorySku(event.target.value)} placeholder="جست‌وجو با SKU" />
-              <button type="button" onClick={() => void loadHistory()} className="rounded-xl border border-blue-300 bg-gradient-to-l from-slate-800 via-blue-900 to-indigo-900 px-4 py-2 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:from-blue-900 hover:via-indigo-900 hover:to-slate-900 hover:shadow-md">جست‌وجو</button>
+              <button type="button" onClick={() => void loadHistory()} className="rounded-xl border border-indigo-800 bg-gradient-to-l from-slate-800 via-blue-900 to-indigo-900 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-indigo-500 hover:from-blue-900 hover:via-indigo-900 hover:to-violet-900 hover:shadow-lg active:scale-[0.98]">جست‌وجو</button>
             </div>
           </div>
           {loading ? <p className="py-8 text-center text-sm text-gray-500">در حال دریافت سوابق...</p> : history.length === 0 ? <p className="py-8 text-center text-sm text-gray-500">سابقه‌ای یافت نشد یا مجوز مشاهده ندارید.</p> : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
-                <thead><tr className="border-b bg-slate-100 text-right text-slate-700"><th className="p-3 text-center align-middle">زمان</th><th className="p-3 text-center align-middle">محصول / SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th><th className="p-3 text-center align-middle">نوع تغییر</th><th className="p-3 text-center align-middle">کاربر</th></tr></thead>
-                <tbody>{history.map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-white even:bg-blue-50/70 transition-colors hover:bg-blue-100"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{number(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username ?? '—'}</td></tr>)}</tbody>
+                <thead><tr className="border-b bg-slate-100 text-right text-slate-700"><th className="p-3 text-center align-middle"><button type="button" onClick={() => setHistoryTimeSort((current) => current === 'default' ? 'asc' : current === 'asc' ? 'desc' : 'default')} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold transition-colors hover:bg-indigo-200 hover:text-indigo-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">زمان <span aria-hidden="true">{historyTimeSort === 'asc' ? '↑' : historyTimeSort === 'desc' ? '↓' : '↕'}</span></button></th><th className="p-3 text-center align-middle">محصول / SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th><th className="p-3 text-center align-middle">نوع تغییر</th><th className="p-3 text-center align-middle">کاربر</th></tr></thead>
+                <tbody>{sortedHistory.map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-indigo-100/80 even:bg-sky-100/80 transition-colors hover:bg-violet-200"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{number(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username === 'admin' ? 'مدیر سیستم' : row.changed_by__username ?? '—'}</td></tr>)}</tbody>
               </table>
             </div>
           )}
