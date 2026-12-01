@@ -5,21 +5,12 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { formatPersianDateTime } from '@/lib/dates';
 import { createReturnRequest, fetchInvoice, fetchOrderDetail, fetchReturnRequests, toAbsoluteUrl, type OrderDetail, type ReturnRequestRecord } from '@/lib/api';
 
 function formatOrderDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('fa-IR', {
-    timeZone: 'Asia/Tehran',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatPersianDateTime(value);
 }
-
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-amber-100 text-amber-800 border-amber-200',
   paid: 'bg-blue-100 text-blue-800 border-blue-200',
