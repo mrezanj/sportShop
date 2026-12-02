@@ -30,6 +30,9 @@ export interface CartItem {
   imageUrl: string | null;
   variantLabel: string;
   price: number;
+  discountAmount: number;
+  discountedSubtotal: number;
+  discountPercent: number;
   quantity: number;
   stock: number;
 }
@@ -61,6 +64,9 @@ function mapServerCart(data: CartApiResponse): CartItem[] {
     imageUrl: item.image_url,
     variantLabel: item.variant_label,
     price: Number(item.price),
+    discountAmount: Number(item.discount_amount ?? 0),
+    discountedSubtotal: Number(item.discounted_subtotal ?? Number(item.price) * item.quantity),
+    discountPercent: Number(item.discount_percent ?? 0),
     quantity: item.quantity,
     stock: item.stock,
   }));
@@ -176,9 +182,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const existing = items.find((item) => item.variantId === newItem.variantId);
     const nextItems = existing
       ? items.map((item) => item.variantId === newItem.variantId
-          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock) }
+          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock), discountedSubtotal: item.price * Math.min(item.quantity + 1, item.stock) }
           : item)
-      : [...items, { ...newItem, quantity: 1 }];
+       : [...items, { ...newItem, discountAmount: 0, discountedSubtotal: newItem.price, discountPercent: 0, quantity: 1 }];
     writeGuestCart(nextItems);
     setItems(nextItems);
   };
@@ -206,7 +212,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     const nextItems = items.map((item) =>
-      item.variantId === variantId ? { ...item, quantity: Math.min(quantity, item.stock) } : item
+      item.variantId === variantId ? { ...item, quantity: Math.min(quantity, item.stock), discountedSubtotal: item.price * Math.min(quantity, item.stock), discountAmount: 0, discountPercent: 0 } : item
     );
     writeGuestCart(nextItems);
     setItems(nextItems);
@@ -230,7 +236,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     items.find((item) => item.variantId === variantId)?.quantity ?? 0;
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalPrice = items.reduce((sum, item) => sum + item.discountedSubtotal, 0);
 
   return (
     <CartContext.Provider value={{
