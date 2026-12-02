@@ -149,11 +149,21 @@ export default async function ProductsPage({
                         <p className="text-[10px] text-gray-500 mb-0.5">
                           شروع از
                         </p>
+                        {product.min_discount_amount > 0 && (
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                              {product.min_discount_percent > 0
+                                ? product.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
+                                : product.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                            </span>
+                            <span className="text-[11px] text-gray-500 line-through">
+                              {product.min_original_price?.toLocaleString('fa-IR')} تومان
+                            </span>
+                          </div>
+                        )}
                         <p className="price-display text-base">
                           {product.min_price.toLocaleString('fa-IR')}
-                          <span className="text-xs font-semibold text-gray-600 mr-1">
-                            تومان
-                          </span>
+                          <span className="text-xs font-semibold text-gray-600 mr-1">تومان</span>
                         </p>
                       </>
                     ) : (
