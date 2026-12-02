@@ -25,14 +25,28 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {products.results.map((product) => (
               <Link key={product.id} href={`/products/${product.slug}`} className="overflow-hidden rounded-xl border border-pink-200 bg-white shadow-[0_3px_12px_rgba(157,23,77,0.09)] ring-1 ring-pink-100/80 transition-all duration-200 hover:-translate-y-1 hover:border-pink-300 hover:shadow-[0_10px_24px_rgba(157,23,77,0.16)]">
-                <div className="aspect-square bg-pink-50">
+                <div className="relative aspect-square bg-pink-50">
+                  {product.min_discount_amount > 0 && (
+                    <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white shadow">
+                      {product.min_discount_kind === 'percent'
+                        ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
+                        : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                    </span>
+                  )}
                   {product.primary_image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={product.primary_image} alt={product.name_fa} className="h-full w-full object-cover" />
                   ) : <div className="flex h-full items-center justify-center text-sm text-pink-300">بدون عکس</div>}
                 </div>
                 <div className="p-3"><h2 className="line-clamp-2 text-sm font-semibold text-gray-900">{product.name_fa}</h2>
-                  {product.min_price !== null ? <p className="mt-2 font-bold text-pink-900">{product.min_price.toLocaleString('fa-IR')} تومان</p> : <p className="mt-2 text-sm text-gray-400">به زودی</p>}
+                  {product.min_price !== null ? (
+                    <div className="mt-2">
+                      {product.min_discount_amount > 0 && product.min_original_price !== null && (
+                        <p className="text-xs text-gray-500 line-through">{product.min_original_price.toLocaleString('fa-IR')} تومان</p>
+                      )}
+                      <p className="font-bold text-pink-900">{product.min_price.toLocaleString('fa-IR')} تومان</p>
+                    </div>
+                  ) : <p className="mt-2 text-sm text-gray-400">به زودی</p>}
                 </div>
               </Link>
             ))}
