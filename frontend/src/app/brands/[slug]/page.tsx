@@ -27,7 +27,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
               <Link key={product.id} href={`/products/${product.slug}`} className="overflow-hidden rounded-xl border border-pink-200 bg-white shadow-[0_3px_12px_rgba(157,23,77,0.09)] ring-1 ring-pink-100/80 transition-all duration-200 hover:-translate-y-1 hover:border-pink-300 hover:shadow-[0_10px_24px_rgba(157,23,77,0.16)]">
                 <div className="relative aspect-square bg-pink-50">
                   {product.min_discount_amount > 0 && (
-                    <span className={`absolute right-2 top-2 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-violet-700' : 'bg-amber-600'}`}>
+                    <span className={`absolute right-2 top-2 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                       {product.min_discount_kind === 'percent'
                         ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
                         : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
