@@ -14,7 +14,7 @@ from inventory.models import (
     InventoryDocumentItem,
     InventoryMovement,
 )
-from catalog.models import Brand, Category, Product, ProductVariant, DiscountCampaign
+from catalog.models import Brand, Category, Product, ProductVariant, DiscountCampaign, DiscountCampaign
 from locations.testing import get_test_tehran_city
 from orders.models import (
     Order,
