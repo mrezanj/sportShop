@@ -850,3 +850,90 @@ class DiscountCampaignManagementAPITests(TestCase):
         self.assertFalse(self.user.is_staff)
         response = self.client.get("/api/discounts/")
         self.assertEqual(response.status_code, 200)
+
+
+class PublicProductDiscountDisplayTests(ProductInventoryAPITests):
+    def create_campaign(self, **overrides):
+        now = timezone.now()
+        values = {
+            "name": "Public product offer",
+            "scope": "product",
+            "product": self.product,
+            "discount_type": "percent",
+            "value": 20,
+            "starts_at": now - timedelta(days=1),
+            "ends_at": now + timedelta(days=1),
+            "priority": 100,
+            "is_active": True,
+        }
+        values.update(overrides)
+        return DiscountCampaign.objects.create(**values)
+
+    def test_product_list_and_detail_return_server_calculated_discount_prices(self):
+        self.create_campaign()
+        listing = self.client.get(reverse("product-list"))
+        self.assertEqual(listing.status_code, 200)
+        data = next(item for item in listing.data["results"] if item["id"] == self.product.id)
+        self.assertEqual(data["min_price"], 80000)
+        self.assertEqual(data["min_original_price"], 100000)
+        self.assertEqual(data["min_discount_amount"], 20000)
+        self.assertEqual(data["min_discount_percent"], 20)
+
+        detail = self.client.get(reverse("product-detail", kwargs={"slug": self.product.slug}))
+        variant = detail.data["variants"][0]
+        self.assertEqual(variant["original_price"], 100000)
+        self.assertEqual(variant["discounted_price"], 80000)
+        self.assertEqual(variant["discount_amount"], 20000)
+        self.assertEqual(variant["discount_percent"], 20)
+
+    def test_public_display_excludes_coupon_first_purchase_cart_and_minimum_order_offers(self):
+        self.create_campaign(code="SAVE20")
+        self.create_campaign(
+            name="First purchase",
+            code=None,
+            first_purchase_only=True,
+            priority=110,
+        )
+        self.create_campaign(
+            name="Cart offer",
+            code=None,
+            scope="cart",
+            product=None,
+            minimum_order_amount=0,
+            priority=120,
+        )
+        self.create_campaign(
+            name="Minimum order",
+            code=None,
+            minimum_order_amount=500000,
+            priority=130,
+        )
+
+        response = self.client.get(reverse("product-detail", kwargs={"slug": self.product.slug}))
+        variant = response.data["variants"][0]
+        self.assertEqual(variant["discount_amount"], 0)
+        self.assertEqual(variant["discounted_price"], 100000)
+
+    def test_fixed_discount_and_maximum_discount_cap_are_applied(self):
+        self.create_campaign(
+            discount_type="fixed",
+            value=30000,
+            maximum_discount_amount=15000,
+        )
+        response = self.client.get(reverse("product-detail", kwargs={"slug": self.product.slug}))
+        variant = response.data["variants"][0]
+        self.assertEqual(variant["discount_amount"], 15000)
+        self.assertEqual(variant["discounted_price"], 85000)
+        self.assertEqual(variant["discount_percent"], 15)
+
+    def test_expired_and_inactive_campaigns_are_not_displayed(self):
+        self.create_campaign(ends_at=timezone.now() - timedelta(seconds=1))
+        self.create_campaign(
+            name="Inactive",
+            priority=120,
+            is_active=False,
+        )
+        response = self.client.get(reverse("product-detail", kwargs={"slug": self.product.slug}))
+        variant = response.data["variants"][0]
+        self.assertEqual(variant["discount_amount"], 0)
+        self.assertEqual(variant["discounted_price"], 100000)
