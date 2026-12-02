@@ -319,7 +319,10 @@ export default function DiscountsAdminPage() {
               <input type="number" min="0" className={inputClass} value={form.minimum_order_amount} onChange={(e) => change('minimum_order_amount', e.target.value)} />
               <span className={helperClass}>تخفیف فقط وقتی اعمال می‌شود که جمع مبلغ کالاهای سبد، پیش از تخفیف، به این مقدار برسد. صفر یعنی بدون حداقل خرید.</span>
             </label>
-            <label className="space-y-1 text-sm font-medium">سقف مبلغ تخفیف (اختیاری)<input type="number" min="1" className={inputClass} value={form.maximum_discount_amount} onChange={(e) => change('maximum_discount_amount', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">سقف مبلغ تخفیف (اختیاری)
+              <input type="number" min="1" className={inputClass} value={form.maximum_discount_amount} onChange={(e) => change('maximum_discount_amount', e.target.value)} />
+              <span className={helperClass}>حداکثر مبلغی که از هر سفارش بابت این کمپین کم می‌شود؛ مثلاً تخفیف ۲۰٪ با سقف ۱۰۰٬۰۰۰ تومان، حتی اگر محاسبه درصدی بیشتر شود، بیشتر از ۱۰۰٬۰۰۰ تومان تخفیف نمی‌دهد. خالی یعنی بدون سقف.</span>
+            </label>
             <label className="space-y-1 text-sm font-medium">اولویت بررسی کمپین
               <input type="number" min="0" className={inputClass} value={form.priority} onChange={(e) => change('priority', e.target.value)} />
               <span className={helperClass}>اگر چند تخفیف هم‌زمان قابل اعمال باشند، کمپین با عدد بزرگ‌تر زودتر بررسی می‌شود؛ ترکیب تخفیف‌ها تابع گزینه «قابل ترکیب» است.</span>
