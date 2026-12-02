@@ -6,10 +6,12 @@ import { formatPersianDateTime, jalaliDateTimeToIso, toJalaliDateTimeInput } fro
 import {
   createDiscountCampaign,
   fetchDiscountCampaigns,
+  fetchDiscountTargetOptions,
   updateDiscountCampaign,
   type DiscountCampaign,
   type DiscountCampaignPayload,
   type DiscountScope,
+  type DiscountTargetOption,
   type DiscountType,
 } from '@/lib/api';
 
@@ -28,8 +30,10 @@ type CampaignForm = {
   value: string;
   maximum_discount_amount: string;
   minimum_order_amount: string;
-  starts_at: string;
-  ends_at: string;
+  start_date: string;
+  start_time: string;
+  end_date: string;
+  end_time: string;
   priority: string;
   is_stackable: boolean;
   first_purchase_only: boolean;
@@ -41,25 +45,30 @@ type CampaignForm = {
 function emptyForm(now?: Date): CampaignForm {
   const start = now;
   const end = start ? new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000) : null;
+  const startParts = start ? toJalaliDateTimeInput(start).split(' ') : ['', ''];
+  const endParts = end ? toJalaliDateTimeInput(end).split(' ') : ['', ''];
   return {
     name: '', code: '', scope: 'product', product: '', category: '', brand: '',
     discount_type: 'percent', value: '10', maximum_discount_amount: '',
-    minimum_order_amount: '0', starts_at: start ? toJalaliDateTimeInput(start) : '',
-    ends_at: end ? toJalaliDateTimeInput(end) : '', priority: '100', is_stackable: false,
+    minimum_order_amount: '0', start_date: startParts[0], start_time: startParts[1],
+    end_date: endParts[0], end_time: endParts[1], priority: '100', is_stackable: false,
     first_purchase_only: false, max_uses: '', per_user_limit: '', is_active: true,
   };
 }
 
 function formFromCampaign(item: DiscountCampaign): CampaignForm {
+  const startParts = toJalaliDateTimeInput(item.starts_at).split(' ');
+  const endParts = toJalaliDateTimeInput(item.ends_at).split(' ');
   return {
     name: item.name, code: item.code ?? '', scope: item.scope,
     product: item.product?.toString() ?? '', category: item.category?.toString() ?? '',
     brand: item.brand?.toString() ?? '', discount_type: item.discount_type,
     value: String(item.value), maximum_discount_amount: item.maximum_discount_amount ?? '',
     minimum_order_amount: String(item.minimum_order_amount),
-    starts_at: toJalaliDateTimeInput(item.starts_at),
-    ends_at: toJalaliDateTimeInput(item.ends_at), priority: String(item.priority),
-    is_stackable: item.is_stackable, first_purchase_only: item.first_purchase_only,
+    start_date: startParts[0] ?? '', start_time: startParts[1] ?? '00:00',
+    end_date: endParts[0] ?? '', end_time: endParts[1] ?? '00:00',
+    priority: String(item.priority), is_stackable: item.is_stackable,
+    first_purchase_only: item.first_purchase_only,
     max_uses: item.max_uses?.toString() ?? '',
     per_user_limit: item.per_user_limit?.toString() ?? '', is_active: item.is_active,
   };
@@ -77,8 +86,8 @@ function makePayload(form: CampaignForm): DiscountCampaignPayload {
     value: form.value,
     maximum_discount_amount: form.maximum_discount_amount || null,
     minimum_order_amount: form.minimum_order_amount || '0',
-    starts_at: jalaliDateTimeToIso(form.starts_at) ?? '',
-    ends_at: jalaliDateTimeToIso(form.ends_at) ?? '',
+    starts_at: jalaliDateTimeToIso(`${form.start_date} ${form.start_time}`) ?? '',
+    ends_at: jalaliDateTimeToIso(`${form.end_date} ${form.end_time}`) ?? '',
     priority: Number(form.priority || 100),
     is_stackable: form.is_stackable,
     first_purchase_only: form.first_purchase_only,
@@ -97,6 +106,9 @@ export default function DiscountsAdminPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [targetOptions, setTargetOptions] = useState<DiscountTargetOption[]>([]);
+  const [productSearch, setProductSearch] = useState('');
+  const [optionsLoading, setOptionsLoading] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -119,11 +131,39 @@ export default function DiscountsAdminPage() {
     if (token && user && (user.is_superuser || user.permissions.includes('catalog.can_manage_discounts'))) void load();
   }, [token, user, load]);
 
+  useEffect(() => {
+    if (!token || form.scope === 'cart') {
+      setTargetOptions([]);
+      return;
+    }
+    if (form.scope === 'product' && productSearch.trim().length < 2 && !form.product) {
+      setTargetOptions([]);
+      return;
+    }
+    let cancelled = false;
+    setOptionsLoading(true);
+    fetchDiscountTargetOptions(
+      token,
+      form.scope,
+      form.scope === 'product' ? productSearch : '',
+      form.scope === 'product' && form.product ? Number(form.product) : undefined
+    ).then((options) => {
+      if (!cancelled) setTargetOptions(options);
+    }).catch((err) => {
+      if (!cancelled) setError(err instanceof Error ? err.message : 'دریافت فهرست اهداف تخفیف انجام نشد.');
+    }).finally(() => {
+      if (!cancelled) setOptionsLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [token, form.scope, form.product, productSearch]);
+
   const change = <K extends keyof CampaignForm>(key: K, value: CampaignForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   const reset = () => {
     setForm(emptyForm(new Date()));
+    setProductSearch('');
+    setTargetOptions([]);
     setEditingId(null);
   };
 
@@ -133,11 +173,11 @@ export default function DiscountsAdminPage() {
     if (form.scope === 'product' && !form.product ||
         form.scope === 'category' && !form.category ||
         form.scope === 'brand' && !form.brand) {
-      setError('برای دامنه انتخاب‌شده، شناسه هدف الزامی است.');
+      setError('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
       return;
     }
-    const startsAt = jalaliDateTimeToIso(form.starts_at);
-    const endsAt = jalaliDateTimeToIso(form.ends_at);
+    const startsAt = jalaliDateTimeToIso(`${form.start_date} ${form.start_time}`);
+    const endsAt = jalaliDateTimeToIso(`${form.end_date} ${form.end_time}`);
     if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) {
       setError('زمان پایان باید بعد از زمان شروع باشد.');
       return;
@@ -166,6 +206,7 @@ export default function DiscountsAdminPage() {
   const edit = (item: DiscountCampaign) => {
     setEditingId(item.id);
     setForm(formFromCampaign(item));
+    setProductSearch('');
     setError('');
     setNotice('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -217,17 +258,53 @@ export default function DiscountsAdminPage() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <label className="space-y-1 text-sm font-medium">نام کمپین<input required className={inputClass} value={form.name} onChange={(e) => change('name', e.target.value)} maxLength={160} /></label>
             <label className="space-y-1 text-sm font-medium">کد تخفیف (خالی = خودکار)<input className={inputClass} dir="ltr" value={form.code} onChange={(e) => change('code', e.target.value.toUpperCase())} maxLength={40} /></label>
-            <label className="space-y-1 text-sm font-medium">دامنه تخفیف<select className={inputClass} value={form.scope} onChange={(e) => change('scope', e.target.value as DiscountScope)}><option value="product">محصول</option><option value="category">دسته‌بندی</option><option value="brand">برند</option><option value="cart">کل سبد خرید</option></select></label>
+            <label className="space-y-1 text-sm font-medium">دامنه تخفیف<select className={inputClass} value={form.scope} onChange={(e) => {
+              const scope = e.target.value as DiscountScope;
+              change('scope', scope);
+              change('product', '');
+              change('category', '');
+              change('brand', '');
+              setProductSearch('');
+              setTargetOptions([]);
+            }}><option value="product">محصول</option><option value="category">دسته‌بندی</option><option value="brand">برند</option><option value="cart">کل سبد خرید</option></select></label>
 
-            {form.scope !== 'cart' && (
+            {form.scope === 'product' && (
+              <div className="space-y-1 text-sm font-medium">
+                <label htmlFor="discount-product-search">جست‌وجوی محصول</label>
+                <input id="discount-product-search" className={inputClass} value={productSearch} onChange={(e) => {
+                  setProductSearch(e.target.value);
+                  change('product', '');
+                }} placeholder="نام محصول یا SKU مانند ADD-7-001" />
+                <label htmlFor="discount-product-select" className="block pt-1">انتخاب محصول</label>
+                <select id="discount-product-select" required className={inputClass} value={form.product} onChange={(e) => change('product', e.target.value)}>
+                  <option value="">{optionsLoading ? 'در حال دریافت...' : 'ابتدا جست‌وجو و سپس محصول را انتخاب کنید'}</option>
+                  {targetOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name}{option.subtitle ? ` — ${option.subtitle}` : ''}{option.skus?.length ? ` | ${option.skus.join('، ')}` : ''}
+                    </option>
+                  ))}
+                </select>
+                <span className="block text-xs font-normal text-gray-600">با نام فارسی، نام انگلیسی یا کد SKU جست‌وجو کنید؛ تخفیف به تمام تنوع‌های محصول انتخاب‌شده اعمال می‌شود.</span>
+              </div>
+            )}
+
+            {form.scope === 'category' && (
               <label className="space-y-1 text-sm font-medium">
-                شناسه {form.scope === 'product' ? 'محصول' : form.scope === 'category' ? 'دسته‌بندی' : 'برند'}
-                <input required type="number" min="1" className={inputClass} value={form.scope === 'product' ? form.product : form.scope === 'category' ? form.category : form.brand} onChange={(e) => {
-                  if (form.scope === 'product') change('product', e.target.value);
-                  else if (form.scope === 'category') change('category', e.target.value);
-                  else if (form.scope === 'brand') change('brand', e.target.value);
-                }} />
-                <span className="block text-xs font-normal text-gray-500">شناسه عددی رکورد در کاتالوگ</span>
+                دسته‌بندی
+                <select required className={inputClass} value={form.category} onChange={(e) => change('category', e.target.value)}>
+                  <option value="">{optionsLoading ? 'در حال دریافت دسته‌بندی‌ها...' : 'انتخاب دسته‌بندی'}</option>
+                  {targetOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+                </select>
+              </label>
+            )}
+
+            {form.scope === 'brand' && (
+              <label className="space-y-1 text-sm font-medium">
+                برند
+                <select required className={inputClass} value={form.brand} onChange={(e) => change('brand', e.target.value)}>
+                  <option value="">{optionsLoading ? 'در حال دریافت برندها...' : 'انتخاب برند'}</option>
+                  {targetOptions.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+                </select>
               </label>
             )}
 
@@ -236,8 +313,20 @@ export default function DiscountsAdminPage() {
             <label className="space-y-1 text-sm font-medium">حداقل مبلغ کالاها (تومان)<input type="number" min="0" className={inputClass} value={form.minimum_order_amount} onChange={(e) => change('minimum_order_amount', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">سقف مبلغ تخفیف (اختیاری)<input type="number" min="1" className={inputClass} value={form.maximum_discount_amount} onChange={(e) => change('maximum_discount_amount', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">اولویت (عدد بیشتر = اولویت بالاتر)<input type="number" min="0" className={inputClass} value={form.priority} onChange={(e) => change('priority', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">شروع کمپین<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۰۹/۱۰ ۱۴:۳۰" className={inputClass} value={form.starts_at} onChange={(e) => change('starts_at', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">پایان کمپین<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۱۰/۱۰ ۲۳:۵۹" className={inputClass} value={form.ends_at} onChange={(e) => change('ends_at', e.target.value)} /></label>
+            <div className="space-y-2 rounded-xl border border-emerald-300/80 bg-white/60 p-3">
+              <span className="block text-sm font-medium">شروع کمپین</span>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1 text-xs text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۰۹/۱۰" className={inputClass} value={form.start_date} onChange={(e) => change('start_date', e.target.value)} /></label>
+                <label className="space-y-1 text-xs text-gray-700">ساعت<input required type="time" className={inputClass} value={form.start_time} onChange={(e) => change('start_time', e.target.value)} /></label>
+              </div>
+            </div>
+            <div className="space-y-2 rounded-xl border border-emerald-300/80 bg-white/60 p-3">
+              <span className="block text-sm font-medium">پایان کمپین</span>
+              <div className="grid grid-cols-2 gap-2">
+                <label className="space-y-1 text-xs text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۱۰/۱۰" className={inputClass} value={form.end_date} onChange={(e) => change('end_date', e.target.value)} /></label>
+                <label className="space-y-1 text-xs text-gray-700">ساعت<input required type="time" className={inputClass} value={form.end_time} onChange={(e) => change('end_time', e.target.value)} /></label>
+              </div>
+            </div>
             <label className="space-y-1 text-sm font-medium">حداکثر استفاده کل<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.max_uses} onChange={(e) => change('max_uses', e.target.value)} /></label>
             <label className="space-y-1 text-sm font-medium">حداکثر استفاده هر مشتری<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.per_user_limit} onChange={(e) => change('per_user_limit', e.target.value)} /></label>
           </div>
