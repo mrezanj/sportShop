@@ -115,7 +115,21 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <div className="p-3 flex-1">
                     <p className="text-xs text-pink-600 mb-1">{p.brand.name}</p>
                     <p className="text-sm font-medium text-gray-800 line-clamp-2">{p.name_fa}</p>
-                    {p.min_price !== null && <p className="text-sm text-pink-900 font-bold mt-1">{p.min_price.toLocaleString('fa-IR')} تومان</p>}
+                    {p.min_price !== null && (
+                      <div className="mt-1">
+                        {p.min_discount_amount > 0 && (
+                          <div className="flex items-center gap-1.5 mb-0.5">
+                            <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                              {p.min_discount_kind === 'percent'
+                                ? p.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
+                                : p.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                            </span>
+                            <span className="text-[10px] text-gray-500 line-through">{p.min_original_price?.toLocaleString('fa-IR')} تومان</span>
+                          </div>
+                        )}
+                        <p className="text-sm text-pink-900 font-bold">{p.min_price.toLocaleString('fa-IR')} تومان</p>
+                      </div>
+                    )}
                   </div>
                 </Link>
               ))}
