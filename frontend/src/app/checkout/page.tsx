@@ -629,7 +629,13 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="space-y-2 mb-4 max-h-64 overflow-y-auto">
+            <div
+              className={`space-y-2 mb-4 ${
+                items.length > 3
+                  ? 'max-h-64 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#ec4899_#fce7f3] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-pink-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-pink-400 hover:[&::-webkit-scrollbar-thumb]:bg-pink-600'
+                  : ''
+              }`}
+            >
               {items.map((i) => (
                 <div
                   key={i.variantId}
