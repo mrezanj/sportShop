@@ -455,6 +455,7 @@ export interface CartApiItem {
   discount_amount: number;
   discounted_subtotal: number;
   discount_percent: number;
+  discount_kind: string;
   quantity: number;
   stock: number;
   image_url: string | null;
