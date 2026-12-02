@@ -33,6 +33,7 @@ export interface CartItem {
   discountAmount: number;
   discountedSubtotal: number;
   discountPercent: number;
+  discountKind: string;
   quantity: number;
   stock: number;
 }
@@ -43,7 +44,7 @@ interface CartContextValue {
   totalPrice: number;
   totalDiscount: number;
   loading: boolean;
-  addItem: (item: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent'>) => Promise<void>;
+  addItem: (item: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent' | 'discountKind'>) => Promise<void>;
   removeItem: (variantId: number) => Promise<void>;
   updateQuantity: (variantId: number, quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
@@ -68,6 +69,7 @@ function mapServerCart(data: CartApiResponse): CartItem[] {
     discountAmount: Number(item.discount_amount ?? 0),
     discountedSubtotal: Number(item.discounted_subtotal ?? Number(item.price) * item.quantity),
     discountPercent: Number(item.discount_percent ?? 0),
+    discountKind: item.discount_kind ?? '',
     quantity: item.quantity,
     stock: item.stock,
   }));
@@ -95,6 +97,7 @@ function readGuestCart(): CartItem[] {
         discountAmount: Number(record.discountAmount ?? 0),
         discountedSubtotal: Number(record.discountedSubtotal ?? price * quantity),
         discountPercent: Number(record.discountPercent ?? 0),
+        discountKind: record.discountKind ?? '',
       } as CartItem];
     });
   } catch {
@@ -192,9 +195,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const existing = items.find((item) => item.variantId === newItem.variantId);
     const nextItems = existing
       ? items.map((item) => item.variantId === newItem.variantId
-          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock), discountAmount: 0, discountedSubtotal: item.price * Math.min(item.quantity + 1, item.stock), discountPercent: 0 }
+          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock), discountAmount: 0, discountedSubtotal: item.price * Math.min(item.quantity + 1, item.stock), discountPercent: 0, discountKind: '' }
           : item)
-       : [...items, { ...newItem, discountAmount: 0, discountedSubtotal: newItem.price, discountPercent: 0, quantity: 1 }];
+       : [...items, { ...newItem, discountAmount: 0, discountedSubtotal: newItem.price, discountPercent: 0, discountKind: '', quantity: 1 }];
     writeGuestCart(nextItems);
     setItems(nextItems);
   };
@@ -222,7 +225,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return;
     }
     const nextItems = items.map((item) =>
-      item.variantId === variantId ? { ...item, quantity: Math.min(quantity, item.stock), discountedSubtotal: item.price * Math.min(quantity, item.stock), discountAmount: 0, discountPercent: 0 } : item
+      item.variantId === variantId ? { ...item, quantity: Math.min(quantity, item.stock), discountedSubtotal: item.price * Math.min(quantity, item.stock), discountAmount: 0, discountPercent: 0, discountKind: '' } : item
     );
     writeGuestCart(nextItems);
     setItems(nextItems);
