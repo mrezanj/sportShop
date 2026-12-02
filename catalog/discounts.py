@@ -300,6 +300,7 @@ def build_public_product_discount_context(products, *, now=None):
             ends_at__gt=now,
             first_purchase_only=False,
             per_user_limit__isnull=True,
+            minimum_order_amount=0,
         ).filter(Q(code__isnull=True) | Q(code=""))
         .exclude(scope="cart")
         .order_by("-priority", "id")
@@ -309,20 +310,21 @@ def build_public_product_discount_context(products, *, now=None):
         variants = [variant for variant in product.variants.all() if variant.is_active]
         if not variants:
             continue
-        result = calculate_discounts(
-            user=None,
-            variants=variants,
-            quantities={variant.pk: 1 for variant in variants},
-            now=now,
-            campaigns=campaigns,
-            allowed_scopes={"product", "category", "brand"},
-        )
-        kinds = {item["discount_type"] for item in result["discounts"]}
-        kind = next(iter(kinds)) if len(kinds) == 1 else ("mixed" if kinds else "")
-        for line in result["lines"]:
+        for variant in variants:
+            result = calculate_discounts(
+                user=None,
+                variants=[variant],
+                quantities={variant.pk: 1},
+                now=now,
+                campaigns=campaigns,
+                allowed_scopes={"product", "category", "brand"},
+            )
+            line = result["lines"][0]
             amount = int(line["discount_amount"])
             original = int(line["unit_price"])
-            by_variant[line["variant_id"]] = {
+            kinds = {item["discount_type"] for item in result["discounts"]}
+            kind = next(iter(kinds)) if len(kinds) == 1 else ("mixed" if kinds else "")
+            by_variant[variant.pk] = {
                 "original_price": original,
                 "discounted_price": int(line["line_subtotal"]),
                 "discount_amount": amount,
