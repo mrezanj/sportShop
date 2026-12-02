@@ -12,7 +12,7 @@ const FREE_SHIPPING_THRESHOLD = 4_000_000;
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart, loading, refreshCart } =
+  const { items, totalItems, totalPrice, totalDiscount, updateQuantity, removeItem, clearCart, loading, refreshCart } =
     useCart();
 
   const [actionError, setActionError] = useState<string | null>(null);
@@ -154,9 +154,18 @@ export default function CartPage() {
                     </div>
 
                     <div className="text-left">
+                      {item.discountAmount > 0 && (
+                        <>
+                          <p className="text-xs text-gray-500 line-through">
+                            {(item.price * item.quantity).toLocaleString('fa-IR')} تومان
+                          </p>
+                          <p className="text-[11px] font-semibold text-rose-700">
+                            تخفیف {item.discountAmount.toLocaleString('fa-IR')} تومان
+                          </p>
+                        </>
+                      )}
                       <p className="font-bold text-pink-900">
-                        {(item.price * item.quantity).toLocaleString('fa-IR')}{' '}
-                        تومان
+                        {item.discountedSubtotal.toLocaleString('fa-IR')} تومان
                       </p>
                       <button
                         onClick={() => void runCartAction(() => removeItem(item.variantId))}
@@ -182,6 +191,13 @@ export default function CartPage() {
                 </span>
               </div>
 
+              {totalDiscount > 0 && (
+                <div className="flex justify-between items-center text-rose-700">
+                  <span>مجموع تخفیف‌ها</span>
+                  <span className="font-semibold">− {totalDiscount.toLocaleString('fa-IR')} تومان</span>
+                </div>
+              )}
+
               <div className="flex justify-between items-center">
                 <span className="text-gray-700">مالیات (۱۰٪)</span>
                 <span className="font-semibold text-gray-900">
@@ -204,6 +220,12 @@ export default function CartPage() {
                   {initialTotal.toLocaleString('fa-IR')} تومان
                 </span>
               </div>
+
+              {!isAuthenticated && (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+                  مبلغ تخفیف‌های اختصاصی و خودکار پس از ورود به حساب و بررسی سبد خرید محاسبه می‌شود.
+                </p>
+              )}
 
               <p className="text-xs text-gray-700 bg-white border border-pink-200 rounded-lg p-2 mt-2">
                 💡 هزینه ارسال در مرحله پرداخت بر اساس استان و روش انتخابی شما
