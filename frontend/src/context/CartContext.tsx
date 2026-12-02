@@ -192,7 +192,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const existing = items.find((item) => item.variantId === newItem.variantId);
     const nextItems = existing
       ? items.map((item) => item.variantId === newItem.variantId
-          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock), discountedSubtotal: item.price * Math.min(item.quantity + 1, item.stock) }
+          ? { ...item, quantity: Math.min(item.quantity + 1, item.stock), discountAmount: 0, discountedSubtotal: item.price * Math.min(item.quantity + 1, item.stock), discountPercent: 0 }
           : item)
        : [...items, { ...newItem, discountAmount: 0, discountedSubtotal: newItem.price, discountPercent: 0, quantity: 1 }];
     writeGuestCart(nextItems);
