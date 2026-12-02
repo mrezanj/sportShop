@@ -130,7 +130,14 @@ export default async function HomePage() {
                       { top: '40px', right: '30px', '--rot': '-5deg' } as React.CSSProperties
                     }
                   >
-                    <div className="aspect-square bg-pink-50">
+                    <div className="aspect-square bg-pink-50 relative">
+                        {heroProducts[0].min_discount_amount > 0 && (
+                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                            {heroProducts[0].min_discount_kind === 'percent'
+                              ? `${heroProducts[0].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
+                              : `${heroProducts[0].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                          </span>
+                        )}
                       {heroProducts[0].primary_image && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -147,11 +154,13 @@ export default async function HomePage() {
                       <p className="text-sm font-bold text-gray-900 mt-1 line-clamp-2">
                         {heroProducts[0].name_fa}
                       </p>
-                      {heroProducts[0].min_price && (
-                        <p className="text-sm font-bold text-pink-900 mt-2">
-                          از {heroProducts[0].min_price.toLocaleString('fa-IR')}{' '}
-                          تومان
-                        </p>
+                      {heroProducts[0].min_price !== null && (
+                        <div className="mt-2">
+                          {heroProducts[0].min_discount_amount > 0 && heroProducts[0].min_original_price !== null && (
+                            <p className="text-[11px] text-gray-500 line-through">{heroProducts[0].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                          )}
+                          <p className="text-sm font-bold text-pink-900">از {heroProducts[0].min_price.toLocaleString('fa-IR')} تومان</p>
+                        </div>
                       )}
                     </div>
                   </Link>
@@ -169,7 +178,14 @@ export default async function HomePage() {
                         } as React.CSSProperties
                       }
                     >
-                      <div className="aspect-square bg-pink-50">
+                      <div className="aspect-square bg-pink-50 relative">
+                        {heroProducts[1].min_discount_amount > 0 && (
+                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                            {heroProducts[1].min_discount_kind === 'percent'
+                              ? `${heroProducts[1].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
+                              : `${heroProducts[1].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                          </span>
+                        )}
                         {heroProducts[1].primary_image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -186,6 +202,14 @@ export default async function HomePage() {
                         <p className="text-xs font-bold text-gray-900 mt-1 line-clamp-2">
                           {heroProducts[1].name_fa}
                         </p>
+                        {heroProducts[1].min_price !== null && (
+                          <div className="mt-1">
+                            {heroProducts[1].min_discount_amount > 0 && heroProducts[1].min_original_price !== null && (
+                              <p className="text-[10px] text-gray-500 line-through">{heroProducts[1].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                            )}
+                            <p className="text-xs font-bold text-pink-900">{heroProducts[1].min_price.toLocaleString('fa-IR')} تومان</p>
+                          </div>
+                        )}
                       </div>
                     </Link>
                   )}
@@ -203,7 +227,14 @@ export default async function HomePage() {
                         } as React.CSSProperties
                       }
                     >
-                      <div className="aspect-square bg-pink-50">
+                      <div className="aspect-square bg-pink-50 relative">
+                        {heroProducts[2].min_discount_amount > 0 && (
+                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                            {heroProducts[2].min_discount_kind === 'percent'
+                              ? `${heroProducts[2].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
+                              : `${heroProducts[2].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                          </span>
+                        )}
                         {heroProducts[2].primary_image && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -220,6 +251,14 @@ export default async function HomePage() {
                         <p className="text-xs font-bold text-gray-900 mt-1 line-clamp-2">
                           {heroProducts[2].name_fa}
                         </p>
+                        {heroProducts[2].min_price !== null && (
+                          <div className="mt-1">
+                            {heroProducts[2].min_discount_amount > 0 && heroProducts[2].min_original_price !== null && (
+                              <p className="text-[10px] text-gray-500 line-through">{heroProducts[2].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                            )}
+                            <p className="text-xs font-bold text-pink-900">{heroProducts[2].min_price.toLocaleString('fa-IR')} تومان</p>
+                          </div>
+                        )}
                       </div>
                     </Link>
                   )}
@@ -693,6 +732,13 @@ function ProductCard({ product }: { product: Product }) {
             ❄ ارسال سرد
           </span>
         )}
+        {product.min_discount_amount > 0 && (
+          <span className="absolute top-2 right-2 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
+            {product.min_discount_kind === 'percent'
+              ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
+              : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+          </span>
+        )}
       </div>
       <div className="p-3.5">
         <p className="brand-label">{product.brand.name}</p>
@@ -700,14 +746,15 @@ function ProductCard({ product }: { product: Product }) {
           {product.name_fa}
         </h3>
         <div className="pt-2 border-t border-pink-100/70">
-          {product.min_price ? (
+          {product.min_price !== null ? (
             <>
               <p className="text-[10px] text-gray-500 mb-0.5">شروع از</p>
+              {product.min_discount_amount > 0 && product.min_original_price !== null && (
+                <p className="text-[11px] text-gray-500 line-through">{product.min_original_price.toLocaleString('fa-IR')} تومان</p>
+              )}
               <p className="price-display text-base">
                 {product.min_price.toLocaleString('fa-IR')}
-                <span className="text-xs font-semibold text-gray-600 mr-1">
-                  تومان
-                </span>
+                <span className="text-xs font-semibold text-gray-600 mr-1">تومان</span>
               </p>
             </>
           ) : (
