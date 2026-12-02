@@ -59,6 +59,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     discount_amount = serializers.SerializerMethodField()
     discounted_subtotal = serializers.SerializerMethodField()
     discount_percent = serializers.SerializerMethodField()
+    discount_kind = serializers.SerializerMethodField()
     stock = serializers.SerializerMethodField()
     variant_label = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
@@ -79,6 +80,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             "discount_amount",
             "discounted_subtotal",
             "discount_percent",
+            "discount_kind",
             "stock",
             "image_url",
         ]
@@ -99,6 +101,9 @@ class CartItemSerializer(serializers.ModelSerializer):
         original = int(obj.subtotal)
         amount = self.get_discount_amount(obj)
         return int((amount * 100 + original // 2) // original) if original and amount else 0
+
+    def get_discount_kind(self, obj):
+        return self._discount(obj).get("discount_kind", "")
 
     def get_stock(self, obj):
         return get_variant_inventory(obj.variant)["available"]
