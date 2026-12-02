@@ -144,7 +144,7 @@ export default function VariantSelector({
               {selected.discount_amount > 0 && (
                 <div className="flex items-center justify-end gap-2 mb-1">
                   <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                    {selected.discount_percent > 0 ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : selected.discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                    {selected.discount_kind === 'percent' ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : selected.discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
                   </span>
                   <span className="text-xs text-gray-500 line-through">
                     {selected.original_price.toLocaleString('fa-IR')} تومان
