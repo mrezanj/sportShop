@@ -93,23 +93,25 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "discounts": [], "_campaigns": [],
         }
 
-    queryset = DiscountCampaign.objects.filter(
-        is_active=True,
-        starts_at__lte=now,
-        ends_at__gt=now,
-    ).filter(Q(code__isnull=True) | Q(code=""))
-    if code:
+    if campaigns is None:
         queryset = DiscountCampaign.objects.filter(
-            Q(is_active=True),
-            Q(starts_at__lte=now),
-            Q(ends_at__gt=now),
-            Q(code__isnull=True) | Q(code="") | Q(code=code),
-        )
-    queryset = queryset.order_by("-priority", "id")
-    if lock:
-        queryset = queryset.select_for_update()
-
-    campaigns = list(queryset) if campaigns is None else list(campaigns)
+            is_active=True,
+            starts_at__lte=now,
+            ends_at__gt=now,
+        ).filter(Q(code__isnull=True) | Q(code=""))
+        if code:
+            queryset = DiscountCampaign.objects.filter(
+                Q(is_active=True),
+                Q(starts_at__lte=now),
+                Q(ends_at__gt=now),
+                Q(code__isnull=True) | Q(code="") | Q(code=code),
+            )
+        queryset = queryset.order_by("-priority", "id")
+        if lock:
+            queryset = queryset.select_for_update()
+        campaigns = list(queryset)
+    else:
+        campaigns = list(campaigns)
     if code and not any(campaign.code == code for campaign in campaigns):
         raise ValidationError({"discount_code": "کد تخفیف معتبر یا فعال نیست."})
 
