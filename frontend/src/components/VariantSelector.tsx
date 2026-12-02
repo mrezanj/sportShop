@@ -138,11 +138,28 @@ export default function VariantSelector({
       {/* Price + Add to cart */}
       {selected && (
         <div className="bg-pink-50 rounded-lg p-4 space-y-2">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-3">
             <span className="text-gray-600 text-sm">قیمت:</span>
-            <span className="text-pink-900 font-bold text-lg">
-              {selected.price.toLocaleString('fa-IR')} تومان
-            </span>
+            <div className="text-left">
+              {selected.discount_amount > 0 && (
+                <div className="flex items-center justify-end gap-2 mb-1">
+                  <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                    {selected.discount_percent > 0 ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : selected.discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                  </span>
+                  <span className="text-xs text-gray-500 line-through">
+                    {selected.original_price.toLocaleString('fa-IR')} تومان
+                  </span>
+                </div>
+              )}
+              <p className="text-pink-900 font-bold text-lg">
+                {selected.discounted_price.toLocaleString('fa-IR')} تومان
+              </p>
+              {selected.discount_amount > 0 && selected.discount_kind === 'fixed' && (
+                <p className="text-[11px] text-green-700 mt-0.5">
+                  صرفه‌جویی {selected.discount_amount.toLocaleString('fa-IR')} تومان
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex justify-between items-center text-sm">
             <span className="text-gray-600">موجودی:</span>
