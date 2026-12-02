@@ -1114,6 +1114,28 @@ async function discountApiRequest<T>(
   return data as T;
 }
 
+export interface DiscountTargetOption {
+  id: number;
+  name: string;
+  subtitle?: string;
+  skus?: string[];
+}
+
+export function fetchDiscountTargetOptions(
+  token: string,
+  scope: Exclude<DiscountScope, 'cart'>,
+  search = '',
+  selectedId?: number
+): Promise<DiscountTargetOption[]> {
+  const query = new URLSearchParams({ scope });
+  if (search.trim()) query.set('search', search.trim());
+  if (selectedId) query.set('selected_id', String(selectedId));
+  return discountApiRequest<DiscountTargetOption[]>(
+    token,
+    `discounts/target-options/?${query.toString()}`
+  );
+}
+
 export function fetchDiscountCampaigns(token: string): Promise<DiscountCampaign[]> {
   return discountApiRequest<DiscountCampaign[]>(token, 'discounts/');
 }
