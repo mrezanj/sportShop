@@ -151,7 +151,7 @@ export default async function ProductsPage({
                         </p>
                         {product.min_discount_amount > 0 && (
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                            <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                               {product.min_discount_kind === 'percent'
                                 ? product.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
                                 : product.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
