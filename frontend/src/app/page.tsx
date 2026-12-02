@@ -132,7 +132,7 @@ export default async function HomePage() {
                   >
                     <div className="aspect-square bg-pink-50 relative">
                         {heroProducts[0].min_discount_amount > 0 && (
-                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                          <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[0].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[0].min_discount_kind === 'fixed' ? 'bg-violet-700' : 'bg-amber-600'}`}>
                             {heroProducts[0].min_discount_kind === 'percent'
                               ? `${heroProducts[0].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
                               : `${heroProducts[0].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
@@ -180,7 +180,7 @@ export default async function HomePage() {
                     >
                       <div className="aspect-square bg-pink-50 relative">
                         {heroProducts[1].min_discount_amount > 0 && (
-                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                          <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[1].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[1].min_discount_kind === 'fixed' ? 'bg-violet-700' : 'bg-amber-600'}`}>
                             {heroProducts[1].min_discount_kind === 'percent'
                               ? `${heroProducts[1].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
                               : `${heroProducts[1].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
@@ -229,7 +229,7 @@ export default async function HomePage() {
                     >
                       <div className="aspect-square bg-pink-50 relative">
                         {heroProducts[2].min_discount_amount > 0 && (
-                          <span className="absolute right-2 top-2 z-10 rounded-full bg-rose-600 px-2 py-1 text-[10px] font-bold text-white shadow">
+                          <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[2].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[2].min_discount_kind === 'fixed' ? 'bg-violet-700' : 'bg-amber-600'}`}>
                             {heroProducts[2].min_discount_kind === 'percent'
                               ? `${heroProducts[2].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
                               : `${heroProducts[2].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
@@ -733,7 +733,7 @@ function ProductCard({ product }: { product: Product }) {
           </span>
         )}
         {product.min_discount_amount > 0 && (
-          <span className="absolute top-2 right-2 bg-rose-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
+          <span className={`absolute top-2 right-2 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-violet-700' : 'bg-amber-600'}`}>
             {product.min_discount_kind === 'percent'
               ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
               : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
