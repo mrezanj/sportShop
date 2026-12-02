@@ -451,6 +451,10 @@ export interface CartApiItem {
   brand_name: string;
   variant_label: string;
   price: string | number;
+  subtotal: number;
+  discount_amount: number;
+  discounted_subtotal: number;
+  discount_percent: number;
   quantity: number;
   stock: number;
   image_url: string | null;
@@ -461,6 +465,8 @@ export interface CartApiResponse {
   items: CartApiItem[];
   total_quantity: number;
   subtotal: string | number;
+  discount_amount: number;
+  discounted_subtotal: number;
 }
 
 async function cartRequest<T>(path: string, token: string, init?: RequestInit): Promise<T> {
