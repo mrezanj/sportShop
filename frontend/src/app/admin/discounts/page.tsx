@@ -124,7 +124,7 @@ export default function DiscountsAdminPage() {
   }, [token]);
 
   useEffect(() => {
-    setForm((current) => current.starts_at ? current : emptyForm(new Date()));
+    setForm((current) => current.start_date ? current : emptyForm(new Date()));
   }, []);
 
   useEffect(() => {
