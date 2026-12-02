@@ -112,6 +112,12 @@ export default function DiscountsAdminPage() {
   const [productSearch, setProductSearch] = useState('');
   const [optionsLoading, setOptionsLoading] = useState(false);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timeoutId = window.setTimeout(() => setNotice(''), 4500);
+    return () => window.clearTimeout(timeoutId);
+  }, [notice]);
+
   const load = useCallback(async () => {
     if (!token) return;
     setLoading(true);
