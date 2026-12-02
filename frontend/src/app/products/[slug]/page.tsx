@@ -119,7 +119,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       <div className="mt-1">
                         {p.min_discount_amount > 0 && (
                           <div className="flex items-center gap-1.5 mb-0.5">
-                            <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                            <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white ${p.min_discount_kind === 'percent' ? 'bg-rose-600' : p.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                               {p.min_discount_kind === 'percent'
                                 ? p.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
                                 : p.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
