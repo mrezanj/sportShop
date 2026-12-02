@@ -28,6 +28,7 @@ from .serializers import (
     ProductDetailSerializer,
 )
 from .services import build_product_inventory_context
+from .discounts import build_public_product_discount_context
 from .import_services import import_catalog_file
 
 
@@ -312,6 +313,7 @@ class ProductViewSet(PriceManagementMixin, viewsets.ReadOnlyModelViewSet):
         products = page if page is not None else queryset
         context = self.get_serializer_context()
         context.update(build_product_inventory_context(products))
+        context.update(build_public_product_discount_context(products))
         serializer = self.get_serializer(products, many=True, context=context)
         if page is not None:
             return self.get_paginated_response(serializer.data)
@@ -321,6 +323,7 @@ class ProductViewSet(PriceManagementMixin, viewsets.ReadOnlyModelViewSet):
         product = self.get_object()
         context = self.get_serializer_context()
         context.update(build_product_inventory_context([product]))
+        context.update(build_public_product_discount_context([product]))
         serializer = self.get_serializer(product, context=context)
         return Response(serializer.data)
 
