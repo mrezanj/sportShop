@@ -127,3 +127,48 @@ class HomepageDataTests(TestCase):
 
         self.assertEqual(bestseller["min_price"], 100000)
         self.assertEqual(new_product["min_price"], 100000)
+
+    @patch("core.views.build_public_product_discount_context")
+    @patch("core.views.OrderItem.objects.filter")
+    def test_homepage_includes_public_discount_data_for_bestsellers_and_new_products(
+        self, mock_order_filter, mock_discount_context
+    ):
+        queryset = MagicMock()
+        queryset.values.return_value = queryset
+        queryset.annotate.return_value = queryset
+        queryset.order_by.return_value = queryset
+        queryset.values_list.return_value = [product.id for product in self.products]
+        mock_order_filter.return_value = queryset
+
+        product = self.products[0]
+        variant = ProductVariant.objects.create(
+            product=product,
+            flavor="Discounted variant",
+            price=100000,
+        )
+        mock_discount_context.return_value = {
+            "public_discount_by_variant": {
+                variant.pk: {
+                    "original_price": 100000,
+                    "discounted_price": 80000,
+                    "discount_amount": 20000,
+                    "discount_percent": 20,
+                    "discount_kind": "percent",
+                }
+            }
+        }
+
+        response = self.client.get("/api/home/")
+
+        self.assertEqual(response.status_code, 200)
+        for collection in ("bestsellers", "new_products"):
+            discounted = next(
+                item for item in response.data[collection]
+                if item["id"] == product.id
+            )
+            self.assertEqual(discounted["min_price"], 80000)
+            self.assertEqual(discounted["min_original_price"], 100000)
+            self.assertEqual(discounted["min_discount_amount"], 20000)
+            self.assertEqual(discounted["min_discount_percent"], 20)
+            self.assertEqual(discounted["min_discount_kind"], "percent")
+        mock_discount_context.assert_called_once()
