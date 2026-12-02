@@ -82,6 +82,7 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "quantity": quantity,
             "gross": gross,
             "discount": ZERO,
+            "discount_types": set(),
             "remaining": gross,
         })
     gross_subtotal = sum((line["gross"] for line in lines), ZERO)
@@ -214,6 +215,7 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             allocated = allocations.get(line["variant"].pk, ZERO)
             if allocated:
                 line["discount"] += allocated
+                line["discount_types"].add(campaign.discount_type)
                 line["remaining"] -= allocated
 
         applied.append({
@@ -238,6 +240,11 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "unit_price": int(line["variant"].price),
             "gross_subtotal": int(line["gross"]),
             "discount_amount": int(line["discount"]),
+            "discount_kind": (
+                next(iter(line["discount_types"]))
+                if len(line["discount_types"]) == 1
+                else "mixed" if line["discount_types"] else ""
+            ),
             "line_subtotal": int(line["remaining"]),
         }
         for line in lines
