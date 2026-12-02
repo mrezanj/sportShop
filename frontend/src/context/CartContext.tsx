@@ -41,8 +41,9 @@ interface CartContextValue {
   items: CartItem[];
   totalItems: number;
   totalPrice: number;
+  totalDiscount: number;
   loading: boolean;
-  addItem: (item: Omit<CartItem, 'quantity' | 'id'>) => Promise<void>;
+  addItem: (item: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent'>) => Promise<void>;
   removeItem: (variantId: number) => Promise<void>;
   updateQuantity: (variantId: number, quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
@@ -85,7 +86,16 @@ function readGuestCart(): CartItem[] {
       const quantity = Number(record.quantity);
       if (!Number.isInteger(variantId) || variantId <= 0 ||
           !Number.isInteger(quantity) || quantity <= 0) return [];
-      return [{ ...record, variantId, quantity } as CartItem];
+      const price = Number(record.price ?? 0);
+      return [{
+        ...record,
+        variantId,
+        quantity,
+        price,
+        discountAmount: Number(record.discountAmount ?? 0),
+        discountedSubtotal: Number(record.discountedSubtotal ?? price * quantity),
+        discountPercent: Number(record.discountPercent ?? 0),
+      } as CartItem];
     });
   } catch {
     return [];
@@ -173,7 +183,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, loading, token]);
 
-  const addItem = async (newItem: Omit<CartItem, 'quantity' | 'id'>) => {
+  const addItem = async (newItem: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent'>) => {
     if (token) {
       await addServerCartItem(token, newItem.variantId, 1);
       await refreshServerCart(token);
@@ -237,10 +247,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.discountedSubtotal, 0);
+  const totalDiscount = items.reduce((sum, item) => sum + item.discountAmount, 0);
 
   return (
     <CartContext.Provider value={{
-      items, totalItems, totalPrice, loading,
+      items, totalItems, totalPrice, totalDiscount, loading,
       addItem, removeItem, updateQuantity, clearCart,
       refreshCart,
       getQuantityInCart,
