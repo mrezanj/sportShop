@@ -14,7 +14,7 @@ from inventory.models import (
     InventoryDocumentItem,
     InventoryMovement,
 )
-from catalog.models import Brand, Category, Product, ProductVariant
+from catalog.models import Brand, Category, Product, ProductVariant, DiscountCampaign
 from locations.testing import get_test_tehran_city
 from orders.models import (
     Order,
@@ -648,3 +648,29 @@ class CartAPITests(APITestCase):
         self.assertEqual(get_response.status_code, 401)
         self.assertEqual(post_response.status_code, 401)
         self.assertEqual(merge_response.status_code, 401)
+
+
+class CartDiscountDisplayTests(CartAPITests):
+    def test_cart_api_returns_discounted_line_and_cart_totals(self):
+        now = timezone.now()
+        DiscountCampaign.objects.create(
+            name="Cart product discount",
+            scope="product",
+            product=self.product,
+            discount_type="percent",
+            value=20,
+            starts_at=now - timedelta(days=1),
+            ends_at=now + timedelta(days=1),
+            is_active=True,
+            priority=100,
+        )
+        self.add_item(quantity=2)
+        response = self.client.get(self.cart_url)
+
+        self.assertEqual(response.status_code, 200)
+        line = response.data["items"][0]
+        self.assertEqual(int(line["subtotal"]), 200000)
+        self.assertEqual(line["discount_amount"], 40000)
+        self.assertEqual(line["discounted_subtotal"], 160000)
+        self.assertEqual(line["discount_percent"], 20)
+        self.assertEqual(int(response.data["discounted_subtotal"]), 160000)
