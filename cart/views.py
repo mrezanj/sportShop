@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from catalog.models import ProductVariant
+from catalog.discounts import calculate_discounts
 from orders.serializers import CreateOrderSerializer
 from .models import Cart, CartItem
 from .serializers import (
@@ -41,9 +42,24 @@ def cart_detail(request):
         .get()
     )
 
+    cart_items = list(cart.items.select_related("variant__product"))
+    variants = [item.variant for item in cart_items]
+    quantities = {item.variant_id: item.quantity for item in cart_items}
+    discount_result = calculate_discounts(
+        user=request.user,
+        variants=variants,
+        quantities=quantities,
+    )
+    discount_by_variant = {
+        line["variant_id"]: line for line in discount_result["lines"]
+    }
     serializer = CartSerializer(
         cart,
-        context={"request": request},
+        context={
+            "request": request,
+            "discount_by_variant": discount_by_variant,
+            "cart_discount_amount": discount_result["discount_amount"],
+        },
     )
     return Response(serializer.data)
 
