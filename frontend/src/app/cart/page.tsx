@@ -159,7 +159,13 @@ export default function CartPage() {
                           <p className="text-xs text-gray-500 line-through">
                             {(item.price * item.quantity).toLocaleString('fa-IR')} تومان
                           </p>
-                          <p className="text-[11px] font-semibold text-rose-700">
+                          <p className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${
+                            item.discountKind === 'percent'
+                              ? 'bg-rose-600'
+                              : item.discountKind === 'fixed'
+                                ? 'bg-blue-700'
+                                : 'bg-amber-600'
+                          }`}>
                             تخفیف {item.discountAmount.toLocaleString('fa-IR')} تومان
                           </p>
                         </>
