@@ -15,7 +15,9 @@ import {
   type DiscountType,
 } from '@/lib/api';
 
-const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-teal-500';
+const inputClass = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-100';
+const helperClass = 'block text-xs font-normal leading-6 text-gray-600';
+const dateInputClass = 'w-full rounded-xl border border-teal-300 bg-teal-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100';
 const number = (value: number | string | null) =>
   value === null ? '—' : Number(value).toLocaleString('fa-IR');
 
@@ -257,7 +259,10 @@ export default function DiscountsAdminPage() {
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <label className="space-y-1 text-sm font-medium">نام کمپین<input required className={inputClass} value={form.name} onChange={(e) => change('name', e.target.value)} maxLength={160} /></label>
-            <label className="space-y-1 text-sm font-medium">کد تخفیف (خالی = خودکار)<input className={inputClass} dir="ltr" value={form.code} onChange={(e) => change('code', e.target.value.toUpperCase())} maxLength={40} /></label>
+            <label className="space-y-1 text-sm font-medium">کد تخفیف (اختیاری)
+              <input className={inputClass} dir="ltr" value={form.code} onChange={(e) => change('code', e.target.value.toUpperCase())} maxLength={40} placeholder="مثلاً MADONE20" />
+              <span className={helperClass}>اگر خالی باشد، تخفیف خودکار و بدون واردکردن کد اعمال می‌شود. با تعیین کد، مشتری باید آن را در سبد خرید وارد کند.</span>
+            </label>
             <label className="space-y-1 text-sm font-medium">دامنه تخفیف<select className={inputClass} value={form.scope} onChange={(e) => {
               const scope = e.target.value as DiscountScope;
               change('scope', scope);
@@ -310,24 +315,35 @@ export default function DiscountsAdminPage() {
 
             <label className="space-y-1 text-sm font-medium">نوع تخفیف<select className={inputClass} value={form.discount_type} onChange={(e) => change('discount_type', e.target.value as DiscountType)}><option value="percent">درصدی</option><option value="fixed">مبلغ ثابت (تومان)</option></select></label>
             <label className="space-y-1 text-sm font-medium">{form.discount_type === 'percent' ? 'درصد تخفیف' : 'مبلغ تخفیف (تومان)'}<input required type="number" min="1" max={form.discount_type === 'percent' ? 100 : undefined} className={inputClass} value={form.value} onChange={(e) => change('value', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">حداقل مبلغ کالاها (تومان)<input type="number" min="0" className={inputClass} value={form.minimum_order_amount} onChange={(e) => change('minimum_order_amount', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">حداقل مبلغ سبد خرید (تومان)
+              <input type="number" min="0" className={inputClass} value={form.minimum_order_amount} onChange={(e) => change('minimum_order_amount', e.target.value)} />
+              <span className={helperClass}>تخفیف فقط وقتی اعمال می‌شود که جمع مبلغ کالاهای سبد، پیش از تخفیف، به این مقدار برسد. صفر یعنی بدون حداقل خرید.</span>
+            </label>
             <label className="space-y-1 text-sm font-medium">سقف مبلغ تخفیف (اختیاری)<input type="number" min="1" className={inputClass} value={form.maximum_discount_amount} onChange={(e) => change('maximum_discount_amount', e.target.value)} /></label>
-            <label className="space-y-1 text-sm font-medium">اولویت (عدد بیشتر = اولویت بالاتر)<input type="number" min="0" className={inputClass} value={form.priority} onChange={(e) => change('priority', e.target.value)} /></label>
-            <div className="space-y-2 rounded-xl border border-emerald-300/80 bg-white/60 p-3">
-              <span className="block text-sm font-medium">شروع کمپین</span>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="space-y-1 text-xs text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۰۹/۱۰" className={inputClass} value={form.start_date} onChange={(e) => change('start_date', e.target.value)} /></label>
-                <label className="space-y-1 text-xs text-gray-700">ساعت<input required type="time" className={inputClass} value={form.start_time} onChange={(e) => change('start_time', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">اولویت بررسی کمپین
+              <input type="number" min="0" className={inputClass} value={form.priority} onChange={(e) => change('priority', e.target.value)} />
+              <span className={helperClass}>اگر چند تخفیف هم‌زمان قابل اعمال باشند، کمپین با عدد بزرگ‌تر زودتر بررسی می‌شود؛ ترکیب تخفیف‌ها تابع گزینه «قابل ترکیب» است.</span>
+            </label>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-span-2">
+              <div className="space-y-2 rounded-xl border border-teal-300 bg-teal-100/80 p-3">
+                <span className="block text-sm font-semibold text-teal-950">شروع کمپین</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="space-y-1 text-xs font-medium text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۰۹/۱۰" className={dateInputClass} value={form.start_date} onChange={(e) => change('start_date', e.target.value)} /></label>
+                  <label className="space-y-1 text-xs font-medium text-gray-700">ساعت (۲۴ ساعته)<input required type="text" inputMode="numeric" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxLength={5} placeholder="۱۴:۳۰" dir="ltr" className={dateInputClass} value={form.start_time} onChange={(e) => change('start_time', e.target.value.replace(/[^0-9:]/g, '').slice(0, 5))} /></label>
+                </div>
+              </div>
+              <div className="space-y-2 rounded-xl border border-teal-300 bg-teal-100/80 p-3">
+                <span className="block text-sm font-semibold text-teal-950">پایان کمپین</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="space-y-1 text-xs font-medium text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۱۰/۱۰" className={dateInputClass} value={form.end_date} onChange={(e) => change('end_date', e.target.value)} /></label>
+                  <label className="space-y-1 text-xs font-medium text-gray-700">ساعت (۲۴ ساعته)<input required type="text" inputMode="numeric" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" maxLength={5} placeholder="۲۳:۵۹" dir="ltr" className={dateInputClass} value={form.end_time} onChange={(e) => change('end_time', e.target.value.replace(/[^0-9:]/g, '').slice(0, 5))} /></label>
+                </div>
               </div>
             </div>
-            <div className="space-y-2 rounded-xl border border-emerald-300/80 bg-white/60 p-3">
-              <span className="block text-sm font-medium">پایان کمپین</span>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="space-y-1 text-xs text-gray-700">تاریخ شمسی<input required type="text" inputMode="numeric" placeholder="۱۴۰۵/۱۰/۱۰" className={inputClass} value={form.end_date} onChange={(e) => change('end_date', e.target.value)} /></label>
-                <label className="space-y-1 text-xs text-gray-700">ساعت<input required type="time" className={inputClass} value={form.end_time} onChange={(e) => change('end_time', e.target.value)} /></label>
-              </div>
-            </div>
-            <label className="space-y-1 text-sm font-medium">حداکثر استفاده کل<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.max_uses} onChange={(e) => change('max_uses', e.target.value)} /></label>
+            <label className="space-y-1 text-sm font-medium">حداکثر استفاده کل
+              <input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.max_uses} onChange={(e) => change('max_uses', e.target.value)} />
+              <span className={helperClass}>سقف تعداد استفاده موفق از این کمپین توسط همه مشتریان؛ مثلاً ۱۰۰ یعنی پس از ۱۰۰ استفاده، کمپین دیگر اعمال نمی‌شود. خالی یعنی نامحدود.</span>
+            </label>
             <label className="space-y-1 text-sm font-medium">حداکثر استفاده هر مشتری<input type="number" min="1" className={inputClass} placeholder="بدون محدودیت" value={form.per_user_limit} onChange={(e) => change('per_user_limit', e.target.value)} /></label>
           </div>
 
