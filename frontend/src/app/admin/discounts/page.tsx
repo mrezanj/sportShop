@@ -114,7 +114,7 @@ export default function DiscountsAdminPage() {
 
   useEffect(() => {
     if (!notice) return;
-    const timeoutId = window.setTimeout(() => setNotice(''), 4500);
+    const timeoutId = window.setTimeout(() => setNotice(''), 3500);
     return () => window.clearTimeout(timeoutId);
   }, [notice]);
 
