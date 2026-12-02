@@ -50,6 +50,10 @@ export interface Product {
   category: Category;
   primary_image: string | null;
   min_price: number | null;
+  min_original_price: number | null;
+  min_discount_amount: number;
+  min_discount_percent: number;
+  min_discount_kind: string;
   requires_cold_shipping: boolean;
   minimum_age: number | null;
   consumption_goals?: string[];
@@ -99,6 +103,11 @@ export interface ProductVariant {
   attributes: Record<string, string | number | boolean>;
   sku: string;
   price: number;
+  original_price: number;
+  discounted_price: number;
+  discount_amount: number;
+  discount_percent: number;
+  discount_kind: string;
   stock: number;
   is_active: boolean;
 }
