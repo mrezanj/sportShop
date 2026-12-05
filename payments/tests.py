@@ -831,7 +831,7 @@ class PaymentFlowTests(TestCase):
         reservation.refresh_from_db()
         self.variant.refresh_from_db()
 
-        self.assertEqual(order.status, "paid")
+        self.assertEqual(order.status, "processing")
         histories = OrderStatusHistory.objects.filter(order=order).order_by("id")
 
         self.assertEqual(histories.count(), 2)
@@ -844,17 +844,22 @@ class PaymentFlowTests(TestCase):
         self.assertEqual(initial_history.changed_by, self.user)
 
         self.assertEqual(payment_history.old_status, "pending")
-        self.assertEqual(payment_history.new_status, "paid")
+        self.assertEqual(payment_history.new_status, "processing")
         self.assertIsNone(payment_history.changed_by)
         self.assertEqual(
             payment_history.note,
-            "پرداخت سفارش با موفقیت تأیید شد.",
+            "پرداخت سفارش تأیید شد؛ سفارش برای آماده‌سازی به انبار ارجاع شد.",
         )
 
         self.assertEqual(payment.status, "success")
-        self.assertEqual(reservation.status, "consumed")
-        self.assertIsNotNone(reservation.consumed_at)
-        self.assertEqual(self.get_batch_physical_quantity(), 3)
+        self.assertEqual(reservation.status, "active")
+        self.assertIsNone(reservation.consumed_at)
+        self.assertEqual(self.get_batch_physical_quantity(), 5)
+        sale_document = InventoryDocument.objects.get(source_order=order)
+        self.assertEqual(sale_document.status, "draft")
+        self.assertFalse(
+            InventoryMovement.objects.filter(document=sale_document).exists()
+        )
         remaining_cart_item = CartItem.objects.get(cart=cart, variant=self.variant)
         self.assertEqual(remaining_cart_item.quantity, 1)
 
@@ -1049,9 +1054,13 @@ class PaymentFlowTests(TestCase):
 
         self.assertEqual(payment.status, "success")
         self.assertTrue(payment.ref_id)
-        self.assertEqual(order.status, "paid")
-        self.assertEqual(reservation.status, "consumed")
-        self.assertEqual(self.get_batch_physical_quantity(), 3)
+        self.assertEqual(order.status, "processing")
+        self.assertEqual(reservation.status, "active")
+        self.assertEqual(self.get_batch_physical_quantity(), 5)
+        self.assertEqual(
+            InventoryDocument.objects.get(source_order=order).status,
+            "draft",
+        )
         self.assertEqual(
             Payment.objects.filter(order=order).count(),
             1,
@@ -1309,8 +1318,12 @@ class PaymentFlowTests(TestCase):
         order.refresh_from_db()
         self.variant.refresh_from_db()
 
-        self.assertEqual(order.status, "paid")
-        self.assertEqual(self.get_batch_physical_quantity(), 3)
+        self.assertEqual(order.status, "processing")
+        self.assertEqual(self.get_batch_physical_quantity(), 5)
+        self.assertEqual(
+            InventoryDocument.objects.get(source_order=order).status,
+            "draft",
+        )
 
     def test_expired_reservation_cannot_be_paid(self):
         order = self.create_order(quantity=2)
