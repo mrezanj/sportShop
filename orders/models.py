@@ -347,7 +347,7 @@ class Order(models.Model):
         ("pending", "در انتظار پرداخت"),
         ("paid", "پرداخت شده"),
         ("processing", "در حال آماده‌سازی سفارش"),
-        ("shipped", "ارسال شده"),
+        ("shipped", "تحویل داده شده به شرکت حمل‌ونقل"),
         ("delivered", "تحویل شده"),
         ("cancelled", "لغو شده"),
         ("discrepancy", "دارای مغایرت"),
