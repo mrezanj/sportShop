@@ -477,6 +477,7 @@ class Order(models.Model):
         permissions = [
             ("can_manage_order_status", "Can manage order status"),
             ("can_manage_order_shipping_cost", "Can manage order shipping cost"),
+            ("can_handoff_orders", "Can hand off prepared orders to carriers"),
         ]
         constraints = [
             models.CheckConstraint(
