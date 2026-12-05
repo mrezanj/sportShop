@@ -115,8 +115,8 @@ def add_inventory_document_item(
         pk=document_id,
     )
 
-    if document.status != "draft":
-        raise ValidationError("Only draft documents can be edited.")
+    if document.status not in {"draft", "rejected"}:
+        raise ValidationError("Only draft or rejected documents can be edited.")
 
     if document.created_by_id != user.id:
         raise PermissionDenied("Only the document creator can edit it.")
@@ -232,8 +232,8 @@ def submit_inventory_document(*, user, document_id):
         pk=document_id,
     )
 
-    if document.status != "draft":
-        raise ValidationError("Only draft documents can be submitted.")
+    if document.status not in {"draft", "rejected"}:
+        raise ValidationError("Only draft or rejected documents can be submitted.")
     valid_types = {value for value, label in InventoryDocument.DOCUMENT_TYPES}
 
     if document.document_type not in valid_types:
