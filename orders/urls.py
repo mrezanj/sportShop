@@ -17,6 +17,7 @@ urlpatterns = [
         name="shipping-preview",
     ),
     path("my/", views.my_orders, name="my-orders"),
+    path("staff/", views.staff_orders, name="staff-orders"),
     path("", views.create_order, name="create-order"),
     path("<str:order_number>/handoff/", views.handoff_order, name="handoff-order"),
     path("returns/", views.return_requests, name="return-requests"),
