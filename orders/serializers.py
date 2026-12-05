@@ -109,6 +109,51 @@ class OrderSerializer(serializers.ModelSerializer):
     )
     payment_status = serializers.SerializerMethodField()
     payment_status_display = serializers.SerializerMethodField()
+    status_history = serializers.SerializerMethodField()
+
+    def get_status_history(self, obj):
+        labels = dict(Order.STATUS_CHOICES)
+        rows = obj.status_history.select_related("changed_by").prefetch_related(
+            "changed_by__groups"
+        ).all()
+        result = []
+        for row in rows:
+            actor = row.changed_by
+            if actor is None:
+                actor_display = "سیستم"
+                actor_role = "سیستم"
+            else:
+                actor_display = actor.get_full_name().strip() or actor.username
+                roles = list(
+                    actor.groups.filter(
+                        name__in=[
+                            "مدیرعامل",
+                            "رئیس هیئت‌مدیره",
+                            "مدیر داخلی",
+                            "حسابدار",
+                            "انباردار",
+                            "مشاور",
+                        ]
+                    ).values_list("name", flat=True)[:2]
+                )
+                actor_role = " / ".join(roles) or ("مدیر سیستم" if actor.is_superuser else "کاربر")
+            created_at = row.created_at
+            to_gregorian = getattr(created_at, "togregorian", None)
+            if callable(to_gregorian):
+                created_at = to_gregorian()
+            result.append({
+                "id": row.pk,
+                "old_status": row.old_status,
+                "old_status_display": labels.get(row.old_status, "—"),
+                "new_status": row.new_status,
+                "new_status_display": labels.get(row.new_status, row.new_status),
+                "actor_display": actor_display,
+                "actor_role": actor_role,
+                "note": row.note,
+                "created_at": created_at.isoformat(),
+            })
+        return result
+
     def _latest_payment_status(self, obj):
         payments = list(obj.payments.all())
         if not payments:
@@ -138,6 +183,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "order_number",
             "status",
             "status_display",
+            "status_history",
             "payment_status",
             "payment_status_display",
             "first_name",
