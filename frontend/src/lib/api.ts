@@ -546,6 +546,8 @@ export interface OrderDetail {
   discount_amount: number;
   total_amount: number;
   tracking_code: string;
+  carrier_name: string;
+  handed_to_carrier_at: string | null;
   notes: string;
   items: OrderItemDetail[];
   created_at: string;
