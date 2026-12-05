@@ -186,7 +186,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, loading, token]);
 
-  const addItem = async (newItem: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent'>) => {
+  const addItem = async (newItem: Omit<CartItem, 'quantity' | 'id' | 'discountAmount' | 'discountedSubtotal' | 'discountPercent' | 'discountKind'>) => {
     if (token) {
       await addServerCartItem(token, newItem.variantId, 1);
       await refreshServerCart(token);
