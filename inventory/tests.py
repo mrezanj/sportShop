@@ -425,7 +425,6 @@ class InventoryServiceTests(TestCase):
         self.assertEqual(reservation.status, "active")
 
     def test_record_order_sale_rejects_incomplete_allocation(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 10)
 
@@ -1134,7 +1133,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         from .sale_services import record_order_sale
         from .document_services import (
             submit_inventory_document,
-            review_inventory_document,
             approve_inventory_document,
             reject_inventory_document,
         )
