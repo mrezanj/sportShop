@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-violet-300 focus:border-violet-500 focus:ring-2 focus:ring-violet-200';
@@ -34,6 +35,7 @@ const blankVariant:VariantForm = {
 
 export default function CatalogAssetsPage() {
   const {token,user,loading} = useAuth();
+  const {showToast} = useToast();
   const [products,setProducts] = useState<Product[]>([]);
   const [productId,setProductId] = useState('');
   const [variants,setVariants] = useState<Variant[]>([]);
@@ -47,8 +49,6 @@ export default function CatalogAssetsPage() {
   const [primary,setPrimary] = useState(false);
   const [editingImage,setEditingImage] = useState<number|null>(null);
   const [busy,setBusy] = useState(false);
-  const [error,setError] = useState('');
-  const [notice,setNotice] = useState('');
 
   const api = async (path:string,method='GET',body?:BodyInit, multipart=false) => {
     const response = await fetch(`${API_URL}/${path}`,{
@@ -67,7 +67,7 @@ export default function CatalogAssetsPage() {
       const rows = await api('management/products/');
       setProducts(rows);
       if(!productId && rows.length) setProductId(String(rows[0].id));
-    } catch(e) { setError(e instanceof Error?e.message:'دریافت محصولات ناموفق بود'); }
+    } catch(e) { showToast(e instanceof Error?e.message:'دریافت محصولات ناموفق بود','error'); }
   };
   const loadAssets = async (id=productId) => {
     if(!token || !id) {setVariants([]);setImages([]);return;}
@@ -77,7 +77,7 @@ export default function CatalogAssetsPage() {
         api(`management/products/${id}/images/`),
       ]);
       setVariants(v);setImages(i);
-    } catch(e) {setError(e instanceof Error?e.message:'دریافت اطلاعات ناموفق بود');}
+    } catch(e) {showToast(e instanceof Error?e.message:'دریافت اطلاعات ناموفق بود','error');}
   };
   useEffect(()=>{void loadProducts();},[token]);
   useEffect(()=>{if(productId) void loadAssets(productId);},[token,productId]);
@@ -97,9 +97,9 @@ export default function CatalogAssetsPage() {
   const saveVariant = async(e:FormEvent) => {
     e.preventDefault();if(!productId)return;
     const attributeRows = variantForm.attributes.filter(row=>row.key.trim()||row.value.trim());
-    if(attributeRows.some(row=>!row.key.trim()||!row.value.trim())) {setError('برای هر ویژگی، هر دو فیلد کلید و مقدار را تکمیل کنید.');return;}
+    if(attributeRows.some(row=>!row.key.trim()||!row.value.trim())) {showToast('برای هر ویژگی، هر دو فیلد کلید و مقدار را تکمیل کنید.','error');return;}
     const keys = attributeRows.map(row=>row.key.trim());
-    if(new Set(keys).size!==keys.length) {setError('کلید ویژگی‌های سفارشی نباید تکراری باشد.');return;}
+    if(new Set(keys).size!==keys.length) {showToast('کلید ویژگی‌های سفارشی نباید تکراری باشد.','error');return;}
     const attributes = Object.fromEntries(attributeRows.map(row=>[row.key.trim(),row.originalValue!==undefined&&String(row.originalValue)===row.value.trim()?row.originalValue:row.value.trim()]));
     const payload = {
       flavor:variantForm.flavor,weight:variantForm.weight,
@@ -113,13 +113,13 @@ export default function CatalogAssetsPage() {
       requires_special_packaging:variantForm.requires_special_packaging,
       special_packaging_cost:variantForm.special_packaging_cost||'0',is_active:variantForm.is_active,
     };
-    setBusy(true);setError('');setNotice('');
+    setBusy(true);
     try {
       await api(editingVariant? `management/variants/${editingVariant}/`:`management/products/${productId}/variants/`,
         editingVariant?'PATCH':'POST',JSON.stringify(payload));
-      setNotice(editingVariant?'تنوع به‌روزرسانی شد.':'تنوع و SKU ایجاد شد؛ قیمت اولیه در تاریخچه ثبت شد.');
+      showToast(editingVariant?'تنوع به‌روزرسانی شد.':'تنوع و SKU ایجاد شد؛ قیمت اولیه در تاریخچه ثبت شد.');
       resetVariant();await loadAssets();
-    } catch(e) {setError(e instanceof Error?e.message:'ذخیره تنوع ناموفق بود');}
+    } catch(e) {showToast(e instanceof Error?e.message:'ذخیره تنوع ناموفق بود','error');}
     finally {setBusy(false);}
   };
 
@@ -127,24 +127,24 @@ export default function CatalogAssetsPage() {
   const editImage = (image:ImageRow) => {setEditingImage(image.id);setImageFile(null);setAltText(image.alt_text);setImageOrder(String(image.order));setPrimary(image.is_primary);};
   const saveImage = async(e:FormEvent) => {
     e.preventDefault();if(!productId)return;
-    if(!editingImage&&!imageFile){setError('یک تصویر انتخاب کنید.');return;}
+    if(!editingImage&&!imageFile){showToast('یک تصویر انتخاب کنید.','error');return;}
     const data=new FormData();
     if(imageFile)data.append('image',imageFile);
     data.append('alt_text',altText);data.append('order',imageOrder);data.append('is_primary',String(primary));
-    setBusy(true);setError('');setNotice('');
+    setBusy(true);
     try {
       await api(editingImage?`management/images/${editingImage}/`:`management/products/${productId}/images/`,
         editingImage?'PATCH':'POST',data,true);
-      setNotice(editingImage?'اطلاعات تصویر ذخیره شد.':'تصویر به گالری اضافه شد.');
+      showToast(editingImage?'اطلاعات تصویر ذخیره شد.':'تصویر به گالری اضافه شد.');
       resetImage();await loadAssets();
-    } catch(e) {setError(e instanceof Error?e.message:'ذخیره تصویر ناموفق بود');}
+    } catch(e) {showToast(e instanceof Error?e.message:'ذخیره تصویر ناموفق بود','error');}
     finally {setBusy(false);}
   };
   const deleteImage = async(id:number) => {
     if(!window.confirm('تصویر حذف شود؟ در صورت حذف تصویر اصلی، تصویر بعدی به‌عنوان اصلی انتخاب می‌شود.'))return;
-    setError('');
-    try {await api(`management/images/${id}/`,'DELETE');setNotice('تصویر حذف شد.');await loadAssets();}
-    catch(e){setError(e instanceof Error?e.message:'حذف تصویر ناموفق بود');}
+    
+    try {await api(`management/images/${id}/`,'DELETE');showToast('تصویر حذف شد.');await loadAssets();}
+    catch(e){showToast(e instanceof Error?e.message:'حذف تصویر ناموفق بود','error');}
   };
 
   if(loading)return <main className="p-12 text-center">در حال بررسی دسترسی...</main>;
@@ -156,8 +156,6 @@ export default function CatalogAssetsPage() {
     <header className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-100 via-indigo-100 to-sky-100 p-5"><p className="section-label">مدیریت فروشگاه</p><h1 className="text-3xl font-bold text-pink-950">تنوع‌ها و گالری تصاویر</h1>
       <p className="mt-2 text-sm text-gray-600">قیمت فقط هنگام ایجاد SKU و از مسیر مجاز قیمت‌گذاری ثبت می‌شود؛ موجودی در این صفحه قابل تغییر نیست.</p>
     </header>
-    {error&&<div role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error}</div>}
-    {notice&&<div role="status" className="rounded-xl bg-emerald-50 p-3 text-emerald-800">{notice}</div>}
     <section className="rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-100 via-sky-100 to-teal-100 p-4">
       <label className="block space-y-2 text-sm font-bold">انتخاب محصول
         <select className={input} value={productId} onChange={e=>{setProductId(e.target.value);resetVariant();resetImage();}}><option value="">انتخاب کنید</option>{products.map(p=><option key={p.id} value={p.id}>{p.name_fa} — {p.slug}</option>)}</select>
