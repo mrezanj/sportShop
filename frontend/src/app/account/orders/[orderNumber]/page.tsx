@@ -242,7 +242,7 @@ function OrderDetailContent() {
                   <time className="text-xs text-slate-500">{formatOrderDate(event.created_at)}</time>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">{event.actor_display} · {event.actor_role}</p>
-                {event.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{event.note}</p>}
+                {event.message && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{event.message}</p>}
               </div>
             )) : (
               <p className="text-sm text-slate-500">هنوز رویدادی برای وضعیت این سفارش ثبت نشده است.</p>
