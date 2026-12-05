@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -157,7 +158,7 @@ export default function CartPage() {
                       {item.discountAmount > 0 && (
                         <>
                           <p className="text-xs text-gray-500 line-through">
-                            {(item.price * item.quantity).toLocaleString('fa-IR')} تومان
+                            {formatMoney(item.price * item.quantity)} تومان
                           </p>
                           <p className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${
                             item.discountKind === 'percent'
@@ -166,12 +167,12 @@ export default function CartPage() {
                                 ? 'bg-blue-700'
                                 : 'bg-amber-600'
                           }`}>
-                            تخفیف {item.discountAmount.toLocaleString('fa-IR')} تومان
+                            تخفیف {formatMoney(item.discountAmount)} تومان
                           </p>
                         </>
                       )}
                       <p className="font-bold text-pink-900">
-                        {item.discountedSubtotal.toLocaleString('fa-IR')} تومان
+                        {formatMoney(item.discountedSubtotal)} تومان
                       </p>
                       <button
                         onClick={() => void runCartAction(() => removeItem(item.variantId))}
@@ -193,21 +194,21 @@ export default function CartPage() {
               <div className="flex justify-between items-center">
                 <span className="text-gray-700">جمع کالاها</span>
                 <span className="font-semibold text-gray-900">
-                  {totalPrice.toLocaleString('fa-IR')} تومان
+                  {formatMoney(totalPrice)} تومان
                 </span>
               </div>
 
               {totalDiscount > 0 && (
                 <div className="flex justify-between items-center text-rose-700">
                   <span>مجموع تخفیف‌ها</span>
-                  <span className="font-semibold">− {totalDiscount.toLocaleString('fa-IR')} تومان</span>
+                  <span className="font-semibold">− {formatMoney(totalDiscount)} تومان</span>
                 </div>
               )}
 
               <div className="flex justify-between items-center">
                 <span className="text-gray-700">مالیات (۱۰٪)</span>
                 <span className="font-semibold text-gray-900">
-                  {vat.toLocaleString('fa-IR')} تومان
+                  {formatMoney(vat)} تومان
                 </span>
               </div>
 
@@ -223,7 +224,7 @@ export default function CartPage() {
                   مبلغ نهایی (بدون ارسال)
                 </span>
                 <span className="font-bold text-pink-900 text-lg">
-                  {initialTotal.toLocaleString('fa-IR')} تومان
+                  {formatMoney(initialTotal)} تومان
                 </span>
               </div>
 
