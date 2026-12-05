@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { formatMoney } from '@/lib/format';
 import {
   fetchProvinces,
   fetchCities,
   fetchShippingMethods,
-  createOrder,
+  fetchProfile,
+  createCartOrder,
   type Province,
   type City,
   type ShippingMethod,
@@ -23,7 +25,7 @@ import {
 export default function CheckoutPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading, user, token } = useAuth();
-  const { items, totalPrice } = useCart();
+  const { items, totalPrice, loading: cartLoading } = useCart();
 
   const [provinces, setProvinces] = useState<Province[]>([]);
   const [cities, setCities] = useState<City[]>([]);
@@ -64,6 +66,28 @@ export default function CheckoutPage() {
   useEffect(() => {
     fetchProvinces().then(setProvinces);
   }, []);
+
+  // Pre-fill recipient details from the saved customer profile.
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    fetchProfile(token)
+      .then((profile) => {
+        if (!active) return;
+        setForm((current) => ({
+          ...current,
+          first_name: current.first_name || profile.first_name || '',
+          last_name: current.last_name || profile.last_name || '',
+          mobile: current.mobile || profile.mobile,
+        }));
+      })
+      .catch(() => {
+        // Profile defaults are optional; the customer can enter the details manually.
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
 
   // Pre-fill mobile.
   useEffect(() => {
@@ -145,10 +169,10 @@ export default function CheckoutPage() {
 
   // Redirect if cart is empty.
   useEffect(() => {
-    if (!authLoading && items.length === 0 && !submitting) {
+    if (!authLoading && !cartLoading && items.length === 0 && !submitting) {
       router.push('/cart');
     }
-  }, [items.length, authLoading, router, submitting]);
+  }, [items.length, authLoading, cartLoading, router, submitting]);
 
   // Calculate the actual order amounts whenever cart or shipping selection changes.
   useEffect(() => {
@@ -292,12 +316,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
 
     try {
-      const response = await createOrder(
+      const response = await createCartOrder(
         {
-          items: items.map((i) => ({
-            variant_id: i.variantId,
-            quantity: i.quantity,
-          })),
           quote_token: preview.quote_token,
           shipping_method_slug: selectedMethodSlug,
           province: form.province,
@@ -325,7 +345,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (authLoading || items.length === 0) {
+  if (authLoading || cartLoading || items.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
         در حال بارگذاری...
@@ -333,8 +353,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const formatPrice = (amount: number) =>
-    amount.toLocaleString('fa-IR');
+  const formatPrice = formatMoney;
 
   return (
     <div className="min-h-screen bg-page" dir="rtl">
@@ -353,7 +372,7 @@ export default function CheckoutPage() {
 
         <form onSubmit={handleSubmit} className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <div className="border border-gray-200 rounded-xl p-4 bg-white">
+            <div className="border border-rose-300 bg-rose-100/70 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">اطلاعات گیرنده</h2>
 
               <div className="grid sm:grid-cols-2 gap-3">
@@ -363,7 +382,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   placeholder="نام *"
                   required
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900"
+                  className="border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
                 />
 
                 <input
@@ -386,7 +405,7 @@ export default function CheckoutPage() {
                   }
                   placeholder="شماره موبایل *"
                   dir="ltr"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-center text-gray-900"
+                  className="border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-center text-gray-900"
                   required
                 />
 
@@ -408,7 +427,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="border border-gray-200 rounded-xl p-4 bg-white">
+            <div className="border border-rose-200 bg-pink-50/80 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">آدرس</h2>
 
               <div className="grid sm:grid-cols-2 gap-3 mb-3">
@@ -417,7 +436,7 @@ export default function CheckoutPage() {
                   value={form.province}
                   onChange={handleChange}
                   required
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900 bg-white"
+                  className="border border-rose-200 rounded-lg px-3 py-2 text-sm bg-white transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
                 >
                   <option value="">انتخاب استان *</option>
                   {provinces.map((p) => (
@@ -433,7 +452,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   required
                   disabled={!form.province || loadingCities || cities.length === 0}
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900 bg-white disabled:bg-gray-100 disabled:text-gray-500"
+                  className="border border-rose-200 rounded-lg px-3 py-2 text-sm bg-white transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900 disabled:bg-rose-50 disabled:text-gray-500"
                 >
                   <option value="">
                     {!form.province
@@ -471,11 +490,11 @@ export default function CheckoutPage() {
                 placeholder="آدرس کامل پستی *"
                 required
                 rows={3}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-pink-800 text-gray-900"
+                className="w-full border border-rose-200 bg-white rounded-lg px-3 py-2 text-sm transition-colors focus:outline-none focus:border-pink-700 focus:ring-2 focus:ring-pink-100 text-gray-900"
               />
             </div>
 
-            <div className="border border-gray-200 rounded-xl p-4 bg-white">
+            <div className="border border-pink-200 bg-rose-100/60 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">روش ارسال</h2>
 
               {!form.province ? (
@@ -543,7 +562,7 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="border border-gray-200 rounded-xl p-4 bg-white">
+            <div className="border border-rose-200 bg-pink-100/60 rounded-2xl p-4 shadow-sm">
               <h2 className="font-bold text-gray-800 mb-3">
                 یادداشت سفارش (اختیاری)
               </h2>
@@ -559,10 +578,10 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <aside className="bg-pink-50 rounded-xl p-6 h-fit sticky top-24">
+          <aside className="bg-rose-100/80 border border-rose-300 rounded-2xl p-6 h-fit sticky top-24 shadow-sm">
             <h2 className="font-bold text-pink-900 mb-4">خلاصه سفارش</h2>
 
-            <div className="mb-4 rounded-xl border border-pink-200 bg-white p-3">
+            <div className="mb-4 rounded-xl border border-rose-300 bg-pink-50/90 p-3 shadow-sm">
               <label htmlFor="discount-code" className="mb-2 block text-sm font-bold text-gray-800">
                 کد تخفیف
               </label>
@@ -574,7 +593,7 @@ export default function CheckoutPage() {
                   placeholder="کد تخفیف را وارد کنید"
                   maxLength={40}
                   dir="ltr"
-                  className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900"
+                  className="min-w-0 flex-1 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm text-gray-900 transition-colors focus:border-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-100"
                 />
                 <button
                   type="button"
@@ -584,7 +603,7 @@ export default function CheckoutPage() {
                     setPriceConfirmed(false);
                     setError(null);
                   }}
-                  className="rounded-lg bg-pink-800 px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  className="cursor-pointer rounded-lg bg-pink-800 px-4 py-2 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-pink-900 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
                 >
                   اعمال
                 </button>
@@ -597,7 +616,7 @@ export default function CheckoutPage() {
                       setDiscountCodeInput('');
                       setPriceConfirmed(false);
                     }}
-                    className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 disabled:opacity-50"
+                    className="cursor-pointer rounded-lg border border-rose-300 bg-white px-3 py-2 text-sm font-semibold text-rose-800 transition-all duration-200 hover:border-rose-700 hover:bg-rose-800 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     حذف
                   </button>
@@ -610,7 +629,13 @@ export default function CheckoutPage() {
               )}
             </div>
 
-            <div className="space-y-2 mb-4 max-h-64 overflow-y-auto">
+            <div
+              className={`space-y-2 mb-4 ${
+                items.length > 3
+                  ? 'max-h-64 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#ec4899_#fce7f3] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-pink-100 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-pink-400 hover:[&::-webkit-scrollbar-thumb]:bg-pink-600'
+                  : ''
+              }`}
+            >
               {items.map((i) => (
                 <div
                   key={i.variantId}
@@ -679,6 +704,20 @@ export default function CheckoutPage() {
                       : formatPrice(preview.shipping_cost)}
                 </span>
               </div>
+
+              {preview && !preview.shipping.is_free && (preview.shipping.additional_weight_cost > 0 || preview.shipping.dimension_surcharge_cost > 0) && (
+                <div className="space-y-1 rounded-lg bg-gray-50 p-3 text-xs text-gray-700">
+                  {preview.shipping.additional_weight_cost > 0 && (
+                    <div className="flex justify-between"><span>هزینه اضافه وزن</span><span>{formatPrice(preview.shipping.additional_weight_cost)} تومان</span></div>
+                  )}
+                  {preview.shipping.dimension_surcharges.map(rule => (
+                    <div key={rule.rule_id} className="flex justify-between gap-2">
+                      <span>{({length:'طول',width:'عرض',height:'ارتفاع'} as const)[rule.dimension]} بیشتر از {rule.threshold_cm} سانتی‌متر ({rule.quantity} عدد)</span>
+                      <span className="whitespace-nowrap">{formatPrice(Number(rule.surcharge_cost))} تومان</span>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="flex justify-between">
                 <span className="text-gray-700">هزینه بسته‌بندی</span>
@@ -752,7 +791,7 @@ export default function CheckoutPage() {
                 !preview ||
                 !priceConfirmed
               }
-              className="w-full mt-4 bg-pink-800 hover:bg-pink-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg transition-colors"
+              className="w-full mt-4 cursor-pointer bg-pink-800 hover:bg-pink-900 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-2 disabled:shadow-none"
             >
               {submitting
                 ? 'در حال ثبت سفارش...'

@@ -14,7 +14,7 @@ function CallbackContent() {
   const authority = searchParams.get('authority') || '';
 
   const { isAuthenticated, loading: authLoading, token } = useAuth();
-  const { clearCart } = useCart();
+  const { refreshCart } = useCart();
 
   const [message, setMessage] = useState('در حال بررسی پرداخت...');
   const [error, setError] = useState<string | null>(null);
@@ -33,9 +33,13 @@ function CallbackContent() {
     hasRun.current = true;
 
     verifyPayment(orderNumber, status, authority, token)
-      .then((res) => {
+      .then(async (res) => {
         if (res.success) {
-          clearCart();
+          try {
+            await refreshCart();
+          } catch (cartError) {
+            console.error('Payment succeeded but cart cleanup failed:', cartError);
+          }
           setMessage('پرداخت با موفقیت انجام شد. در حال انتقال...');
           router.replace(
             `/checkout/success?order=${orderNumber}${
@@ -51,7 +55,7 @@ function CallbackContent() {
         setError('خطا در بررسی پرداخت.');
         router.replace(`/checkout/failed?order=${orderNumber}`);
       });
-  }, [token, orderNumber, status, authority, clearCart, router]);
+  }, [token, orderNumber, status, authority, refreshCart, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4" dir="rtl">

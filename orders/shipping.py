@@ -85,10 +85,9 @@ def _calculate_volumetric_weight(variant, divisor):
     if all(value is None for value in dimensions):
         return 0
 
+    # ابعاد مستقل و اختیاری‌اند؛ وزن حجمی فقط با تکمیل هر سه بُعد معنا دارد.
     if any(value is None for value in dimensions):
-        raise ShippingCalculationError(
-            f"ابعاد بسته‌بندی محصول «{variant.product.name_fa}» ناقص است."
-        )
+        return 0
 
     volume = (
         _decimal(variant.shipping_length_cm)
@@ -96,8 +95,14 @@ def _calculate_volumetric_weight(variant, divisor):
         * _decimal(variant.shipping_height_cm)
     )
 
+    # The standard cm³ / divisor formula returns kilograms.
+    # Convert to grams before rounding so the result matches all shipping
+    # weight fields and weight-tier configuration.
+    volumetric_weight_grams = (
+        volume * Decimal("1000") / Decimal(divisor)
+    )
     return int(
-        (volume / Decimal(divisor)).to_integral_value(
+        volumetric_weight_grams.to_integral_value(
             rounding=ROUND_CEILING
         )
     )
@@ -199,12 +204,9 @@ def calculate_shipping(
                 "تعداد محصولات برای محاسبه ارسال نامعتبر است."
             )
 
-        unit_weight = variant.shipping_weight_grams
-
-        if unit_weight is None or unit_weight <= 0:
-            raise ShippingCalculationError(
-                f"وزن قابل ارسال محصول «{variant.product.name_fa}» ثبت نشده است."
-            )
+        # وزن خالی برای محصولاتی که محاسبه وزن ارسال در آن‌ها کاربرد ندارد،
+        # معادل صفر در نظر گرفته می‌شود و مانع ثبت سفارش نیست.
+        unit_weight = variant.shipping_weight_grams or 0
 
         unit_volumetric_weight = _calculate_volumetric_weight(
             variant,
@@ -246,29 +248,67 @@ def calculate_shipping(
 
     included_weight = rate.included_weight_grams
     additional_weight_step = rate.additional_weight_step_grams
-
-    if included_weight <= 0 or additional_weight_step <= 0:
-        raise ShippingCalculationError(
-            "تنظیمات وزن تعرفه ارسال معتبر نیست."
-        )
+    configured_additional_weight_cost = _decimal(
+        rate.additional_weight_cost or 0
+    )
 
     additional_steps = 0
+    additional_weight_cost = Decimal("0")
 
-    if billable_weight > included_weight:
-        extra_weight = billable_weight - included_weight
+    # Extra-weight tiers are optional. They are enabled only when a
+    # positive per-step cost is configured; then both thresholds are required.
+    if configured_additional_weight_cost > 0:
+        if (
+            included_weight is None
+            or included_weight <= 0
+            or additional_weight_step is None
+            or additional_weight_step <= 0
+        ):
+            raise ShippingCalculationError(
+                "برای هزینه اضافه‌وزن، وزن پایه و اندازه هر پله باید معتبر باشند."
+            )
 
-        additional_steps = int(
-            (
-                Decimal(extra_weight)
-                / Decimal(additional_weight_step)
-            ).to_integral_value(rounding=ROUND_CEILING)
+        if billable_weight > included_weight:
+            extra_weight = billable_weight - included_weight
+
+            additional_steps = int(
+                (
+                    Decimal(extra_weight)
+                    / Decimal(additional_weight_step)
+                ).to_integral_value(rounding=ROUND_CEILING)
+            )
+
+        additional_weight_cost = (
+            Decimal(additional_steps) * configured_additional_weight_cost
         )
 
     base_shipping_cost = _decimal(rate.cost)
 
-    additional_weight_cost = (
-        Decimal(additional_steps)
-        * _decimal(rate.additional_weight_cost)
+    # هزینه هر قانون ابعاد به تعداد واحدهای واجد شرط اعمال می‌شود؛
+    # قوانین ابعاد و هزینه اضافه وزن با یکدیگر جمع می‌شوند.
+    dimension_surcharges = []
+    for rule in rate.dimension_surcharge_rules.filter(is_active=True):
+        field_name = f"shipping_{rule.dimension}_cm"
+        qualifying_quantity = sum(
+            int(item["quantity"])
+            for item in items
+            if getattr(item["variant"], field_name) is not None
+            and getattr(item["variant"], field_name) > rule.threshold_cm
+        )
+        if qualifying_quantity:
+            dimension_surcharges.append({
+                "rule_id": rule.id,
+                "dimension": rule.dimension,
+                "threshold_cm": str(rule.threshold_cm),
+                "quantity": qualifying_quantity,
+                "surcharge_cost": (
+                    _decimal(rule.surcharge_cost) * qualifying_quantity
+                ),
+            })
+
+    dimension_surcharge_cost = sum(
+        (entry["surcharge_cost"] for entry in dimension_surcharges),
+        Decimal("0"),
     )
 
     cold_shipping_cost = (
@@ -280,6 +320,7 @@ def calculate_shipping(
     raw_shipping_cost = (
         base_shipping_cost
         + additional_weight_cost
+        + dimension_surcharge_cost
         + cold_shipping_cost
     )
 
@@ -326,6 +367,14 @@ def calculate_shipping(
         "additional_weight_steps": additional_steps,
         "base_shipping_cost": str(base_shipping_cost),
         "additional_weight_cost": str(additional_weight_cost),
+        "dimension_surcharge_cost": str(dimension_surcharge_cost),
+        "dimension_surcharges": [
+            {
+                **entry,
+                "surcharge_cost": str(entry["surcharge_cost"]),
+            }
+            for entry in dimension_surcharges
+        ],
         "cold_shipping_cost": str(cold_shipping_cost),
         "raw_shipping_cost": str(raw_shipping_cost),
         "shipping_is_free": shipping_is_free,

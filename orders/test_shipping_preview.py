@@ -132,6 +132,8 @@ class ShippingPreviewAPITests(
             response.data["shipping"]["additional_weight_cost"],
             0,
         )
+        self.assertEqual(response.data["shipping"]["dimension_surcharge_cost"], 0)
+        self.assertEqual(response.data["shipping"]["dimension_surcharges"], [])
         self.assertFalse(response.data["shipping"]["is_free"])
 
         self.assertEqual(
@@ -296,6 +298,32 @@ class ShippingPreviewAPITests(
 
         self.assertEqual(response.status_code, 400)
 
+    def test_preview_allows_missing_weight_and_partial_dimensions(self):
+        self.variant.shipping_weight_grams = None
+        self.variant.shipping_length_cm = Decimal("25")
+        self.variant.shipping_width_cm = None
+        self.variant.shipping_height_cm = None
+        self.variant.save(update_fields=[
+            "shipping_weight_grams",
+            "shipping_length_cm",
+            "shipping_width_cm",
+            "shipping_height_cm",
+        ])
+
+        response = self.client.post(self.url, self.payload(), format="json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["shipping_cost"], 50000)
+        self.assertEqual(response.data["shipping"]["billable_weight_grams"], 0)
+
+    def test_inactive_product_is_rejected_even_when_variant_is_active(self):
+        self.variant.product.is_active = False
+        self.variant.product.save(update_fields=["is_active"])
+
+        response = self.client.post(self.url, self.payload(), format="json")
+
+        self.assertEqual(response.status_code, 400)
+
     def test_inactive_variant_is_rejected(self):
         self.variant.is_active = False
         self.variant.save(update_fields=["is_active"])
@@ -342,3 +370,63 @@ class ShippingPreviewAPITests(
         self.assertEqual(response.data["packaging_cost"], 0)
         self.assertTrue(response.data["shipping"]["is_free"])
         self.assertTrue(response.data["packaging"]["is_free"])
+
+    def test_preview_quote_creates_order_once_with_matching_shipping_snapshot(self):
+        preview_response = self.client.post(
+            self.url,
+            self.payload(),
+            format="json",
+        )
+        self.assertEqual(preview_response.status_code, 200)
+
+        order_payload = {
+            **self.payload(),
+            "quote_token": preview_response.data["quote_token"],
+            "first_name": "آزمایش",
+            "last_name": "کاربر",
+            "mobile": "09123456789",
+            "address": "آدرس کامل آزمایشی برای ثبت سفارش",
+            "postal_code": "1234567890",
+            "notes": "",
+        }
+        create_url = reverse("create-order")
+
+        create_response = self.client.post(
+            create_url,
+            order_payload,
+            format="json",
+        )
+
+        self.assertEqual(create_response.status_code, 201)
+        order = Order.objects.get(order_number=create_response.data["order_number"])
+        self.assertEqual(
+            order.total_amount,
+            Decimal(str(preview_response.data["total_amount"])),
+        )
+        self.assertEqual(
+            order.shipping_cost,
+            Decimal(str(preview_response.data["shipping_cost"])),
+        )
+        self.assertEqual(
+            order.packaging_cost,
+            Decimal(str(preview_response.data["packaging_cost"])),
+        )
+        self.assertEqual(
+            order.shipping_calculation_snapshot["rate_id"],
+            self.rate.id,
+        )
+        self.assertEqual(
+            order.shipping_calculation_snapshot["city_code"],
+            self.city.code,
+        )
+        reservation = StockReservation.objects.get(order=order)
+        self.assertEqual(reservation.quantity, 2)
+        self.assertEqual(reservation.status, "active")
+
+        replay_response = self.client.post(
+            create_url,
+            order_payload,
+            format="json",
+        )
+        self.assertEqual(replay_response.status_code, 400)
+        self.assertEqual(Order.objects.count(), 1)

@@ -118,7 +118,7 @@ function TestimonialCard({
         }`}
       style={{
         background:
-          'linear-gradient(to top, #f9a8d4 0%, #fbcfe8 55%, #fce7f3 100%)',
+          'linear-gradient(115deg, #D9C2EF 0%, #E8B8D8 48%, #F2BFCB 100%)',
       }}
 
     >
@@ -159,8 +159,8 @@ function TestimonialCard({
               key={i}
               className={
                 i < testimonial.rating
-                  ? 'text-amber-500 text-sm leading-none'
-                  : 'text-pink-300 text-sm leading-none'
+                  ? 'text-amber-600 text-sm leading-none drop-shadow-[0_1px_1px_rgba(120,70,20,0.18)]'
+                  : 'text-[#986A91] text-sm leading-none'
               }
             >
               ★

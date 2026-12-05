@@ -3,6 +3,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from django.db.models import Sum
 from catalog.services import build_product_inventory_context
+from catalog.discounts import build_public_product_discount_context
 from catalog.models import Product, Category, Brand
 from catalog.serializers import (
     ProductListSerializer,
@@ -78,6 +79,7 @@ def homepage_data(request):
 
     ctx = {"request": request}
     ctx.update(build_product_inventory_context(inventory_products))
+    ctx.update(build_public_product_discount_context(inventory_products))
 
     return Response(
         {

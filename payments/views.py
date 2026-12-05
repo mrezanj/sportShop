@@ -2,14 +2,14 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponseBadRequest
 from django.conf import settings
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from catalog.models import ProductVariant
-from orders.models import Order, StockReservation
+from orders.models import Order, OrderItem, StockReservation
 from .models import Payment, MockGatewayTransaction
 from .gateways import get_gateway
 from .gateways.base import PaymentResult
@@ -19,6 +19,7 @@ from orders.services import (
     consume_order_discount_redemptions,
     transition_order_status,
 )
+from .invoice_services import issue_invoice
 from datetime import timedelta
 
 # Maximum time to wait before considering an operation stale.
@@ -87,6 +88,50 @@ def _lock_and_validate_reservations(order, now):
     return valid, reservations, variants_by_id
 
 
+def _payment_callback_already_completed(order, authority):
+    """Return whether this callback belongs to an already completed payment."""
+    if order.status == "paid":
+        return True
+
+    if order.status not in {"processing", "shipped", "delivered"} or not authority:
+        return False
+
+    return Payment.objects.filter(
+        order=order,
+        status="success",
+        authority=authority,
+    ).exists()
+
+
+def _remove_paid_order_cart_quantities(order_id, user_id):
+    """Remove only purchased quantities after payment locks are released."""
+    from cart.models import Cart, CartItem
+
+    cart = Cart.objects.filter(user_id=user_id).first()
+    if cart is None:
+        return
+
+    purchased_items = OrderItem.objects.filter(
+        order_id=order_id,
+        variant__isnull=False,
+    ).order_by("variant_id")
+
+    for purchased_item in purchased_items:
+        updated = CartItem.objects.filter(
+            cart=cart,
+            variant_id=purchased_item.variant_id,
+            quantity__gt=purchased_item.quantity,
+        ).update(
+            quantity=models.F("quantity") - purchased_item.quantity
+        )
+        if not updated:
+            CartItem.objects.filter(
+                cart=cart,
+                variant_id=purchased_item.variant_id,
+                quantity__lte=purchased_item.quantity,
+            ).delete()
+
+
 def _complete_successful_payment(
     order,
     payment,
@@ -133,12 +178,18 @@ def _complete_successful_payment(
 
     consume_order_discount_redemptions(order)
 
+    transaction.on_commit(
+        lambda: _remove_paid_order_cart_quantities(order.pk, order.user_id),
+        robust=True,
+    )
+
     transition_order_status(
         order=order,
-        new_status="paid",
+        new_status="processing",
         changed_by=None,
-        note="پرداخت سفارش با موفقیت تأیید شد.",
+        note="پرداخت سفارش تأیید شد؛ سفارش برای آماده‌سازی به انبار ارجاع شد.",
     )
+    issue_invoice(order, payment)
     return True
 
 
@@ -202,7 +253,7 @@ def initiate_payment(request):
         except Order.DoesNotExist:
             return Response({"error": "سفارش یافت نشد."}, status=404)
 
-        if order.status == "paid":
+        if order.status in {"paid", "processing", "shipped", "delivered"}:
             return Response(
                 {"error": "این سفارش قبلاً پرداخت شده است."},
                 status=400,
@@ -458,7 +509,7 @@ def verify_payment(request):
         except Order.DoesNotExist:
             return Response({"error": "سفارش یافت نشد."}, status=404)
 
-        if order.status == "paid":
+        if _payment_callback_already_completed(order, authority):
             return Response({"success": True, "already_paid": True})
 
         if order.status != "pending":
@@ -569,7 +620,7 @@ def verify_payment(request):
             payment.status != "verifying"
             or payment.verification_started_at != verification_started_at
         ):
-            if order.status == "paid":
+            if _payment_callback_already_completed(order, authority):
                 return Response({"success": True, "already_paid": True})
 
             return Response(
@@ -1078,6 +1129,70 @@ def recover_payment(request):
                 "order_number": order.order_number,
             }
         )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def cancel_order(request):
+    """Cancel an unpaid order on the customer's explicit request."""
+    order_number = request.data.get("order_number")
+    if not order_number:
+        return Response({"error": "شماره سفارش الزامی است."}, status=400)
+
+    with transaction.atomic():
+        try:
+            order = Order.objects.select_for_update().get(
+                order_number=order_number,
+                user=request.user,
+            )
+        except Order.DoesNotExist:
+            return Response({"error": "سفارش یافت نشد."}, status=404)
+
+        if order.status == "cancelled":
+            return Response({
+                "success": True,
+                "already_cancelled": True,
+                "order_number": order.order_number,
+            })
+
+        if order.status != "pending":
+            return Response(
+                {"error": "فقط سفارش در انتظار پرداخت قابل لغو است."},
+                status=409,
+            )
+
+        payments = list(
+            Payment.objects.select_for_update()
+            .filter(order=order)
+            .order_by("id")
+        )
+        unsafe_payment_states = {"initiating", "verifying", "unknown", "pending"}
+        if any(payment.status in unsafe_payment_states for payment in payments):
+            return Response(
+                {
+                    "error": (
+                        "وضعیت تراکنش پرداخت هنوز نهایی نشده است. "
+                        "ابتدا نتیجه پرداخت را مشخص کنید و سپس سفارش را لغو کنید."
+                    )
+                },
+                status=409,
+            )
+
+        now = timezone.now()
+        _, reservations, _ = _lock_and_validate_reservations(order, now)
+        cancel_locked_order(
+            order,
+            reservations,
+            now,
+            changed_by=request.user,
+            note="لغو سفارش به درخواست مشتری.",
+        )
+
+    return Response({
+        "success": True,
+        "order_number": order.order_number,
+        "status": "cancelled",
+    })
 
 
 @require_http_methods(["GET", "POST"])

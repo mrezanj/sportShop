@@ -1,6 +1,37 @@
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+export function getApiErrorMessage(value: unknown, fallback: string): string {
+  const messages: string[] = [];
+  const visit = (item: unknown) => {
+    if (typeof item === 'string') {
+      const message = item.trim();
+      if (message) messages.push(message);
+      return;
+    }
+    if (Array.isArray(item)) {
+      item.forEach(visit);
+      return;
+    }
+    if (item && typeof item === 'object') {
+      const record = item as Record<string, unknown>;
+      const preferred = ['detail', 'message', 'error', 'non_field_errors', 'file', 'mobile', 'code', 'sku', 'items'];
+      const keys = [...preferred.filter(key => key in record), ...Object.keys(record).filter(key => !preferred.includes(key))];
+      keys.forEach(key => visit(record[key]));
+    }
+  };
+  visit(value);
+  const message = [...new Set(messages)].join('، ');
+  if (message.length <= 1) return fallback;
+
+  // Keep backend validation messages understandable in the Persian interface.
+  const translations: Record<string, string> = {
+    'batch expiration date cannot be in the past.': 'تاریخ انقضای بچ نمی‌تواند در گذشته باشد.',
+    'batch expiration date cannot be in the past': 'تاریخ انقضای بچ نمی‌تواند در گذشته باشد.',
+  };
+  return translations[message.trim().toLowerCase()] ?? message;
+}
+
 export interface Brand {
   id: number;
   name: string;
@@ -26,6 +57,10 @@ export interface Product {
   category: Category;
   primary_image: string | null;
   min_price: number | null;
+  min_original_price: number | null;
+  min_discount_amount: number;
+  min_discount_percent: number;
+  min_discount_kind: string;
   requires_cold_shipping: boolean;
   minimum_age: number | null;
   consumption_goals?: string[];
@@ -75,6 +110,11 @@ export interface ProductVariant {
   attributes: Record<string, string | number | boolean>;
   sku: string;
   price: number;
+  original_price: number;
+  discounted_price: number;
+  discount_amount: number;
+  discount_percent: number;
+  discount_kind: string;
   stock: number;
   is_active: boolean;
 }
@@ -102,6 +142,17 @@ export interface ProductDetail {
   variants: ProductVariant[];
   created_at: string;
   updated_at: string;
+}
+
+export async function fetchBrands(): Promise<Brand[]> {
+  try {
+    const res = await fetch(`${API_URL}/brands/`, { cache: 'no-store' });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : (data.results ?? []);
+  } catch {
+    return [];
+  }
 }
 
 export async function fetchBrandBySlug(slug: string): Promise<Brand> {
@@ -144,6 +195,19 @@ export interface AuthUser {
   id: number;
   mobile: string | null;
   is_staff: boolean;
+  is_superuser: boolean;
+  is_employee: boolean;
+  can_manage_staff: boolean;
+  roles: string[];
+  permissions: string[];
+}
+
+export function hasPermission(user: AuthUser | null, permission: string): boolean {
+  return !!user && (user.is_superuser || user.permissions.includes(permission));
+}
+
+export function hasAnyPermission(user: AuthUser | null, permissions: string[]): boolean {
+  return !!user && (user.is_superuser || permissions.some((permission) => user.permissions.includes(permission)));
 }
 
 export async function requestOTP(
@@ -156,11 +220,16 @@ export async function requestOTP(
   });
   const data = await res.json();
   if (!res.ok) {
-    const msg =
-      data?.mobile?.[0] ||
-      data?.detail ||
-      'خطا در ارسال کد. لطفاً دوباره تلاش کنید.';
-    throw new Error(msg);
+    const msg = getApiErrorMessage(data, 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.');
+    const retryAfterHeader = Number(res.headers.get('Retry-After'));
+    const retryMatch = msg.match(/(?:در|تا|after|in)\s*(\d+)\s*(?:ثانیه|second)/i)
+      || msg.match(/(\d+)\s*(?:ثانیه|second)/i);
+    const retryAfterSeconds = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
+      ? Math.ceil(retryAfterHeader)
+      : retryMatch ? Number(retryMatch[1]) : 0;
+    const error = new Error(msg) as Error & { retryAfterSeconds?: number };
+    if (retryAfterSeconds > 0) error.retryAfterSeconds = retryAfterSeconds;
+    throw error;
   }
   return data;
 }
@@ -176,8 +245,8 @@ export async function verifyOTP(
   });
   const data = await res.json();
   if (!res.ok) {
-    const msg = data?.code?.[0] || data?.detail || 'کد وارد شده صحیح نیست.';
-    throw new Error(msg);
+    const msg = getApiErrorMessage(data, 'کد وارد شده صحیح نیست.');
+    throw new Error(String(msg));
   }
   return data;
 }
@@ -194,6 +263,8 @@ export async function fetchMe(token: string): Promise<AuthUser> {
 export interface UserProfile {
   mobile: string;
   birth_date: string | null;
+  first_name: string;
+  last_name: string;
 }
 
 export async function fetchProfile(token: string): Promise<UserProfile> {
@@ -205,14 +276,14 @@ export async function fetchProfile(token: string): Promise<UserProfile> {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data?.detail || 'خطا در دریافت اطلاعات پروفایل.');
+    throw new Error(getApiErrorMessage(data, 'خطا در دریافت اطلاعات پروفایل.'));
   }
 
   return data;
 }
 
 export async function updateProfile(
-  birthDate: string,
+  payload: { birth_date?: string | null; first_name?: string; last_name?: string },
   token: string
 ): Promise<UserProfile> {
   const res = await fetch(`${API_URL}/auth/profile/`, {
@@ -221,17 +292,13 @@ export async function updateProfile(
       'Content-Type': 'application/json',
       Authorization: `Token ${token}`,
     },
-    body: JSON.stringify({ birth_date: birthDate || null }),
+    body: JSON.stringify(payload),
   });
 
   const data = await res.json();
 
   if (!res.ok) {
-    const message =
-      data?.birth_date?.[0] ||
-      data?.detail ||
-      'خطا در به‌روزرسانی پروفایل.';
-    throw new Error(message);
+    throw new Error(getApiErrorMessage(data, 'خطا در به‌روزرسانی پروفایل.'));
   }
 
   return data;
@@ -329,6 +396,26 @@ export async function fetchShippingMethods(
   }
 }
 
+export async function createCartOrder(
+  payload: Omit<CreateOrderPayload, 'items'>,
+  token: string
+): Promise<CreateOrderResponse> {
+  const res = await fetch(`${API_URL}/cart/checkout/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Token ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    const message = data?.detail || Object.values(data ?? {}).flat().find((value) => typeof value === 'string') || 'خطا در ثبت سفارش.';
+    throw new Error(String(message));
+  }
+  return data as CreateOrderResponse;
+}
+
 export async function createOrder(
   payload: CreateOrderPayload,
   token: string
@@ -363,6 +450,63 @@ export async function createOrder(
   return data;
 }
 
+export interface CartApiItem {
+  id: number;
+  variant_id: number;
+  product_name: string;
+  product_slug: string;
+  brand_name: string;
+  variant_label: string;
+  price: string | number;
+  subtotal: number;
+  discount_amount: number;
+  discounted_subtotal: number;
+  discount_percent: number;
+  discount_kind: string;
+  quantity: number;
+  stock: number;
+  image_url: string | null;
+}
+
+export interface CartApiResponse {
+  id: number;
+  items: CartApiItem[];
+  total_quantity: number;
+  subtotal: string | number;
+  discount_amount: number;
+  discounted_subtotal: number;
+}
+
+async function cartRequest<T>(path: string, token: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_URL}/cart/${path}`, {
+    ...init,
+    headers: {
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      Authorization: `Token ${token}`,
+      ...init?.headers,
+    },
+    cache: 'no-store',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = data?.detail || Object.values(data ?? {}).flat().find((v) => typeof v === 'string') || 'خطا در همگام‌سازی سبد خرید.';
+    throw new Error(String(message));
+  }
+  return data as T;
+}
+
+export const fetchCart = (token: string) => cartRequest<CartApiResponse>('', token);
+export const addCartItem = (token: string, variant_id: number, quantity = 1) =>
+  cartRequest<CartApiResponse>('items/', token, { method: 'POST', body: JSON.stringify({ variant_id, quantity }) });
+export const updateCartItem = (token: string, itemId: number, quantity: number) =>
+  cartRequest<CartApiResponse>(`items/${itemId}/`, token, { method: 'PATCH', body: JSON.stringify({ quantity }) });
+export const removeCartItem = (token: string, itemId: number) =>
+  cartRequest<CartApiResponse>(`items/${itemId}/remove/`, token, { method: 'DELETE' });
+export const clearServerCart = (token: string) =>
+  cartRequest<CartApiResponse>('clear/', token, { method: 'DELETE' });
+export const mergeGuestCart = (token: string, items: { variant_id: number; quantity: number }[]) =>
+  cartRequest<CartApiResponse>('merge/', token, { method: 'POST', body: JSON.stringify({ items }) });
+
 export interface OrderItemDetail {
   id: number;
   product_name: string;
@@ -382,6 +526,19 @@ export interface OrderDetail {
   order_number: string;
   status: string;
   status_display: string;
+  status_history: {
+    id: number;
+    old_status: string;
+    old_status_display: string;
+    new_status: string;
+    new_status_display: string;
+    actor_display: string;
+    actor_role: string;
+    message: string;
+    created_at: string;
+  }[];
+  payment_status: string;
+  payment_status_display: string;
   first_name: string;
   last_name: string;
   mobile: string;
@@ -400,6 +557,8 @@ export interface OrderDetail {
   discount_amount: number;
   total_amount: number;
   tracking_code: string;
+  carrier_name: string;
+  handed_to_carrier_at: string | null;
   notes: string;
   items: OrderItemDetail[];
   created_at: string;
@@ -430,6 +589,48 @@ export async function fetchOrderDetail(
   });
   if (!res.ok) throw new Error('Order not found');
   return res.json();
+}
+
+export interface InvoiceRecord {
+  invoice_number: string;
+  issued_at: string;
+  snapshot: {
+    document_type: string;
+    official_tax_invoice: boolean;
+    notice: string;
+    currency: string;
+    order_number: string;
+    seller: Record<string, string>;
+    buyer: Record<string, string>;
+    items: {
+      order_item_id: number;
+      sku: string;
+      product_name: string;
+      brand_name: string;
+      variant_label: string;
+      quantity: number;
+      unit_price: string;
+      subtotal: string;
+      discount_amount: string;
+      final_subtotal: string;
+    }[];
+    totals: Record<string, string>;
+    tax: { rate: string; amount: string; description: string };
+    payment: { gateway: string; reference: string; paid_at: string | null; amount: string };
+  };
+}
+
+export async function fetchInvoice(
+  orderNumber: string,
+  token: string
+): Promise<InvoiceRecord> {
+  const res = await fetch(`${API_URL}/payments/invoices/${encodeURIComponent(orderNumber)}/`, {
+    headers: { Authorization: `Token ${token}` },
+    cache: 'no-store',
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || 'فاکتور برای این سفارش در دسترس نیست.');
+  return data as InvoiceRecord;
 }
 
 export interface ReturnRequestItemPayload {
@@ -503,6 +704,25 @@ export async function initiatePayment(
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'خطا در شروع پرداخت');
+  return data;
+}
+
+export async function cancelOrder(
+  orderNumber: string,
+  token: string
+): Promise<{ success: boolean; already_cancelled?: boolean; order_number: string; status?: string }> {
+  const res = await fetch(`${API_URL}/payments/cancel-order/`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Token ${token}`,
+    },
+    body: JSON.stringify({ order_number: orderNumber }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || data.detail || 'لغو سفارش انجام نشد.');
+  }
   return data;
 }
 
@@ -581,6 +801,8 @@ export interface InventorySummary {
   can_create_document: boolean;
   can_review_document: boolean;
   can_approve_document: boolean;
+  is_executive: boolean;
+  can_view_reports: boolean;
 }
 
 export interface InventoryStockRow {
@@ -601,6 +823,8 @@ export interface InventoryDocumentRow {
   document_type: string;
   status: string;
   reference: string | null;
+  source_order_id: number | null;
+  created_by_type: 'user' | 'system';
   reason: string;
   created_by_id: number | null;
   reviewed_by_id: number | null;
@@ -664,11 +888,7 @@ async function inventoryRequest<T>(path: string, token: string, init?: RequestIn
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const message =
-      data?.detail ||
-      (typeof data === 'object' ? Object.values(data).flat().find((v) => typeof v === 'string') : null) ||
-      'خطا در دریافت اطلاعات انبار.';
-    throw new Error(String(message));
+    throw new Error(getApiErrorMessage(data, 'خطا در دریافت اطلاعات انبار.'));
   }
   return data as T;
 }
@@ -679,6 +899,16 @@ export function fetchInventorySummary(token: string) {
 
 export function fetchInventoryLowStock(token: string) {
   return inventoryRequest<{ count: number; results: InventoryStockRow[] }>('low-stock/', token);
+}
+
+export interface InventoryDocumentProductOption {
+  variant_id: number;
+  sku: string;
+  product_name: string;
+}
+
+export function fetchInventoryDocumentProducts(token: string) {
+  return inventoryRequest<InventoryDocumentProductOption[]>('document-products/', token);
 }
 
 export function fetchInventoryThresholds(token: string) {
@@ -816,23 +1046,25 @@ export async function bulkUpdateProductPrices(
     body: JSON.stringify(payload),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.detail || data?.sku || data?.items || 'به‌روزرسانی قیمت انجام نشد.');
+  if (!res.ok) throw new Error(getApiErrorMessage(data, 'به‌روزرسانی قیمت انجام نشد.'));
   return data;
 }
 
 export async function importProductPrices(
   token: string,
-  file: File
+  file: File,
+  mode: 'fixed' | 'increase_percent' | 'decrease_percent' = 'fixed'
 ): Promise<ProductPriceUpdateResult> {
   const form = new FormData();
   form.append('file', file);
+  form.append('mode', mode);
   const res = await fetch(`${API_URL}/products/import-prices/`, {
     method: 'POST',
     headers: { Authorization: `Token ${token}` },
     body: form,
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data?.detail || data?.file || data?.sku || 'ورود قیمت انجام نشد.');
+  if (!res.ok) throw new Error(getApiErrorMessage(data, 'ورود قیمت انجام نشد.'));
   return data;
 }
 
@@ -902,18 +1134,31 @@ async function discountApiRequest<T>(
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const firstFieldError = data && typeof data === 'object'
-      ? Object.values(data as Record<string, unknown>)
-          .flatMap((value) => Array.isArray(value) ? value : [value])
-          .find((value) => typeof value === 'string')
-      : undefined;
-    const message =
-      data?.detail ||
-      (typeof firstFieldError === 'string' ? firstFieldError : undefined) ||
-      'عملیات مدیریت تخفیف انجام نشد.';
-    throw new Error(message);
+    throw new Error(getApiErrorMessage(data, 'عملیات مدیریت تخفیف انجام نشد.'));
   }
   return data as T;
+}
+
+export interface DiscountTargetOption {
+  id: number;
+  name: string;
+  subtitle?: string;
+  skus?: string[];
+}
+
+export function fetchDiscountTargetOptions(
+  token: string,
+  scope: Exclude<DiscountScope, 'cart'>,
+  search = '',
+  selectedId?: number
+): Promise<DiscountTargetOption[]> {
+  const query = new URLSearchParams({ scope });
+  if (search.trim()) query.set('search', search.trim());
+  if (selectedId) query.set('selected_id', String(selectedId));
+  return discountApiRequest<DiscountTargetOption[]>(
+    token,
+    `discounts/target-options/?${query.toString()}`
+  );
 }
 
 export function fetchDiscountCampaigns(token: string): Promise<DiscountCampaign[]> {

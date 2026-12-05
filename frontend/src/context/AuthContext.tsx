@@ -67,6 +67,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+
+    // Reset any previously cached OTP form when the user signs out.
+    try {
+      sessionStorage.setItem('sportshop_reset_otp_flow', '1');
+      window.dispatchEvent(new Event('sportshop:logout'));
+    } catch {
+      // Storage may be unavailable in restricted browser contexts.
+    }
   };
 
   return (

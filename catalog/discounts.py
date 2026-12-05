@@ -58,7 +58,7 @@ def _allocate_cart_discount(amount, eligible_lines):
     return allocations
 
 
-def calculate_discounts(*, user, variants, quantities, discount_code="", now=None, lock=False):
+def calculate_discounts(*, user, variants, quantities, discount_code="", now=None, lock=False, campaigns=None, allowed_scopes=None):
     """
     Calculate deterministic discount allocations using current database state.
     Product/category/brand fixed discounts are per unit; cart fixed discounts
@@ -82,6 +82,7 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "quantity": quantity,
             "gross": gross,
             "discount": ZERO,
+            "discount_types": set(),
             "remaining": gross,
         })
     gross_subtotal = sum((line["gross"] for line in lines), ZERO)
@@ -93,23 +94,25 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "discounts": [], "_campaigns": [],
         }
 
-    queryset = DiscountCampaign.objects.filter(
-        is_active=True,
-        starts_at__lte=now,
-        ends_at__gt=now,
-    ).filter(Q(code__isnull=True) | Q(code=""))
-    if code:
+    if campaigns is None:
         queryset = DiscountCampaign.objects.filter(
-            Q(is_active=True),
-            Q(starts_at__lte=now),
-            Q(ends_at__gt=now),
-            Q(code__isnull=True) | Q(code="") | Q(code=code),
-        )
-    queryset = queryset.order_by("-priority", "id")
-    if lock:
-        queryset = queryset.select_for_update()
-
-    campaigns = list(queryset)
+            is_active=True,
+            starts_at__lte=now,
+            ends_at__gt=now,
+        ).filter(Q(code__isnull=True) | Q(code=""))
+        if code:
+            queryset = DiscountCampaign.objects.filter(
+                Q(is_active=True),
+                Q(starts_at__lte=now),
+                Q(ends_at__gt=now),
+                Q(code__isnull=True) | Q(code="") | Q(code=code),
+            )
+        queryset = queryset.order_by("-priority", "id")
+        if lock:
+            queryset = queryset.select_for_update()
+        campaigns = list(queryset)
+    else:
+        campaigns = list(campaigns)
     if code and not any(campaign.code == code for campaign in campaigns):
         raise ValidationError({"discount_code": "کد تخفیف معتبر یا فعال نیست."})
 
@@ -119,13 +122,17 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
     applied_ids = set()
 
     for campaign in campaigns:
+        if allowed_scopes is not None and campaign.scope not in allowed_scopes:
+            continue
         if campaign.code and campaign.code != code:
             continue
         if campaign.max_uses is not None and campaign.usage_count >= campaign.max_uses:
             if campaign.code == code:
                 raise ValidationError({"discount_code": "ظرفیت استفاده از این کد تکمیل شده است."})
             continue
-        if campaign.per_user_limit is not None:
+        if user is None and (campaign.per_user_limit is not None or campaign.first_purchase_only):
+            continue
+        if user is not None and campaign.per_user_limit is not None:
             used_by_user = DiscountRedemption.objects.filter(
                 campaign=campaign,
                 user=user,
@@ -135,7 +142,7 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
                 if campaign.code == code:
                     raise ValidationError({"discount_code": "سقف استفاده شما از این کد تکمیل شده است."})
                 continue
-        if campaign.first_purchase_only:
+        if user is not None and campaign.first_purchase_only:
             if first_purchase is None:
                 from orders.models import Order
                 has_paid_order = Order.objects.filter(user=user).filter(
@@ -208,6 +215,7 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             allocated = allocations.get(line["variant"].pk, ZERO)
             if allocated:
                 line["discount"] += allocated
+                line["discount_types"].add(campaign.discount_type)
                 line["remaining"] -= allocated
 
         applied.append({
@@ -232,6 +240,11 @@ def calculate_discounts(*, user, variants, quantities, discount_code="", now=Non
             "unit_price": int(line["variant"].price),
             "gross_subtotal": int(line["gross"]),
             "discount_amount": int(line["discount"]),
+            "discount_kind": (
+                next(iter(line["discount_types"]))
+                if len(line["discount_types"]) == 1
+                else "mixed" if line["discount_types"] else ""
+            ),
             "line_subtotal": int(line["remaining"]),
         }
         for line in lines
@@ -279,3 +292,52 @@ def record_discount_redemptions(*, result, order, user):
             discount_amount=amount,
             code_used=locked.code or "",
         )
+
+
+def build_public_product_discount_context(products, *, now=None):
+    """Return safe automatic product discounts for public catalog display.
+
+    Customer-specific, first-purchase, coupon-code and cart-wide campaigns are
+    excluded because public product pages cannot establish their eligibility
+    or the customer's complete cart.
+    """
+    now = now or timezone.now()
+    campaigns = list(
+        DiscountCampaign.objects.filter(
+            is_active=True,
+            starts_at__lte=now,
+            ends_at__gt=now,
+            first_purchase_only=False,
+            per_user_limit__isnull=True,
+            minimum_order_amount=0,
+        ).filter(Q(code__isnull=True) | Q(code=""))
+        .exclude(scope="cart")
+        .order_by("-priority", "id")
+    )
+    by_variant = {}
+    for product in products:
+        variants = [variant for variant in product.variants.all() if variant.is_active]
+        if not variants:
+            continue
+        for variant in variants:
+            result = calculate_discounts(
+                user=None,
+                variants=[variant],
+                quantities={variant.pk: 1},
+                now=now,
+                campaigns=campaigns,
+                allowed_scopes={"product", "category", "brand"},
+            )
+            line = result["lines"][0]
+            amount = int(line["discount_amount"])
+            original = int(line["unit_price"])
+            kinds = {item["discount_type"] for item in result["discounts"]}
+            kind = next(iter(kinds)) if len(kinds) == 1 else ("mixed" if kinds else "")
+            by_variant[variant.pk] = {
+                "original_price": original,
+                "discounted_price": int(line["line_subtotal"]),
+                "discount_amount": amount,
+                "discount_percent": int(_rounded(Decimal(amount) * 100 / original)) if amount and original else 0,
+                "discount_kind": kind if amount else "",
+            }
+    return {"public_discount_by_variant": by_variant}

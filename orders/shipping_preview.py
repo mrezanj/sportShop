@@ -246,6 +246,12 @@ class ShippingPreviewSerializer(serializers.Serializer):
                         shipping_result["snapshot"]["additional_weight_cost"]
                     )
                 ),
+                "dimension_surcharge_cost": int(
+                    Decimal(
+                        shipping_result["snapshot"]["dimension_surcharge_cost"]
+                    )
+                ),
+                "dimension_surcharges": shipping_result["snapshot"]["dimension_surcharges"],
                 "cold_shipping_cost": int(
                     Decimal(
                         shipping_result["snapshot"]["cold_shipping_cost"]

@@ -1,6 +1,7 @@
 from decimal import Decimal
 from uuid import uuid4
 
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -14,6 +15,7 @@ from orders.models import (
     ShippingConfiguration,
     ShippingMethod,
     ShippingRate,
+    ShippingSurchargeRule,
 )
 from orders.shipping import (
     ShippingCalculationError,
@@ -276,9 +278,9 @@ class ShippingCalculationTests(
     def test_volumetric_weight_and_additional_weight_cost(self):
         variant = self.create_product_variant(
             weight=1000,
-            length=200,
-            width=200,
-            height=200,
+            length=20,
+            width=20,
+            height=20,
         )
 
         self.rate.included_weight_grams = 1000
@@ -318,6 +320,62 @@ class ShippingCalculationTests(
             result["shipping_cost"],
             Decimal("70000"),
         )
+
+    def test_volumetric_weight_converts_kilograms_to_grams(self):
+        variant = self.create_product_variant(
+            weight=1000,
+            length=60,
+            width=40,
+            height=30,
+        )
+
+        result = self.calculate(self.method, self.city, variant)
+
+        # 60 × 40 × 30 / 5000 = 14.4 kg = 14,400 grams.
+        self.assertEqual(result["shipping_volumetric_weight_grams"], 14400)
+        self.assertEqual(result["shipping_billable_weight_grams"], 14400)
+
+    def test_weight_tiers_can_be_disabled_by_leaving_all_three_fields_empty(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = None
+        self.rate.additional_weight_cost = None
+        self.rate.save(update_fields=[
+            "included_weight_grams",
+            "additional_weight_step_grams",
+            "additional_weight_cost",
+        ])
+
+        heavy_variant = self.create_product_variant(weight=5000)
+        result = self.calculate(self.method, self.city, heavy_variant)
+
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
+        self.assertEqual(result["snapshot"]["additional_weight_steps"], 0)
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "0")
+        self.assertIsNone(result["snapshot"]["included_weight_grams"])
+        self.assertIsNone(result["snapshot"]["additional_weight_step_grams"])
+
+    def test_weight_tiers_can_be_disabled_when_additional_cost_is_zero(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = None
+        self.rate.additional_weight_cost = Decimal("0")
+        self.rate.save(update_fields=[
+            "included_weight_grams",
+            "additional_weight_step_grams",
+            "additional_weight_cost",
+        ])
+
+        heavy_variant = self.create_product_variant(weight=5000)
+        result = self.calculate(self.method, self.city, heavy_variant)
+
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "0")
+
+    def test_positive_extra_weight_cost_requires_both_weight_thresholds(self):
+        self.rate.included_weight_grams = None
+        self.rate.additional_weight_step_grams = 500
+        self.rate.additional_weight_cost = Decimal("10000")
+        with self.assertRaises(ValidationError):
+            self.rate.full_clean()
 
     def test_cold_shipping_cost_is_added_once_per_order(self):
         self.rate.included_weight_grams = 5000
@@ -431,34 +489,58 @@ class ShippingCalculationTests(
             Decimal("0"),
         )
 
-    def test_incomplete_dimensions_are_rejected(self):
+    def test_incomplete_dimensions_are_optional_and_do_not_block_shipping(self):
         variant = self.create_product_variant(
             weight=1000,
+            length=20,
+            width=30,
         )
 
-        # شبیه‌سازی داده ناقص در حافظه، بدون نقض constraint دیتابیس
-        variant.shipping_length_cm = Decimal("20")
-        variant.shipping_width_cm = Decimal("30")
-        variant.shipping_height_cm = None
+        result = self.calculate(self.method, self.city, variant)
 
-        with self.assertRaises(ShippingCalculationError):
-            self.calculate(
-                self.method,
-                self.city,
-                variant,
-            )
+        self.assertEqual(result["shipping_volumetric_weight_grams"], 0)
+        self.assertEqual(result["shipping_actual_weight_grams"], 1000)
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
 
-    def test_missing_shipping_weight_is_rejected(self):
+    def test_missing_shipping_weight_is_treated_as_zero(self):
+        variant = self.create_product_variant(weight=0)
+
+        result = self.calculate(self.method, self.city, variant)
+
+        self.assertEqual(result["shipping_actual_weight_grams"], 0)
+        self.assertEqual(result["shipping_billable_weight_grams"], 0)
+        self.assertEqual(result["shipping_cost"], Decimal("50000"))
+
+    def test_dimension_surcharges_are_added_to_extra_weight_cost(self):
         variant = self.create_product_variant(
-            weight=0,
+            weight=1500,
+            length=11,
+            width=6,
+            height=1,
+        )
+        self.rate.additional_weight_step_grams = 500
+        self.rate.additional_weight_cost = Decimal("10000")
+        self.rate.save(update_fields=["additional_weight_step_grams", "additional_weight_cost"])
+        ShippingSurchargeRule.objects.create(
+            rate=self.rate,
+            dimension="length",
+            threshold_cm=10,
+            surcharge_cost=Decimal("70000"),
+        )
+        ShippingSurchargeRule.objects.create(
+            rate=self.rate,
+            dimension="width",
+            threshold_cm=5,
+            surcharge_cost=Decimal("30000"),
         )
 
-        with self.assertRaises(ShippingCalculationError):
-            self.calculate(
-                self.method,
-                self.city,
-                variant,
-            )
+        result = self.calculate(self.method, self.city, variant, quantity=2)
+
+        self.assertEqual(result["snapshot"]["additional_weight_cost"], "40000")
+        self.assertEqual(result["snapshot"]["dimension_surcharge_cost"], "200000")
+        self.assertEqual(result["shipping_cost"], Decimal("290000"))
+        self.assertEqual(len(result["snapshot"]["dimension_surcharges"]), 2)
+        self.assertEqual(result["snapshot"]["dimension_surcharges"][0]["quantity"], 2)
 
     def test_snapshot_contains_city_and_rate_information(self):
         result = self.calculate(

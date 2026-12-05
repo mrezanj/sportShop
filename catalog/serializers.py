@@ -38,6 +38,29 @@ class ProductImageSerializer(serializers.ModelSerializer):
 
 class ProductVariantSerializer(serializers.ModelSerializer):
     stock = serializers.SerializerMethodField()
+    original_price = serializers.SerializerMethodField()
+    discounted_price = serializers.SerializerMethodField()
+    discount_amount = serializers.SerializerMethodField()
+    discount_percent = serializers.SerializerMethodField()
+    discount_kind = serializers.SerializerMethodField()
+
+    def _discount(self, obj):
+        return self.context.get("public_discount_by_variant", {}).get(obj.pk, {})
+
+    def get_original_price(self, obj):
+        return self._discount(obj).get("original_price", int(obj.price))
+
+    def get_discounted_price(self, obj):
+        return self._discount(obj).get("discounted_price", int(obj.price))
+
+    def get_discount_amount(self, obj):
+        return self._discount(obj).get("discount_amount", 0)
+
+    def get_discount_percent(self, obj):
+        return self._discount(obj).get("discount_percent", 0)
+
+    def get_discount_kind(self, obj):
+        return self._discount(obj).get("discount_kind", "")
 
     class Meta:
         model = ProductVariant
@@ -51,6 +74,11 @@ class ProductVariantSerializer(serializers.ModelSerializer):
             "attributes",
             "sku",
             "price",
+            "original_price",
+            "discounted_price",
+            "discount_amount",
+            "discount_percent",
+            "discount_kind",
             "stock",
             "is_active",
         ]
@@ -68,6 +96,39 @@ class ProductListSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     primary_image = serializers.SerializerMethodField()
     min_price = serializers.SerializerMethodField()
+    min_original_price = serializers.SerializerMethodField()
+    min_discount_amount = serializers.SerializerMethodField()
+    min_discount_percent = serializers.SerializerMethodField()
+    min_discount_kind = serializers.SerializerMethodField()
+
+    def _lowest_variant_pricing(self, obj):
+        inventory = self.context.get("variant_inventory", {})
+        discounts = self.context.get("public_discount_by_variant", {})
+        active = [v for v in obj.variants.all() if v.is_active]
+        available = [v for v in active if inventory.get(v.pk, {}).get("available", 0) > 0]
+        variants = available or active
+        return min(
+            ((int(discounts.get(v.pk, {}).get("discounted_price", v.price)), v) for v in variants),
+            key=lambda item: (item[0], item[1].pk),
+            default=(None, None),
+        )
+
+    def get_min_original_price(self, obj):
+        _, variant = self._lowest_variant_pricing(obj)
+        if variant is None:
+            return None
+        return int(self.context.get("public_discount_by_variant", {}).get(variant.pk, {}).get("original_price", variant.price))
+
+    def get_min_discount_amount(self, obj):
+        _, variant = self._lowest_variant_pricing(obj)
+        return int(self.context.get("public_discount_by_variant", {}).get(variant.pk, {}).get("discount_amount", 0)) if variant else 0
+
+    def get_min_discount_percent(self, obj):
+        _, variant = self._lowest_variant_pricing(obj)
+        return int(self.context.get("public_discount_by_variant", {}).get(variant.pk, {}).get("discount_percent", 0)) if variant else 0
+
+    def get_min_discount_kind(self, obj):
+        return self.context.get("public_discount_by_variant", {}).get(self._lowest_variant_pricing(obj)[1].pk, {}).get("discount_kind", "") if self._lowest_variant_pricing(obj)[1] else ""
 
     class Meta:
         model = Product
@@ -80,6 +141,10 @@ class ProductListSerializer(serializers.ModelSerializer):
             "category",
             "primary_image",
             "min_price",
+            "min_original_price",
+            "min_discount_amount",
+            "min_discount_percent",
+            "min_discount_kind",
             "requires_cold_shipping",
             "minimum_age",
             "created_at",
@@ -97,22 +162,8 @@ class ProductListSerializer(serializers.ModelSerializer):
         return None
 
     def get_min_price(self, obj):
-        inventory = self.context.get("variant_inventory", {})
-
-        active_variants = [
-            variant for variant in obj.variants.all() if variant.is_active
-        ]
-
-        available_variants = [
-            variant
-            for variant in active_variants
-            if inventory.get(variant.pk, {}).get("available", 0) > 0
-        ]
-
-        variants = available_variants or active_variants
-        prices = [variant.price for variant in variants]
-
-        return min(prices) if prices else None
+        price, _ = self._lowest_variant_pricing(obj)
+        return price
 
 
 class ProductDetailSerializer(serializers.ModelSerializer):

@@ -1,5 +1,6 @@
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from rest_framework.decorators import api_view, permission_classes
@@ -21,8 +22,13 @@ from .serializers import (
     ShippingMethodSerializer,
     CreateOrderSerializer,
     OrderSerializer,
+    StaffOrderQueueSerializer,
 )
-from .services import cancel_locked_order
+from .services import (
+    cancel_locked_order,
+    transition_order_status,
+    InvalidOrderStatusTransition,
+)
 
 
 @api_view(["GET"])
@@ -162,9 +168,42 @@ def create_order(request):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
+def staff_orders(request):
+    if not (
+        request.user.has_perm("orders.can_handoff_orders")
+        or request.user.has_perm("orders.can_manage_order_status")
+    ):
+        return Response({"detail": "شما مجوز مشاهده صف آماده‌سازی سفارش‌ها را ندارید."}, status=403)
+
+    queryset = Order.objects.select_related("inventory_sale_document").prefetch_related(
+        "items",
+        "payments",
+        "status_history__changed_by__groups",
+    ).order_by("-created_at", "-id")
+
+    queryset = queryset.filter(status="processing")
+
+    search = request.query_params.get("search", "").strip()
+    if search:
+        queryset = queryset.filter(
+            Q(order_number__icontains=search)
+            | Q(mobile__icontains=search)
+            | Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+        )
+
+    paginator = PageNumberPagination()
+    paginator.page_size = 25
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = StaffOrderQueueSerializer(page, many=True)
+    return paginator.get_paginated_response(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def order_detail(request, order_number):
     try:
-        order = Order.objects.prefetch_related("items").get(
+        order = Order.objects.select_related("inventory_sale_document").prefetch_related("items", "payments", "status_history__changed_by__groups").get(
             order_number=order_number,
             user=request.user,
         )
@@ -182,7 +221,8 @@ def order_detail(request, order_number):
 def my_orders(request):
     qs = (
         Order.objects.filter(user=request.user)
-        .prefetch_related("items")
+        .select_related("inventory_sale_document")
+        .prefetch_related("items", "payments", "status_history__changed_by__groups")
     )
 
     paginator = PageNumberPagination()
@@ -192,6 +232,89 @@ def my_orders(request):
     serializer = OrderSerializer(page, many=True)
 
     return paginator.get_paginated_response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def handoff_order(request, order_number):
+    if not request.user.has_perm("orders.can_handoff_orders"):
+        return Response(
+            {"detail": "شما مجوز تحویل سفارش به شرکت حمل‌ونقل را ندارید."},
+            status=403,
+        )
+
+    carrier_name = request.data.get("carrier_name", "")
+    tracking_code = request.data.get("tracking_code", "")
+    if (
+        not isinstance(carrier_name, str)
+        or not carrier_name.strip()
+        or len(carrier_name.strip()) > 100
+    ):
+        return Response(
+            {"detail": "نام شرکت حمل‌ونقل الزامی و حداکثر ۱۰۰ نویسه است."},
+            status=400,
+        )
+    if (
+        not isinstance(tracking_code, str)
+        or not tracking_code.strip()
+        or len(tracking_code.strip()) > 100
+    ):
+        return Response(
+            {"detail": "کد رهگیری الزامی و حداکثر ۱۰۰ نویسه است."},
+            status=400,
+        )
+
+    try:
+        with transaction.atomic():
+            try:
+                order = Order.objects.select_for_update().get(
+                    order_number=order_number,
+                )
+            except Order.DoesNotExist:
+                return Response({"detail": "سفارش یافت نشد."}, status=404)
+
+            if order.status != "processing":
+                return Response(
+                    {"detail": "فقط سفارش در حال آماده‌سازی قابل تحویل به حمل‌ونقل است."},
+                    status=409,
+                )
+            if not order.payments.filter(status="success").exists():
+                return Response(
+                    {"detail": "برای این سفارش پرداخت موفق ثبت نشده است."},
+                    status=409,
+                )
+
+            sale_document = getattr(order, "inventory_sale_document", None)
+            if sale_document is None or sale_document.status != "approved":
+                return Response(
+                    {"detail": "تا تأیید نهایی سند خروج انبار، امکان تحویل به حمل‌ونقل وجود ندارد."},
+                    status=409,
+                )
+
+            now = timezone.now()
+            order.carrier_name = carrier_name.strip()
+            order.tracking_code = tracking_code.strip()
+            order.handed_to_carrier_at = now
+            order.save(
+                update_fields=[
+                    "carrier_name",
+                    "tracking_code",
+                    "handed_to_carrier_at",
+                    "updated_at",
+                ]
+            )
+
+            transition_order_status(
+                order=order,
+                new_status="shipped",
+                changed_by=request.user,
+                note=f"بسته به {order.carrier_name} تحویل شد. کد رهگیری: {order.tracking_code}",
+            )
+    except InvalidOrderStatusTransition as exc:
+        return Response({"detail": str(exc)}, status=409)
+
+    order.refresh_from_db()
+    return Response({"success": True, "order": OrderSerializer(order).data})
 
 
 @api_view(["POST"])

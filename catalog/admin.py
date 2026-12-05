@@ -3,7 +3,7 @@ from django.contrib import admin
 
 from jalali_suite.admin import JalaliDateModelAdmin
 
-from .forms import ProductVariantForm
+from .forms import ProductAdminForm, ProductVariantForm
 from .models import (
     Brand, Category, Product, ProductImage, ProductVariant,
     ProductVariantPriceHistory,
@@ -18,6 +18,12 @@ class ProductImageInline(admin.TabularInline):
 
 
 class ProductVariantInline(admin.StackedInline):
+    class Media:
+        js = (
+            "catalog/admin/shipping-unit-conversions.js",
+            "catalog/admin/json-list-editors.js",
+        )
+
     model = ProductVariant
     form = ProductVariantForm
     extra = 1
@@ -48,7 +54,7 @@ class ProductVariantInline(admin.StackedInline):
                     "shipping_weight_grams",
                     ("shipping_length_cm", "shipping_width_cm", "shipping_height_cm"),
                 ),
-                "description": "وزن و ابعاد واقعی بسته آماده ارسال را وارد کنید. هر سه بُعد باید با هم تکمیل شوند.",
+                "description": "همه فیلدها اختیاری‌اند و می‌توان هر بُعد را مستقل ثبت کرد. وزن و ابعاد بسته آماده ارسال را در صورت نیاز محاسبه هزینه حمل وارد کنید.",
             },
         ),
         (
@@ -83,6 +89,10 @@ class BrandAdmin(JalaliDateModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(JalaliDateModelAdmin):
+    form = ProductAdminForm
+
+    class Media:
+        js = ("catalog/admin/json-list-editors.js",)
     list_display = ["name_fa", "brand", "category", "is_active", "created_at"]
     list_filter = ["is_active", "brand", "category", "requires_cold_shipping"]
     search_fields = ["name_fa", "name_en", "brand__name"]

@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { useState } from 'react';
 import type { ProductVariant, ProductDetail } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
@@ -19,6 +20,7 @@ export default function VariantSelector({
   const [selectedId, setSelectedId] = useState<number | null>(
     activeVariants.find((variant) => variant.stock > 0)?.id ?? activeVariants[0]?.id ?? null
   );
+  const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'warning';
     text: string;
@@ -45,7 +47,7 @@ export default function VariantSelector({
     );
   }
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!selected || selected.stock === 0) return;
 
     const currentInCart = getQuantityInCart(selected.id);
@@ -62,20 +64,26 @@ export default function VariantSelector({
     // Label: empty string if no attributes, never "پیش‌فرض"
     const label = variantLabelOf(selected);
 
-    addItem({
-      variantId: selected.id,
-      productId: product.id,
-      productSlug: product.slug,
-      productName: product.name_fa,
-      brandName: product.brand.name,
-      imageUrl: primaryImageUrl,
-      variantLabel: label,
-      price: selected.price,
-      stock: selected.stock,
-    });
-
-    setMessage({ type: 'success', text: '✓ به سبد اضافه شد' });
-    setTimeout(() => setMessage(null), 2000);
+    setAdding(true);
+    try {
+      await addItem({
+        variantId: selected.id,
+        productId: product.id,
+        productSlug: product.slug,
+        productName: product.name_fa,
+        brandName: product.brand.name,
+        imageUrl: primaryImageUrl,
+        variantLabel: label,
+        price: selected.price,
+        stock: selected.stock,
+      });
+      setMessage({ type: 'success', text: '✓ به سبد اضافه شد' });
+      setTimeout(() => setMessage(null), 2000);
+    } catch (error) {
+      setMessage({ type: 'warning', text: error instanceof Error ? error.message : 'افزودن محصول به سبد انجام نشد.' });
+    } finally {
+      setAdding(false);
+    }
   };
 
   const variantLabelOf = (variant: ProductVariant) => {
@@ -131,11 +139,28 @@ export default function VariantSelector({
       {/* Price + Add to cart */}
       {selected && (
         <div className="bg-pink-50 rounded-lg p-4 space-y-2">
-          <div className="flex justify-between items-center">
+          <div className="flex justify-between items-center gap-3">
             <span className="text-gray-600 text-sm">قیمت:</span>
-            <span className="text-pink-900 font-bold text-lg">
-              {selected.price.toLocaleString('fa-IR')} تومان
-            </span>
+            <div className="text-left">
+              {selected.discount_amount > 0 && (
+                <div className="flex items-center justify-end gap-2 mb-1">
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${selected.discount_kind === 'percent' ? 'bg-rose-600' : selected.discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
+                    {selected.discount_kind === 'percent' ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : formatMoney(selected.discount_amount) + ' تومان تخفیف'}
+                  </span>
+                  <span className="text-xs text-gray-500 line-through">
+                    {formatMoney(selected.original_price)} تومان
+                  </span>
+                </div>
+              )}
+              <p className="text-pink-900 font-bold text-lg">
+                {formatMoney(selected.discounted_price)} تومان
+              </p>
+              {selected.discount_amount > 0 && selected.discount_kind === 'fixed' && (
+                <p className="text-[11px] text-green-700 mt-0.5">
+                  صرفه‌جویی {formatMoney(selected.discount_amount)} تومان
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex justify-between items-center text-sm">
             <span className="text-gray-600">موجودی:</span>
@@ -153,7 +178,7 @@ export default function VariantSelector({
           </div>
 
           <button
-            disabled={selected.stock === 0}
+            disabled={selected.stock === 0 || adding}
             onClick={handleAddToCart}
             className={`w-full mt-2 font-semibold py-3 rounded-lg transition-colors ${
               message?.type === 'success'
@@ -164,7 +189,7 @@ export default function VariantSelector({
             }`}
           >
             {message?.text ??
-              (selected.stock > 0 ? 'افزودن به سبد خرید' : 'ناموجود')}
+              (adding ? 'در حال افزودن...' : selected.stock > 0 ? 'افزودن به سبد خرید' : 'ناموجود')}
           </button>
 
           {(() => {

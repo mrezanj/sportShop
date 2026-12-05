@@ -1,12 +1,15 @@
 
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useCart } from '@/context/CartContext';
 import {
   initiatePayment,
+  cancelOrder,
   fetchOrderDetail,
   type OrderDetail,
 } from '@/lib/api';
@@ -22,11 +25,13 @@ function PaymentContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get('order') || '';
   const { isAuthenticated, loading: authLoading, token } = useAuth();
+  const { refreshCart } = useCart();
 
   const [requestResult, setRequestResult] =
     useState<OrderRequestResult | null>(null);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [redirecting, setRedirecting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const requestKey = token && orderNumber
     ? JSON.stringify([orderNumber, token])
@@ -80,6 +85,22 @@ function PaymentContent() {
       cancelled = true;
     };
   }, [token, orderNumber, requestKey, router]);
+
+  const handleCancelOrder = async () => {
+    if (!token || !orderNumber) return;
+    if (!window.confirm('با لغو سفارش، رزرو موجودی آزاد می‌شود. آیا مطمئن هستید؟')) return;
+
+    setPaymentError(null);
+    setCancelling(true);
+    try {
+      await cancelOrder(orderNumber, token);
+      await refreshCart();
+      router.replace('/cart');
+    } catch (err) {
+      setPaymentError(err instanceof Error ? err.message : 'لغو سفارش انجام نشد.');
+      setCancelling(false);
+    }
+  };
 
   const handlePay = async () => {
     if (!token || !order) return;
@@ -152,14 +173,14 @@ function PaymentContent() {
             <div className="flex justify-between">
               <span className="text-gray-700">جمع کالاها</span>
               <span className="font-medium text-gray-900">
-                {order.subtotal.toLocaleString('fa-IR')} تومان
+                {formatMoney(order.subtotal)} تومان
               </span>
             </div>
 
             <div className="flex justify-between">
               <span className="text-gray-700">مالیات</span>
               <span className="font-medium text-gray-900">
-                {order.vat_amount.toLocaleString('fa-IR')} تومان
+                {formatMoney(order.vat_amount)} تومان
               </span>
             </div>
 
@@ -174,7 +195,7 @@ function PaymentContent() {
               >
                 {order.shipping_is_free || order.shipping_cost === 0
                   ? 'رایگان'
-                  : `${order.shipping_cost.toLocaleString('fa-IR')} تومان`}
+                  : `${formatMoney(order.shipping_cost)} تومان`}
               </span>
             </div>
 
@@ -189,14 +210,14 @@ function PaymentContent() {
               >
                 {order.packaging_is_free || order.packaging_cost === 0
                   ? 'رایگان'
-                  : `${order.packaging_cost.toLocaleString('fa-IR')} تومان`}
+                  : `${formatMoney(order.packaging_cost)} تومان`}
               </span>
             </div>
 
             <div className="border-t border-pink-300 pt-3 flex justify-between items-center">
               <span className="font-bold text-gray-900">مبلغ قابل پرداخت</span>
               <span className="font-bold text-pink-900 text-xl">
-                {order.total_amount.toLocaleString('fa-IR')} تومان
+                {formatMoney(order.total_amount)} تومان
               </span>
             </div>
           </div>
@@ -221,12 +242,14 @@ function PaymentContent() {
           {redirecting ? 'در حال انتقال به درگاه...' : 'پرداخت آنلاین'}
         </button>
 
-        <Link
-          href="/cart"
-          className="block text-center text-sm text-pink-800 hover:text-pink-900 mt-4 font-medium"
+        <button
+          type="button"
+          onClick={handleCancelOrder}
+          disabled={cancelling || redirecting}
+          className="w-full mt-4 border border-pink-300 text-pink-800 hover:bg-pink-50 disabled:opacity-50 font-medium py-3 rounded-lg transition-colors"
         >
-          بازگشت به سبد خرید
-        </Link>
+          {cancelling ? 'در حال لغو سفارش...' : 'لغو سفارش و بازگشت به سبد خرید'}
+        </button>
       </div>
     </div>
   );
