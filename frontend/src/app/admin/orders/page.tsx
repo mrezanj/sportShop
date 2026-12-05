@@ -23,7 +23,7 @@ const inputClass = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2
 const buttonClass = 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-pink-900 disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function AdminOrdersPage() {
-  const { token, isAuthenticated, loading: authLoading } = useAuth();
+  const { token, isAuthenticated, loading: authLoading, user } = useAuth();
   const { showToast } = useToast();
   const [orders, setOrders] = useState<OrderDetail[]>([]);
   const [drafts, setDrafts] = useState<Record<number, HandoffDraft>>({});
@@ -32,6 +32,7 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const canHandoff = Boolean(user?.is_superuser || user?.permissions?.includes('orders.can_handoff_orders'));
 
   const loadOrders = useCallback(async (nextPage = 1) => {
     if (!token) return;
@@ -158,7 +159,7 @@ export default function AdminOrdersPage() {
                 <p className="pt-1 font-bold text-pink-900">مبلغ پرداخت‌شده: {order.total_amount.toLocaleString('fa-IR')} تومان</p>
               </div>
 
-              {documentApproved ? (
+              {documentApproved && canHandoff ? (
                 <form onSubmit={event => void submitHandoff(event, order)} className="grid gap-3 border-t border-pink-100 pt-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                   <label className="block text-sm font-semibold text-slate-700">
                     شرکت حمل‌ونقل
@@ -172,6 +173,8 @@ export default function AdminOrdersPage() {
                     {submitting === order.id ? 'در حال ثبت...' : 'ثبت تحویل به حمل‌ونقل'}
                   </button>
                 </form>
+              ) : documentApproved ? (
+                <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm leading-6 text-sky-900">سند خروج تأیید شده است. ثبت تحویل فیزیکی به شرکت حمل‌ونقل فقط با نقش انباردار یا مدیران ارشد مجاز است.</p>
               ) : (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">برای ثبت تحویل، ابتدا انباردار باید سند خروج را ثبت کند، حسابدار آن را بررسی کند و مدیر داخلی یا یکی از مدیران ارشد تأیید نهایی را انجام دهد.</p>
               )}
