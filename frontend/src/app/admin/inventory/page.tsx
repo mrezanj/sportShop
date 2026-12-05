@@ -50,7 +50,7 @@ const TYPE_LABELS: Record<string, string> = {
   return: 'مرجوعی', waste: 'ضایعات', adjustment: 'اصلاح موجودی',
 };
 const ACTION_LABELS: Record<string, string> = {
-  created: 'ایجاد سند', submitted: 'ارسال برای بررسی', reviewed: 'بررسی حسابدار',
+  created: 'ایجاد سند', submitted: 'ارسال به مرحله بعد', reviewed: 'بررسی حسابدار',
   approved: 'تأیید نهایی', rejected: 'رد سند', cancelled: 'لغو سند',
 };
 const INVENTORY_TEXT_LABELS: Record<string, string> = {
