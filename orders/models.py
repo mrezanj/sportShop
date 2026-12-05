@@ -346,7 +346,7 @@ class Order(models.Model):
     STATUS_CHOICES = [
         ("pending", "در انتظار پرداخت"),
         ("paid", "پرداخت شده"),
-        ("processing", "در حال پردازش"),
+        ("processing", "در حال آماده‌سازی سفارش"),
         ("shipped", "ارسال شده"),
         ("delivered", "تحویل شده"),
         ("cancelled", "لغو شده"),
