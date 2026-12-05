@@ -121,7 +121,7 @@ class OrderSerializer(serializers.ModelSerializer):
                 actor_display = "سیستم"
                 actor_role = "سیستم"
             else:
-                actor_display = actor.get_full_name().strip() or actor.username
+                actor_display = actor.get_full_name().strip() or "کارشناس مادوان"
                 official_roles = {
                     "مدیرعامل",
                     "رئیس هیئت‌مدیره",
