@@ -220,7 +220,7 @@ export default function ReturnsRefundsAdminPage() {
               <button disabled={!!busy} onClick={() => createRefund(item)} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ایجاد درخواست بازپرداخت</button>
             </div>}
           </article>)}
-          {!returns.length && !errors.returns && <Empty text="درخواستی برای مرجوعی ثبت نشده است." />}
+          {!returns.length && <Empty text="درخواستی برای مرجوعی ثبت نشده است." />}
         </section>}
 
         {activeTab === 'refunds' && <section className="space-y-3">
@@ -248,7 +248,7 @@ export default function ReturnsRefundsAdminPage() {
               </div>
             </div>}
           </article>)}
-          {!refunds.length && !errors.refunds && <Empty text="درخواستی برای بازپرداخت وجود ندارد." />}
+          {!refunds.length && <Empty text="درخواستی برای بازپرداخت وجود ندارد." />}
         </section>}
 
         {activeTab === 'discrepancies' && <section className="space-y-3">
@@ -258,7 +258,7 @@ export default function ReturnsRefundsAdminPage() {
             {item.resolution && <p className="mt-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">نتیجه: {item.resolution}</p>}
             {item.status === 'open' && <div className="mt-4 space-y-2 border-t border-indigo-200 pt-4"><textarea rows={2} className={inputClass} value={notes[`case-${item.id}`] || ''} onChange={(event) => setNotes((current) => ({ ...current, [`case-${item.id}`]: event.target.value }))} placeholder="شرح نتیجه رسیدگی؛ الزامی" /><button disabled={!!busy} onClick={() => resolveDiscrepancy(item)} className="rounded-xl bg-indigo-800 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">ثبت نتیجه و رفع توقف سفارش</button></div>}
           </article>)}
-          {!discrepancies.length && !errors.discrepancies && <Empty text="پرونده مغایرتی ثبت نشده است." />}
+          {!discrepancies.length && <Empty text="پرونده مغایرتی ثبت نشده است." />}
         </section>}
       </div>
     </main>
