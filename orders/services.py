@@ -8,7 +8,8 @@ ALLOWED_ORDER_TRANSITIONS = {
     "pending": {"paid", "processing", "cancelled"},
     "paid": {"processing"},
     "processing": {"shipped"},
-    "shipped": {"delivered"},
+    # Carrier tracking after handoff is handled by the carrier, not the shop.
+    "shipped": set(),
     "delivered": set(),
     "cancelled": set(),
 }
