@@ -648,6 +648,127 @@ def _approve_outbound_item(item, user, now):
         )
 
 
+def _approve_order_sale_document(document, items, user, now):
+    order = document.source_order
+    if order.status != "processing":
+        raise ValidationError(
+            "The linked order must be paid and awaiting warehouse preparation."
+        )
+
+    reservations = list(
+        StockReservation.objects.select_for_update()
+        .filter(order=order, status="active")
+        .order_by("variant_id", "id")
+    )
+    if not reservations:
+        raise ValidationError("The paid order has no active stock reservations.")
+
+    allocations = list(
+        ReservationAllocation.objects.select_for_update()
+        .filter(reservation__in=reservations)
+        .select_related("batch", "reservation")
+        .order_by("batch_id", "id")
+    )
+    expected = {}
+    reserved_by_batch = {}
+    for allocation in allocations:
+        key = (allocation.reservation.variant_id, allocation.batch_id)
+        expected[key] = expected.get(key, 0) + allocation.quantity
+        reserved_by_batch[allocation.batch_id] = (
+            reserved_by_batch.get(allocation.batch_id, 0) + allocation.quantity
+        )
+
+    reservation_totals = {}
+    for reservation in reservations:
+        reservation_totals[reservation.variant_id] = (
+            reservation_totals.get(reservation.variant_id, 0) + reservation.quantity
+        )
+    allocated_totals = {}
+    for allocation in allocations:
+        allocated_totals[allocation.reservation.variant_id] = (
+            allocated_totals.get(allocation.reservation.variant_id, 0)
+            + allocation.quantity
+        )
+    if reservation_totals != allocated_totals:
+        raise ValidationError("The order reservations are not fully allocated.")
+
+    actual = {}
+    for item in items:
+        if item.direction != "outbound" or item.batch_id is None:
+            raise ValidationError(
+                "Online sale items must retain their exact reserved batch allocations."
+            )
+        if item.batch.variant_id != item.variant_id:
+            raise ValidationError("An online sale item references an invalid batch.")
+        key = (item.variant_id, item.batch_id)
+        actual[key] = actual.get(key, 0) + item.quantity
+
+    if actual != expected:
+        raise ValidationError(
+            "The sale document quantities do not match the order's reserved batches."
+        )
+
+    batches = {
+        batch.id: batch
+        for batch in InventoryBatch.objects.select_for_update()
+        .filter(id__in=reserved_by_batch)
+        .order_by("id")
+    }
+    if len(batches) != len(reserved_by_batch):
+        raise ValidationError("A reserved inventory batch no longer exists.")
+
+    today = timezone.localdate(now)
+    for batch_id, reserved_quantity in reserved_by_batch.items():
+        batch = batches[batch_id]
+        if batch.status != "available" or (
+            batch.expiration_date is not None and batch.expiration_date < today
+        ):
+            raise ValidationError("A reserved batch is no longer sellable.")
+
+        physical = (
+            InventoryMovement.objects.filter(batch=batch)
+            .aggregate(total=Sum("quantity_delta"))["total"]
+            or 0
+        )
+        other_active_allocations = (
+            ReservationAllocation.objects.filter(
+                batch_id=batch_id,
+                reservation__status="active",
+            )
+            .exclude(reservation__order=order)
+            .filter(
+                Q(
+                    reservation__order__status="pending",
+                    reservation__expires_at__gt=now,
+                    reservation__order__reservation_expires_at__gt=now,
+                )
+                | Q(reservation__order__status__in=["processing", "paid"])
+            )
+            .aggregate(total=Sum("quantity"))["total"]
+            or 0
+        )
+        if physical < reserved_quantity + other_active_allocations:
+            raise ValidationError(
+                "Physical stock is insufficient for all active reservations."
+            )
+
+    for item in items:
+        InventoryMovement.objects.create(
+            batch=batches[item.batch_id],
+            document=document,
+            document_item=item,
+            movement_type="outbound",
+            quantity_delta=-item.quantity,
+            created_by=user,
+            notes=f"خروج قطعی سفارش آنلاین {order.order_number}",
+        )
+
+    for reservation in reservations:
+        reservation.status = "consumed"
+        reservation.consumed_at = now
+        reservation.save(update_fields=["status", "consumed_at"])
+
+
 @transaction.atomic
 def approve_inventory_document(*, user, document_id, note=""):
     _require_permission(
@@ -714,30 +835,35 @@ def approve_inventory_document(*, user, document_id, note=""):
 
     now = timezone.now()
 
-    for item in items:
-        if (
-            item.new_batch_expiration_date is not None
-            and item.new_batch_expiration_date < timezone.localdate()
-        ):
-            raise ValidationError("Cannot approve an item with an expired batch date.")
-        if document.document_type == "return" and item.batch_id is not None:
-            raise ValidationError(
-                "Returned goods must be recorded as a new stock lot."
-            )
-        if item.direction == "inbound":
-            if document.document_type in {"outbound", "waste"}:
-                raise ValidationError("This document type requires outbound direction.")
+    if document.source_order_id is not None:
+        if document.document_type != "outbound":
+            raise ValidationError("An order-linked document must be outbound.")
+        _approve_order_sale_document(document, items, user, now)
+    else:
+        for item in items:
+            if (
+                item.new_batch_expiration_date is not None
+                and item.new_batch_expiration_date < timezone.localdate()
+            ):
+                raise ValidationError("Cannot approve an item with an expired batch date.")
+            if document.document_type == "return" and item.batch_id is not None:
+                raise ValidationError(
+                    "Returned goods must be recorded as a new stock lot."
+                )
+            if item.direction == "inbound":
+                if document.document_type in {"outbound", "waste"}:
+                    raise ValidationError("This document type requires outbound direction.")
 
-            _approve_inbound_item(item, user, now)
+                _approve_inbound_item(item, user, now)
 
-        elif item.direction == "outbound":
-            if document.document_type in {"inbound", "purchase", "return"}:
-                raise ValidationError("This document type requires inbound direction.")
+            elif item.direction == "outbound":
+                if document.document_type in {"inbound", "purchase", "return"}:
+                    raise ValidationError("This document type requires inbound direction.")
 
-            _approve_outbound_item(item, user, now)
+                _approve_outbound_item(item, user, now)
 
-        else:
-            raise ValidationError("Invalid item direction.")
+            else:
+                raise ValidationError("Invalid item direction.")
 
     document.status = "approved"
     document.approved_by = user
