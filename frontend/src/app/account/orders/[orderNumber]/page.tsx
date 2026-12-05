@@ -1,6 +1,7 @@
 
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -275,19 +276,19 @@ function OrderDetailContent() {
                     <p className="mt-1 text-xs text-gray-600">{item.variant_label}</p>
                   )}
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-pink-50 pt-2 text-sm">
-                    <span className="text-gray-600">{item.quantity.toLocaleString('fa-IR')} × {item.price.toLocaleString('fa-IR')} تومان</span>
-                    <span className="font-semibold text-gray-900">{item.subtotal.toLocaleString('fa-IR')} تومان</span>
+                    <span className="text-gray-600">{item.quantity.toLocaleString('fa-IR')} × {formatMoney(item.price)} تومان</span>
+                    <span className="font-semibold text-gray-900">{formatMoney(item.subtotal)} تومان</span>
                   </div>
                   {item.discount_amount > 0 && (
                     <div className="mt-2 flex justify-between text-xs text-green-700">
                       <span>تخفیف این قلم</span>
-                      <span>−{item.discount_amount.toLocaleString('fa-IR')} تومان</span>
+                      <span>−{formatMoney(item.discount_amount)} تومان</span>
                     </div>
                   )}
                   {item.discount_amount > 0 && (
                     <div className="mt-2 flex justify-between rounded-lg bg-pink-50 px-3 py-2 text-sm font-bold text-pink-950">
                       <span>جمع پس از تخفیف</span>
-                      <span>{item.final_subtotal.toLocaleString('fa-IR')} تومان</span>
+                      <span>{formatMoney(item.final_subtotal)} تومان</span>
                     </div>
                   )}
                 </div>
@@ -337,19 +338,19 @@ function OrderDetailContent() {
               <div className="flex justify-between">
                 <span className="text-gray-600">جمع کالاها</span>
                 <span className="font-medium text-gray-900">
-                  {order.subtotal.toLocaleString('fa-IR')} تومان
+                  {formatMoney(order.subtotal)} تومان
                 </span>
               </div>
               {order.discount_amount > 0 && (
                 <div className="flex justify-between text-green-700">
                   <span>تخفیف کل</span>
-                  <span>−{order.discount_amount.toLocaleString('fa-IR')} تومان</span>
+                  <span>−{formatMoney(order.discount_amount)} تومان</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span className="text-gray-600">مالیات</span>
                 <span className="font-medium text-gray-900">
-                  {order.vat_amount.toLocaleString('fa-IR')} تومان
+                  {formatMoney(order.vat_amount)} تومان
                 </span>
               </div>
               <div className="flex justify-between">
@@ -363,7 +364,7 @@ function OrderDetailContent() {
                 >
                   {order.shipping_cost === 0
                     ? 'رایگان'
-                    : `${order.shipping_cost.toLocaleString('fa-IR')} تومان`}
+                    : `${formatMoney(order.shipping_cost)} تومان`}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -371,13 +372,13 @@ function OrderDetailContent() {
                 <span className="font-medium text-gray-900">
                   {order.packaging_cost === 0
                     ? 'رایگان'
-                    : `${order.packaging_cost.toLocaleString('fa-IR')} تومان`}
+                    : `${formatMoney(order.packaging_cost)} تومان`}
                 </span>
               </div>
               <div className="mt-2 flex justify-between rounded-xl border border-pink-200 bg-pink-200/70 px-3 py-3">
                 <span className="font-bold text-pink-950">مبلغ نهایی</span>
                 <span className="font-bold text-pink-900">
-                  {order.total_amount.toLocaleString('fa-IR')} تومان
+                  {formatMoney(order.total_amount)} تومان
                 </span>
               </div>
             </div>
