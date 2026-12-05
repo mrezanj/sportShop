@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -161,7 +162,7 @@ export default function AdminOrdersPage() {
                 {order.items.map(item => (
                   <p key={item.id}>{item.product_name} · {item.variant_label} · {item.quantity.toLocaleString('fa-IR')} عدد</p>
                 ))}
-                <p className="pt-1 font-bold text-pink-900">مبلغ پرداخت‌شده: {order.total_amount.toLocaleString('fa-IR')} تومان</p>
+                <p className="pt-1 font-bold text-pink-900">مبلغ پرداخت‌شده: {formatMoney(order.total_amount)} تومان</p>
               </div>
 
               {documentApproved && canHandoff ? (
