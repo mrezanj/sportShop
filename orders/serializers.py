@@ -113,6 +113,14 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_status_history(self, obj):
         labels = dict(Order.STATUS_CHOICES)
+        customer_messages = {
+            "paid": "پرداخت سفارش با موفقیت تأیید شد.",
+            "processing": "سفارش برای آماده‌سازی به انبار ارجاع شده است.",
+            "shipped": "بسته به شرکت حمل‌ونقل تحویل داده شده است؛ برای پیگیری از کد رهگیری استفاده کنید.",
+            "delivered": "وضعیت تحویل در سوابق قدیمی سفارش ثبت شده است.",
+            "cancelled": "سفارش لغو شده است.",
+            "discrepancy": "سفارش دارای مغایرت است و موضوع در حال بررسی است.",
+        }
         rows = obj.status_history.all()
         result = []
         for row in rows:
@@ -148,7 +156,7 @@ class OrderSerializer(serializers.ModelSerializer):
                 "new_status_display": labels.get(row.new_status, row.new_status),
                 "actor_display": actor_display,
                 "actor_role": actor_role,
-                "note": row.note,
+                "message": customer_messages.get(row.new_status, labels.get(row.new_status, row.new_status)),
                 "created_at": created_at.isoformat(),
             })
         return result
