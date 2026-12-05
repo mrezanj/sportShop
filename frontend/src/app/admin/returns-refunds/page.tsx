@@ -91,7 +91,7 @@ export default function ReturnsRefundsAdminPage() {
     if (results[2].status === 'fulfilled') setDiscrepancies(results[2].value);
     else nextErrors.discrepancies = results[2].reason instanceof Error ? results[2].reason.message : 'دریافت مغایرت‌ها ناموفق بود.';
     for (const message of Object.values(nextErrors)) showToast(message, 'error');
-  }, [token]);
+  }, [token, showToast]);
 
   useEffect(() => {
     if (token && user && (user.is_superuser || user.permissions.some((permission) => ['orders.can_review_return_requests', 'orders.can_manage_order_discrepancies', 'payments.can_manage_refunds'].includes(permission)))) void load();
