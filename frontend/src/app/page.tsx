@@ -135,7 +135,7 @@ export default async function HomePage() {
                           <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[0].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[0].min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                             {heroProducts[0].min_discount_kind === 'percent'
                               ? `${heroProducts[0].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
-                              : `${heroProducts[0].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                              : `${formatMoney(heroProducts[0].min_discount_amount)} تومان تخفیف`}
                           </span>
                         )}
                       {heroProducts[0].primary_image && (
@@ -157,9 +157,9 @@ export default async function HomePage() {
                       {heroProducts[0].min_price !== null && (
                         <div className="mt-2">
                           {heroProducts[0].min_discount_amount > 0 && heroProducts[0].min_original_price !== null && (
-                            <p className="text-[11px] text-gray-500 line-through">{heroProducts[0].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                            <p className="text-[11px] text-gray-500 line-through">{formatMoney(heroProducts[0].min_original_price)} تومان</p>
                           )}
-                          <p className="text-sm font-bold text-pink-900">از {heroProducts[0].min_price.toLocaleString('fa-IR')} تومان</p>
+                          <p className="text-sm font-bold text-pink-900">از {formatMoney(heroProducts[0].min_price)} تومان</p>
                         </div>
                       )}
                     </div>
@@ -183,7 +183,7 @@ export default async function HomePage() {
                           <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[1].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[1].min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                             {heroProducts[1].min_discount_kind === 'percent'
                               ? `${heroProducts[1].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
-                              : `${heroProducts[1].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                              : `${formatMoney(heroProducts[1].min_discount_amount)} تومان تخفیف`}
                           </span>
                         )}
                         {heroProducts[1].primary_image && (
@@ -205,9 +205,9 @@ export default async function HomePage() {
                         {heroProducts[1].min_price !== null && (
                           <div className="mt-1">
                             {heroProducts[1].min_discount_amount > 0 && heroProducts[1].min_original_price !== null && (
-                              <p className="text-[10px] text-gray-500 line-through">{heroProducts[1].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                              <p className="text-[10px] text-gray-500 line-through">{formatMoney(heroProducts[1].min_original_price)} تومان</p>
                             )}
-                            <p className="text-xs font-bold text-pink-900">{heroProducts[1].min_price.toLocaleString('fa-IR')} تومان</p>
+                            <p className="text-xs font-bold text-pink-900">{formatMoney(heroProducts[1].min_price)} تومان</p>
                           </div>
                         )}
                       </div>
@@ -232,7 +232,7 @@ export default async function HomePage() {
                           <span className={`absolute right-2 top-2 z-10 rounded-full px-2 py-1 text-[10px] font-bold text-white shadow ${heroProducts[2].min_discount_kind === 'percent' ? 'bg-rose-600' : heroProducts[2].min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                             {heroProducts[2].min_discount_kind === 'percent'
                               ? `${heroProducts[2].min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
-                              : `${heroProducts[2].min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                              : `${formatMoney(heroProducts[2].min_discount_amount)} تومان تخفیف`}
                           </span>
                         )}
                         {heroProducts[2].primary_image && (
@@ -254,9 +254,9 @@ export default async function HomePage() {
                         {heroProducts[2].min_price !== null && (
                           <div className="mt-1">
                             {heroProducts[2].min_discount_amount > 0 && heroProducts[2].min_original_price !== null && (
-                              <p className="text-[10px] text-gray-500 line-through">{heroProducts[2].min_original_price.toLocaleString('fa-IR')} تومان</p>
+                              <p className="text-[10px] text-gray-500 line-through">{formatMoney(heroProducts[2].min_original_price)} تومان</p>
                             )}
-                            <p className="text-xs font-bold text-pink-900">{heroProducts[2].min_price.toLocaleString('fa-IR')} تومان</p>
+                            <p className="text-xs font-bold text-pink-900">{formatMoney(heroProducts[2].min_price)} تومان</p>
                           </div>
                         )}
                       </div>
@@ -736,7 +736,7 @@ function ProductCard({ product }: { product: Product }) {
           <span className={`absolute top-2 right-2 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
             {product.min_discount_kind === 'percent'
               ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
-              : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+              : `${formatMoney(product.min_discount_amount)} تومان تخفیف`}
           </span>
         )}
       </div>
@@ -750,10 +750,10 @@ function ProductCard({ product }: { product: Product }) {
             <>
               <p className="text-[10px] text-gray-500 mb-0.5">شروع از</p>
               {product.min_discount_amount > 0 && product.min_original_price !== null && (
-                <p className="text-[11px] text-gray-500 line-through">{product.min_original_price.toLocaleString('fa-IR')} تومان</p>
+                <p className="text-[11px] text-gray-500 line-through">{formatMoney(product.min_original_price)} تومان</p>
               )}
               <p className="price-display text-base">
-                {product.min_price.toLocaleString('fa-IR')}
+                {formatMoney(product.min_price)}
                 <span className="text-xs font-semibold text-gray-600 mr-1">تومان</span>
               </p>
             </>
