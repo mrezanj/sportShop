@@ -54,7 +54,6 @@ export default function StaffManagementPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<number | null>(null);
   const [revoking, setRevoking] = useState<number | null>(null);
-  const [error, setError] = useState('');
   const [showAllAccounts, setShowAllAccounts] = useState(false);
   const [showAllRoleHistory, setShowAllRoleHistory] = useState(false);
 
@@ -79,7 +78,6 @@ export default function StaffManagementPage() {
   const load = useCallback(async (preserveDrafts = false): Promise<boolean> => {
     if (!token) return false;
     setLoading(true);
-    setError('');
     try {
       const query = new URLSearchParams({ page: String(page) });
       if (search.trim()) query.set('search', search.trim());
@@ -96,7 +94,7 @@ export default function StaffManagementPage() {
       ])));
       return true;
     } catch (err) {
-      setError(getRequestErrorMessage(err, 'دریافت اطلاعات کارکنان ناموفق بود.'));
+      showToast(getRequestErrorMessage(err, 'دریافت اطلاعات کارکنان ناموفق بود.'),'error');
       return false;
     } finally {
       setLoading(false);
@@ -109,7 +107,6 @@ export default function StaffManagementPage() {
     const role = draftRoles[row.id];
     if (!role || (row.roles.length === 1 && row.roles[0] === role)) return;
     setSaving(row.id);
-    setError('');
     try {
       await request(`staff/${row.id}/role/`, {
         method: 'PATCH',
@@ -133,7 +130,6 @@ export default function StaffManagementPage() {
     if (!confirmed) return;
 
     setRevoking(row.id);
-    setError('');
     try {
       await request(`staff/${row.id}/revoke-superuser/`, { method: 'POST' });
       showToast(`دسترسی مدیر سیستمی حساب ${label} لغو شد و نقش آن به مشتری تغییر کرد.`);
@@ -167,7 +163,6 @@ export default function StaffManagementPage() {
           </div>
         </header>
 
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="rounded-2xl border border-pink-200 bg-rose-50/60 p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
