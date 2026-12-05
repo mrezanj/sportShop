@@ -119,8 +119,6 @@ class OrderAdmin(JalaliDateModelAdmin):
 
     actions = [
         "mark_processing",
-        "mark_shipped",
-        "mark_delivered",
     ]
 
     def get_readonly_fields(self, request, obj=None):
