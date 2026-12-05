@@ -445,7 +445,8 @@ class OTPAPITests(APITestCase):
         cache.clear()
 
         with patch("users.serializers.send_otp_sms"):
-            for i in range(10):
+            request_limit = OTPRequestThrottle().num_requests
+            for i in range(request_limit):
                 mobile = f"09121234{i:03d}"
 
                 response = self.client.post(
@@ -933,7 +934,6 @@ class OTPConcurrencyTests(TransactionTestCase):
 class OTPThrottleConcurrencyTests(TransactionTestCase):
     ip = "198.51.100.77"
     request_count = 40
-    expected_allowed = 10
 
     def test_wait_returns_none_when_redis_key_does_not_exist(self):
         throttle = OTPRequestThrottle()
@@ -1036,7 +1036,7 @@ class OTPThrottleConcurrencyTests(TransactionTestCase):
 
         self.assertEqual(
             sum(results),
-            self.expected_allowed,
+            OTPRequestThrottle().num_requests,
         )
 
 from django.contrib.auth.models import Group, Permission
