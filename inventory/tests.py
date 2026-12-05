@@ -1129,26 +1129,14 @@ class InventoryDocumentWorkflowTests(TestCase):
             stock=0,
         )
 
-    def test_online_sale_document_requires_three_step_workflow_before_stock_deduction(self):
+    def test_online_sale_document_skips_accountant_approval_but_remains_visible(self):
+        from django.core.exceptions import ValidationError
         from .sale_services import record_order_sale
-
-        self.creator.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="inventory",
-                codename="can_create_inventory_document",
-            )
-        )
-        self.reviewer.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="inventory",
-                codename="can_review_inventory_document",
-            )
-        )
-        self.approver.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="inventory",
-                codename="can_approve_inventory_document",
-            )
+        from .document_services import (
+            submit_inventory_document,
+            review_inventory_document,
+            approve_inventory_document,
+            reject_inventory_document,
         )
 
         order = Order.objects.create(
@@ -1230,10 +1218,7 @@ class InventoryDocumentWorkflowTests(TestCase):
         order.save(update_fields=["status", "updated_at"])
 
         self.assertEqual(sale_document.status, "draft")
-        self.assertEqual(
-            InventoryMovement.objects.filter(document=sale_document).count(),
-            0,
-        )
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
         self.assertEqual(
             InventoryMovement.objects.filter(batch=batch).aggregate(
                 total=Sum("quantity_delta")
@@ -1241,48 +1226,52 @@ class InventoryDocumentWorkflowTests(TestCase):
             5,
         )
 
-        from .document_services import (
-            submit_inventory_document,
-            review_inventory_document,
-            approve_inventory_document,
-            reject_inventory_document,
-        )
         submit_inventory_document(
             user=self.creator,
             document_id=sale_document.pk,
         )
         sale_document.refresh_from_db()
-        self.assertEqual(sale_document.status, "pending_review")
+        self.assertEqual(sale_document.status, "pending_approval")
+        self.assertIsNone(sale_document.reviewed_by_id)
         self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
 
+        # The accountant can inspect and reconcile the online sale, but this
+        # document deliberately has no mandatory accountant-review action.
+        self.client.force_authenticate(user=self.reviewer)
+        response = self.client.get("/api/inventory/documents/")
+        self.assertEqual(response.status_code, 200)
+        listed = next(
+            row for row in response.data["results"]
+            if row["id"] == sale_document.pk
+        )
+        self.assertEqual(listed["status"], "pending_approval")
+        with self.assertRaises(ValidationError):
+            review_inventory_document(
+                user=self.reviewer,
+                document_id=sale_document.pk,
+            )
+
+        # A managerial approver may return the document for correction.
         reject_inventory_document(
-            user=self.reviewer,
+            user=self.approver,
             document_id=sale_document.pk,
-            note="درخواست اصلاح و بررسی مجدد",
+            note="اصلاح و آماده‌سازی مجدد",
         )
         sale_document.refresh_from_db()
         self.assertEqual(sale_document.status, "rejected")
-        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
 
         submit_inventory_document(
             user=self.creator,
             document_id=sale_document.pk,
         )
         sale_document.refresh_from_db()
-        self.assertEqual(sale_document.status, "pending_review")
+        self.assertEqual(sale_document.status, "pending_approval")
         resubmission_log = InventoryDocumentLog.objects.filter(
             document=sale_document,
             action="submitted",
         ).order_by("created_at", "id").last()
         self.assertEqual(resubmission_log.from_status, "rejected")
-
-        review_inventory_document(
-            user=self.reviewer,
-            document_id=sale_document.pk,
-        )
-        sale_document.refresh_from_db()
-        self.assertEqual(sale_document.status, "pending_approval")
-        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+        self.assertEqual(resubmission_log.to_status, "pending_approval")
 
         approve_inventory_document(
             user=self.approver,
@@ -1295,7 +1284,7 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(sale_document.status, "approved")
         self.assertEqual(sale_document.created_by_type, "system")
         self.assertIsNone(sale_document.created_by_id)
-        self.assertEqual(sale_document.reviewed_by_id, self.reviewer.pk)
+        self.assertIsNone(sale_document.reviewed_by_id)
         self.assertEqual(sale_document.approved_by_id, self.approver.pk)
         self.assertEqual(
             InventoryMovement.objects.filter(document=sale_document).aggregate(
