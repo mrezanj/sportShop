@@ -164,6 +164,96 @@ export default function StaffManagementPage() {
         </header>
 
 
+        <section className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4 shadow-sm sm:p-6">
+          <div className="mb-4">
+            <p className="text-xs font-bold text-violet-800">مرجع تصمیم‌گیری مدیران</p>
+            <h2 className="mt-1 text-xl font-bold text-slate-900">راهنمای نقش‌ها، وظایف و دسترسی‌ها</h2>
+            <p className="mt-2 text-sm leading-7 text-slate-700">
+              پیش از تخصیص نقش، مسئولیت‌های آن را در زنجیره‌های کاری و حدود اختیارش بررسی کنید. این راهنما ساختار عملیاتی مصوب مادوان را توضیح می‌دهد؛ دسترسی‌های فنی سامانه نیز در کنار آن مشخص شده‌اند.
+            </p>
+          </div>
+
+          <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-950">
+            <strong>نکته درباره وضعیت فعلی سامانه:</strong> نقش «انباردار» در ساختار نهایی جایگزین نام فعلی «ثبت‌کننده» خواهد شد. تا زمان تکمیل تغییر نام و گردش‌های جدید، گزینه تخصیص در فهرست حساب‌ها همچنان با نام «ثبت‌کننده» نمایش داده می‌شود. همچنین گردش خروج فروش و بعضی دسترسی‌های مرتبط در حال تکمیل است؛ بنابراین این راهنما شرح ساختار هدف است، نه ادعای تکمیل همه قابلیت‌ها.
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <article className="rounded-xl border border-amber-200 bg-white p-4">
+              <h3 className="font-bold text-amber-950">مدیرعامل و رئیس هیئت‌مدیره</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">دو جایگاه هم‌سطح در بالاترین سطح مدیریت کسب‌وکار؛ مسئول نظارت کلان، تصمیم‌های نهایی، کنترل عملکرد واحدها و رسیدگی به موارد استثنایی.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>اختیارات:</strong> انجام یا تأیید اقدامات کسب‌وکار در زنجیره‌های انبار، مالی، سفارش و مرجوعی؛ مشاهده گزارش‌های مدیریتی و اقدام در مراحل پایین‌تر در صورت نیاز.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>اصل حسابرسی:</strong> حتی اگر یکی از این دو نفر به‌جای نقش پایین‌تر اقدام کند، نام و هویت واقعی همان اقدام‌کننده باید در سوابق ثبت شود.</p>
+            </article>
+
+            <article className="rounded-xl border border-pink-200 bg-white p-4">
+              <h3 className="font-bold text-pink-950">مدیر داخلی</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اداره عملیات روزمره، نظارت بر اجرای رویه‌ها و تأیید مدیریتی اسناد پس از بررسی تخصصی.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> تأیید نهایی اسناد ورود و خروج انبار، مدیریت وضعیت سفارش‌ها و هزینه ارسال، رسیدگی به مغایرت‌ها و بررسی درخواست‌های مرجوعی طبق سطح دسترسی.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> جایگزین ثبت فیزیکی انباردار یا بررسی تخصصی حسابدار نیست؛ اقدام مدیریتی باید بر پایه سوابق و مستندات قبلی باشد.</p>
+            </article>
+
+            <article className="rounded-xl border border-sky-200 bg-white p-4">
+              <h3 className="font-bold text-sky-950">حسابدار</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول کنترل مالی و بررسی صحت اسناد پیش از ارجاع برای تأیید مدیریتی.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> بررسی اسناد ورود و خروج، تطبیق مقادیر و مبالغ با مدارک، ثبت نتیجه بررسی و مشاهده گزارش‌های انبار.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> به‌تنهایی تأیید مدیریتی نهایی یا ثبت عملیات فیزیکی انبار را انجام نمی‌دهد.</p>
+            </article>
+
+            <article className="rounded-xl border border-emerald-200 bg-white p-4">
+              <h3 className="font-bold text-emerald-950">انباردار (نام فعلی: ثبت‌کننده)</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اجرای عملیات فیزیکی و ثبت دقیق رویدادهای موجودی؛ از دریافت کالا تا آماده‌سازی و تحویل سفارش.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> ثبت ورود کالا و اطلاعات بچ، شمارش و کنترل کالا، جمع‌آوری سفارش، ثبت خروج، ثبت دریافت کالای مرجوعی در قرنطینه و اعلام مغایرت یا ضایعات.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> ثبت سند به معنی تأیید نهایی آن نیست؛ سند باید از بررسی حسابدار و تأیید مدیریتی عبور کند.</p>
+            </article>
+
+            <article className="rounded-xl border border-indigo-200 bg-white p-4">
+              <h3 className="font-bold text-indigo-950">مشاور</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول راهنمایی مشتری درباره انتخاب کالا، ویژگی‌ها، سایزبندی و استفاده مناسب از محصولات.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> پاسخ‌گویی و پیگیری مشاوره‌ها در محدوده ابزارهای ارتباط با مشتری.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> دسترسی به ثبت یا تأیید اسناد انبار، تغییر قیمت و تخفیف یا مدیریت کارکنان ندارد.</p>
+            </article>
+
+            <article className="rounded-xl border border-slate-200 bg-white p-4">
+              <h3 className="font-bold text-slate-950">مشتری</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">استفاده‌کننده از فروشگاه برای مشاهده محصولات، ثبت سفارش و پیگیری خدمات پس از خرید.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف و امکانات:</strong> مدیریت اطلاعات حساب، سبد خرید، پرداخت، مشاهده وضعیت مالی و عملیاتی سفارش، ثبت درخواست مرجوعی و پیگیری نتیجه آن.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> فقط به اطلاعات و سفارش‌های متعلق به حساب خودش دسترسی دارد و به ابزارهای داخلی کارکنان دسترسی ندارد.</p>
+            </article>
+
+            <article className="rounded-xl border border-slate-300 bg-slate-100 p-4 lg:col-span-2">
+              <h3 className="font-bold text-slate-950">مدیر کل سیستم (Superuser)</h3>
+              <p className="mt-2 text-sm leading-7 text-slate-700">حساب فنی و زیرساختی برای نگهداری و پیکربندی کل سامانه، رفع اشکال و مدیریت سطح سیستم است؛ با نقش‌های عملیاتی کسب‌وکار یکسان نیست.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>اختیارات:</strong> دسترسی کامل مدیریتی در سطح Django و سامانه. این دسترسی باید به حداقل افراد ضروری محدود و استفاده از آن قابل حسابرسی باشد. این حساب یک نقش عادی قابل تخصیص از فهرست کارکنان نیست.</p>
+            </article>
+          </div>
+
+          <div className="mt-4 rounded-xl border border-violet-200 bg-white p-4">
+            <h3 className="font-bold text-slate-900">زنجیره‌های اصلی انجام و تأیید کار</h3>
+            <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
+              <div className="rounded-lg bg-emerald-50 p-3">
+                <strong className="text-emerald-950">ورود کالا به انبار</strong>
+                <p className="mt-2 leading-7 text-slate-700">انباردار: ثبت و مستندسازی ← حسابدار: بررسی سند ← مدیر داخلی یا مدیرعامل/رئیس هیئت‌مدیره: تأیید نهایی</p>
+              </div>
+              <div className="rounded-lg bg-sky-50 p-3">
+                <strong className="text-sky-950">خروج فروش و آماده‌سازی سفارش</strong>
+                <p className="mt-2 leading-7 text-slate-700">پس از پرداخت، سفارش برای آماده‌سازی به انبار ارجاع می‌شود: انباردار: جمع‌آوری و ثبت خروج ← حسابدار: بررسی ← مدیر داخلی یا مدیرعامل/رئیس هیئت‌مدیره: تأیید نهایی ← ثبت تحویل به حمل‌ونقل</p>
+              </div>
+              <div className="rounded-lg bg-amber-50 p-3">
+                <strong className="text-amber-950">مرجوعی و بازگشت کالا</strong>
+                <p className="mt-2 leading-7 text-slate-700">مشتری: ثبت و پیگیری درخواست ← مدیر داخلی یا مدیر مجاز: بررسی درخواست ← انباردار: دریافت و قرنطینه کالا ← بررسی و تأیید سند انبار طبق زنجیره مالی و مدیریتی</p>
+              </div>
+              <div className="rounded-lg bg-violet-50 p-3">
+                <strong className="text-violet-950">بازپرداخت وجه</strong>
+                <p className="mt-2 leading-7 text-slate-700">بررسی استحقاق بازپرداخت و ثبت مستندات مالی ← پیگیری وضعیت واریز تا ثبت نتیجه موفق یا ناموفق؛ تأیید درخواست مرجوعی به‌تنهایی به معنی واریز وجه نیست.</p>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-3 text-xs leading-6 text-slate-600">
+            دسترسی‌های فنی فعلی نیز در Backend کنترل می‌شوند و این راهنما جایگزین کنترل مجوز نیست. در تکمیل گردش‌های کاری، متن این راهنما و مجوزهای واقعی باید با هم بازبینی شوند.
+          </p>
+        </section>
+
         <section className="rounded-2xl border border-pink-200 bg-rose-50/60 p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
