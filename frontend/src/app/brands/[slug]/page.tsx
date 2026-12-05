@@ -1,5 +1,6 @@
 export const instant = false;
 
+import { formatMoney } from '@/lib/format';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { fetchBrandBySlug, fetchProducts } from '@/lib/api';
