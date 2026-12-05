@@ -225,6 +225,30 @@ function OrderDetailContent() {
           </div>
         )}
 
+        <section className="mb-6 overflow-hidden rounded-2xl border border-sky-200 bg-sky-50 shadow-sm">
+          <div className="border-b border-sky-200 bg-sky-100 px-4 py-3">
+            <h2 className="font-bold text-sky-950">تاریخچه وضعیت سفارش</h2>
+            <p className="mt-1 text-xs text-sky-800">مراحل ثبت‌شده در فروشگاه همراه با زمان و مسئول هر اقدام</p>
+          </div>
+          <div className="space-y-4 p-4">
+            {order.status_history.length ? order.status_history.map((event, index) => (
+              <div key={event.id} className="relative border-r-2 border-sky-200 pr-4">
+                <span className="absolute -right-[5px] top-1 h-2 w-2 rounded-full bg-sky-600" />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-sky-950">
+                    {event.old_status_display ? `${event.old_status_display} ← ${event.new_status_display}` : event.new_status_display}
+                  </p>
+                  <time className="text-xs text-slate-500">{formatOrderDate(event.created_at)}</time>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">{event.actor_display} · {event.actor_role}</p>
+                {event.note && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{event.note}</p>}
+              </div>
+            )) : (
+              <p className="text-sm text-slate-500">هنوز رویدادی برای وضعیت این سفارش ثبت نشده است.</p>
+            )}
+          </div>
+        </section>
+
         {/* Items */}
         <section className="mb-6 overflow-hidden rounded-2xl border border-pink-300 bg-pink-100 shadow-sm">
           <div className="border-b border-pink-200 bg-pink-200/80 px-4 py-3">
