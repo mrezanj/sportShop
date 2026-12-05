@@ -22,7 +22,14 @@ export function getApiErrorMessage(value: unknown, fallback: string): string {
   };
   visit(value);
   const message = [...new Set(messages)].join('، ');
-  return message.length > 1 ? message : fallback;
+  if (message.length <= 1) return fallback;
+
+  // Keep backend validation messages understandable in the Persian interface.
+  const translations: Record<string, string> = {
+    'batch expiration date cannot be in the past.': 'تاریخ انقضای بچ نمی‌تواند در گذشته باشد.',
+    'batch expiration date cannot be in the past': 'تاریخ انقضای بچ نمی‌تواند در گذشته باشد.',
+  };
+  return translations[message.trim().toLowerCase()] ?? message;
 }
 
 export interface Brand {
