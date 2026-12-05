@@ -162,14 +162,14 @@ function OrderDetailContent() {
                 {order.order_number}
               </p>
             </div>
-            <span
-              className={`text-sm px-4 py-1.5 rounded-full border ${
-                STATUS_COLORS[order.status] ??
-                'bg-gray-100 text-gray-800 border-gray-200'
-              }`}
-            >
-              {order.status_display}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`text-sm px-4 py-1.5 rounded-full border ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-800 border-gray-200'}`}>
+                وضعیت سفارش: {order.status_display}
+              </span>
+              <span className={`text-sm px-4 py-1.5 rounded-full border ${order.payment_status === 'success' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : order.payment_status === 'failed' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-amber-100 text-amber-800 border-amber-200'}`}>
+                وضعیت مالی: {order.payment_status_display}
+              </span>
+            </div>
           </div>
           <p className="text-xs text-gray-600 mt-3">
             تاریخ ثبت:{' '}
