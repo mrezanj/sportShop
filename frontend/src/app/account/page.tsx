@@ -1,6 +1,7 @@
 
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -411,7 +412,7 @@ export default function AccountPage() {
                     </div>
 
                     <div className="font-bold text-pink-900">
-                      {order.total_amount.toLocaleString('fa-IR')} تومان
+                      {formatMoney(order.total_amount)} تومان
                     </div>
                   </div>
 
