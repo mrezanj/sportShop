@@ -74,6 +74,9 @@ class OrderAdmin(JalaliDateModelAdmin):
         "province",
         "city",
         "shipping_method_name",
+        "carrier_name",
+        "tracking_code",
+        "handed_to_carrier_at",
         "shipping_cost",
         "created_at",
     ]
@@ -91,6 +94,7 @@ class OrderAdmin(JalaliDateModelAdmin):
         "mobile",
         "city",
         "tracking_code",
+        "carrier_name",
     ]
 
     readonly_fields = [
