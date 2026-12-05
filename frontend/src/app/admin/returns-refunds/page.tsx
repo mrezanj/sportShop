@@ -99,7 +99,6 @@ export default function ReturnsRefundsAdminPage() {
 
   const run = async (key: string, action: () => Promise<unknown>, message: string) => {
     setBusy(key);
-    showToast('');
     try {
       await action();
       showToast(message);
