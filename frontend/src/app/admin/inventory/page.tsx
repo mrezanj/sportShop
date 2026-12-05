@@ -224,7 +224,6 @@ export default function InventoryDashboardPage() {
   const loadDashboard = useCallback(async () => {
     if (!token) return;
     setLoading(true);
-    setError('');
     try {
       const summaryData = await fetchInventorySummary(token);
       const [lowData, thresholdData, productOptions] = await Promise.all([
@@ -372,7 +371,6 @@ export default function InventoryDashboardPage() {
       return;
     }
     setSaving(true);
-    setItemError('');
     
     try {
       await addInventoryDocumentItem(token, selected.id, {
@@ -392,8 +390,7 @@ export default function InventoryDashboardPage() {
       }));
       setItemProductQuery('');
       setExpirationDateInput('');
-      setItemError('');
-      await refreshSelected();
+        await refreshSelected();
       showToast('ردیف به پیش‌نویس اضافه شد.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.', 'error');
