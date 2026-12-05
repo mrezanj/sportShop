@@ -325,6 +325,7 @@ class InventoryDocument(models.Model):
                     "draft": {"pending_review"},
                     "pending_review": {"pending_approval", "rejected"},
                     "pending_approval": {"approved", "rejected"},
+                    "rejected": {"pending_review"},
                 }
 
                 if self.status not in valid_transitions.get(original.status, set()):
@@ -347,7 +348,7 @@ class InventoryDocumentItemQuerySet(models.QuerySet):
         )
 
     def delete(self):
-        if self.exclude(document__status="draft").exists():
+        if self.exclude(document__status__in=["draft", "rejected"]).exists():
             raise ValidationError("Items of non-draft documents cannot be deleted.")
 
         return super().delete()
@@ -442,13 +443,13 @@ class InventoryDocumentItem(models.Model):
         return f"{self.variant.sku} - {self.quantity}"
 
     def save(self, *args, **kwargs):
-        if self.document.status != "draft":
+        if self.document.status not in {"draft", "rejected"}:
             raise ValidationError("Items of non-draft documents cannot be modified.")
 
         if self.pk:
             original = type(self).objects.filter(pk=self.pk).first()
 
-            if original and original.document.status != "draft":
+            if original and original.document.status not in {"draft", "rejected"}:
                 raise ValidationError(
                     "Items of non-draft documents cannot be modified."
                 )
@@ -462,7 +463,7 @@ class InventoryDocumentItem(models.Model):
                 pk=self.pk,
             )
             .exclude(
-                document__status="draft",
+                document__status__in=["draft", "rejected"],
             )
             .exists()
         ):
