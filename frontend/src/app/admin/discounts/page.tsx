@@ -124,7 +124,7 @@ export default function DiscountsAdminPage() {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, showToast]);
 
   useEffect(() => {
     setForm((current) => current.start_date ? current : emptyForm(new Date()));
@@ -158,7 +158,7 @@ export default function DiscountsAdminPage() {
       if (!cancelled) setOptionsLoading(false);
     });
     return () => { cancelled = true; };
-  }, [token, form.scope, form.product, productSearch]);
+  }, [token, form.scope, form.product, productSearch, showToast]);
 
   const change = <K extends keyof CampaignForm>(key: K, value: CampaignForm[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
