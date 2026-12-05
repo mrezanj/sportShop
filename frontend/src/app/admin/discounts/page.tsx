@@ -176,18 +176,17 @@ export default function DiscountsAdminPage() {
     if (form.scope === 'product' && !form.product ||
         form.scope === 'category' && !form.category ||
         form.scope === 'brand' && !form.brand) {
-      (message => showToast(message, 'error'))('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
+      showToast('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.','error');
       return;
     }
     const startsAt = jalaliDateTimeToIso(`${form.start_date} ${form.start_time}`);
     const endsAt = jalaliDateTimeToIso(`${form.end_date} ${form.end_time}`);
     if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) {
-      (message => showToast(message, 'error'))('زمان پایان باید بعد از زمان شروع باشد.');
+      showToast('زمان پایان باید بعد از زمان شروع باشد.','error');
       return;
     }
     setBusy(true);
     
-    showToast('');
     try {
       const payload = makePayload(form);
       if (editingId) {
@@ -200,7 +199,7 @@ export default function DiscountsAdminPage() {
       reset();
       await load();
     } catch (err) {
-      (message => showToast(message, 'error'))(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.','error');
     } finally {
       setBusy(false);
     }
@@ -211,7 +210,6 @@ export default function DiscountsAdminPage() {
     setForm(formFromCampaign(item));
     setProductSearch('');
     
-    showToast('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -219,13 +217,12 @@ export default function DiscountsAdminPage() {
     if (!token) return;
     setBusy(true);
     
-    showToast('');
     try {
       await updateDiscountCampaign(token, item.id, { is_active: !item.is_active });
       showToast(item.is_active ? 'کمپین غیرفعال شد.' : 'کمپین فعال شد.');
       await load();
     } catch (err) {
-      (message => showToast(message, 'error'))(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.','error');
     } finally {
       setBusy(false);
     }
