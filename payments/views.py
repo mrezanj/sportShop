@@ -238,7 +238,7 @@ def initiate_payment(request):
         except Order.DoesNotExist:
             return Response({"error": "سفارش یافت نشد."}, status=404)
 
-        if order.status == "paid":
+        if order.status in {"paid", "processing", "shipped", "delivered"}:
             return Response(
                 {"error": "این سفارش قبلاً پرداخت شده است."},
                 status=400,
