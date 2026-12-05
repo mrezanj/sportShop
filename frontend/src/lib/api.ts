@@ -526,6 +526,17 @@ export interface OrderDetail {
   order_number: string;
   status: string;
   status_display: string;
+  status_history: {
+    id: number;
+    old_status: string;
+    old_status_display: string;
+    new_status: string;
+    new_status_display: string;
+    actor_display: string;
+    actor_role: string;
+    note: string;
+    created_at: string;
+  }[];
   payment_status: string;
   payment_status_display: string;
   first_name: string;
