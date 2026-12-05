@@ -249,7 +249,7 @@ export default function CartPage() {
               onClick={handleCheckout}
               className="w-full mt-6 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-3 rounded-lg transition-colors"
             >
-              ادامه فرآیند خرید
+              ادامه و ثبت سفارش
             </button>
 
             {!isAuthenticated && (
