@@ -1224,7 +1224,7 @@ class PaymentFlowTests(TestCase):
         self.assertEqual(order.status, "pending")
         self.assertEqual(self.get_batch_physical_quantity(), 5)
 
-    def test_repeated_callback_does_not_decrease_stock_twice(self):
+    def test_repeated_callback_keeps_one_preparation_document_without_decreasing_stock(self):
         order = self.create_order(quantity=2)
         payment = self.start_payment(order)
 
@@ -1248,16 +1248,39 @@ class PaymentFlowTests(TestCase):
         self.assertEqual(second_response.status_code, 200)
         self.assertTrue(second_response.data["already_paid"])
 
+        order.refresh_from_db()
         self.variant.refresh_from_db()
 
-        self.assertEqual(self.get_batch_physical_quantity(), 3)
+        # Successful payment creates the warehouse preparation document.
+        # Physical stock remains unchanged until final inventory approval.
+        sale_document = InventoryDocument.objects.get(source_order=order)
+        self.assertEqual(sale_document.status, "draft")
+        self.assertEqual(
+            InventoryDocumentItem.objects.filter(document=sale_document).count(),
+            1,
+        )
+        self.assertFalse(
+            InventoryMovement.objects.filter(document=sale_document).exists()
+        )
+        self.assertEqual(self.get_batch_physical_quantity(), 5)
+
+        # The reservation remains active during warehouse preparation and is
+        # neither consumed nor duplicated by a repeated gateway callback.
+        self.assertEqual(
+            StockReservation.objects.filter(
+                order=order,
+                status="active",
+            ).count(),
+            1,
+        )
         self.assertEqual(
             StockReservation.objects.filter(
                 order=order,
                 status="consumed",
             ).count(),
-            1,
+            0,
         )
+        self.assertEqual(order.status, "processing")
 
     def test_failed_payment_keeps_reservation_for_retry(self):
         order = self.create_order(quantity=2)
