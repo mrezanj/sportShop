@@ -113,6 +113,93 @@ class OrderDateSerializationTests(TestCase):
         self.assertRegex(serialized_created_at, r"^20\d{2}-\d{2}-\d{2}T")
 
 
+class StaffOrderHandoffAPITests(APITestCase):
+    def setUp(self):
+        call_command("setup_staff_roles")
+        self.warehouse_user = User.objects.create_user(
+            username="warehouse-handoff-user",
+            password="test-password",
+        )
+        self.warehouse_user.groups.add(Group.objects.get(name="انباردار"))
+        self.client.force_authenticate(self.warehouse_user)
+
+        self.order = Order.objects.create(
+            user=self.warehouse_user,
+            first_name="Warehouse",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Warehouse test address",
+            subtotal=100000,
+            vat_amount=10000,
+            total_amount=110000,
+            status="processing",
+        )
+        Payment.objects.create(
+            order=self.order,
+            gateway="mock",
+            amount=110000,
+            status="success",
+            ref_id="HANDOFF-PAYMENT-001",
+            paid_at=timezone.now(),
+        )
+
+    def test_warehouse_can_see_preparation_queue_but_cannot_handoff_before_sale_document_approval(self):
+        response = self.client.get("/api/orders/staff/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["order_number"], self.order.order_number)
+
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-001"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 409)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "processing")
+        self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
+
+    def test_warehouse_can_handoff_only_after_approved_sale_document(self):
+        InventoryDocument.objects.create(
+            document_number="HANDOFF-SALE-DOC-001",
+            document_type="outbound",
+            status="approved",
+            source_order=self.order,
+            created_by=self.warehouse_user,
+        )
+
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-002"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "shipped")
+        self.assertEqual(self.order.carrier_name, "پست پیشتاز")
+        self.assertEqual(self.order.tracking_code, "TRACK-002")
+        self.assertIsNotNone(self.order.handed_to_carrier_at)
+        history = OrderStatusHistory.objects.get(order=self.order)
+        self.assertEqual(history.new_status, "shipped")
+        self.assertEqual(history.changed_by, self.warehouse_user)
+
+    def test_customer_cannot_access_staff_order_queue_or_handoff(self):
+        customer = User.objects.create_user(
+            username="ordinary-order-customer",
+            password="test-password",
+        )
+        self.client.force_authenticate(customer)
+        self.assertEqual(self.client.get("/api/orders/staff/").status_code, 403)
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-003"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
+
+
 class CreateOrderReservationTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
