@@ -189,6 +189,7 @@ export default function StaffManagementPage() {
               <h3 className="font-bold text-pink-950">مدیر داخلی</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اداره عملیات روزمره، نظارت بر اجرای رویه‌ها و تأیید مدیریتی اسناد پس از بررسی تخصصی.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> تأیید نهایی اسناد ورود و خروج انبار، مدیریت وضعیت سفارش‌ها و هزینه ارسال، رسیدگی به مغایرت‌ها و بررسی درخواست‌های مرجوعی طبق سطح دسترسی.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> تأیید نهایی اسناد انبار، مشاهده گزارش‌ها، مدیریت حداقل موجودی، مدیریت وضعیت سفارش، هزینه ارسال، مغایرت‌ها و بررسی درخواست مرجوعی.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> جایگزین ثبت فیزیکی انباردار یا بررسی تخصصی حسابدار نیست؛ اقدام مدیریتی باید بر پایه سوابق و مستندات قبلی باشد.</p>
             </article>
 
@@ -196,6 +197,7 @@ export default function StaffManagementPage() {
               <h3 className="font-bold text-sky-950">حسابدار</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول کنترل مالی و بررسی صحت اسناد پیش از ارجاع برای تأیید مدیریتی.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> بررسی اسناد ورود و خروج، تطبیق مقادیر و مبالغ با مدارک، ثبت نتیجه بررسی و مشاهده گزارش‌های انبار.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> بررسی اسناد انبار و مشاهده گزارش‌های انبار.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> به‌تنهایی تأیید مدیریتی نهایی یا ثبت عملیات فیزیکی انبار را انجام نمی‌دهد.</p>
             </article>
 
@@ -203,13 +205,14 @@ export default function StaffManagementPage() {
               <h3 className="font-bold text-emerald-950">انباردار</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اجرای عملیات فیزیکی و ثبت دقیق رویدادهای موجودی؛ از دریافت کالا تا آماده‌سازی و تحویل سفارش.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> ثبت ورود کالا و اطلاعات بچ، شمارش و کنترل کالا، جمع‌آوری سفارش، ثبت خروج، ثبت دریافت کالای مرجوعی در قرنطینه و اعلام مغایرت یا ضایعات.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> ایجاد اسناد انبار و ثبت تحویل سفارش آماده‌شده به شرکت حمل‌ونقل؛ مشاهده صف سفارش‌های در حال آماده‌سازی.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> ثبت سند به معنی تأیید نهایی آن نیست؛ سند باید از بررسی حسابدار و تأیید مدیریتی عبور کند.</p>
             </article>
 
             <article className="rounded-xl border border-indigo-200 bg-white p-4">
               <h3 className="font-bold text-indigo-950">مشاور</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول راهنمایی مشتری درباره انتخاب کالا، ویژگی‌ها، سایزبندی و استفاده مناسب از محصولات.</p>
-              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> پاسخ‌گویی و پیگیری مشاوره‌ها در محدوده ابزارهای ارتباط با مشتری.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وضعیت دسترسی فعلی:</strong> هنوز مجوز اختصاصی Backend و ابزار مستقل مدیریت مشاوره برای این نقش تعریف نشده است؛ شرح وظایف آن، هدف طراحی نقش است و نه قابلیت تکمیل‌شده.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> دسترسی به ثبت یا تأیید اسناد انبار، تغییر قیمت و تخفیف یا مدیریت کارکنان ندارد.</p>
             </article>
 
