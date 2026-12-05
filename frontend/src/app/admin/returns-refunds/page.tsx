@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { formatPersianDateTime } from '@/lib/dates';
+import { formatNumber, formatMoney } from '@/lib/format';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500';
-const number = (value: number | string) => Number(value).toLocaleString('fa-IR');
+const number = formatNumber;
 const date = (value: string | null) => formatPersianDateTime(value);
 
 type Tab = 'returns' | 'refunds' | 'discrepancies';
@@ -226,7 +227,7 @@ export default function ReturnsRefundsAdminPage() {
         {activeTab === 'refunds' && <section className="space-y-3">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-900">اتصال خودکار به درگاه بازپرداخت هنوز انجام نشده است. وضعیت «انجام‌شده» فقط پس از انجام واقعی انتقال وجه توسط اپراتور و ثبت شناسه پیگیری و مستند معتبر مجاز است.</div>
           {refunds.map((item) => <article key={item.id} className="rounded-2xl border border-violet-300 bg-gradient-to-br from-violet-100 via-indigo-100 to-slate-200 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:from-violet-200 hover:to-indigo-200 hover:shadow-md">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">بازپرداخت #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-sm text-gray-600">مبلغ: <strong>{number(item.amount)} تومان</strong> · درخواست مرجوعی #{number(item.return_request_id)}</p><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · پرداخت مبنا #{number(item.payment_id)}</p></div><Status status={item.status} label={refundLabels[item.status] || item.status} /></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">بازپرداخت #{number(item.id)} · سفارش {item.order_number}</h2><p className="mt-1 text-sm text-gray-600">مبلغ: <strong>{formatMoney(item.amount)} تومان</strong> · درخواست مرجوعی #{number(item.return_request_id)}</p><p className="mt-1 text-xs text-gray-500">ثبت: {date(item.created_at)} · پرداخت مبنا #{number(item.payment_id)}</p></div><Status status={item.status} label={refundLabels[item.status] || item.status} /></div>
             {item.provider_reference && <p className="mt-3 text-sm text-gray-700">شناسه پیگیری: <span dir="ltr" className="font-mono">{item.provider_reference}</span></p>}
             {item.history?.length > 0 && <details className="mt-3 text-sm"><summary className="cursor-pointer font-bold text-indigo-900">تاریخچه وضعیت‌ها ({number(item.history.length)})</summary><div className="mt-2 space-y-2 border-r-2 border-violet-300 pr-3 text-right">{item.history.map((entry, index) => <div key={index}><p>{refundLabels[entry.old_status] || '—'} ← {refundLabels[entry.new_status] || entry.new_status}</p><p className="text-xs text-gray-500">{date(entry.created_at)} · {entry.note}</p></div>)}</div></details>}
             {!['succeeded', 'failed', 'rejected'].includes(item.status) && <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
