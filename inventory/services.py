@@ -28,9 +28,13 @@ def get_batch_reserved_quantity(batch, now=None):
     result = ReservationAllocation.objects.filter(
         batch=batch,
         reservation__status="active",
-        reservation__expires_at__gt=now,
-        reservation__order__reservation_expires_at__gt=now,
-        reservation__order__status="pending",
+    ).filter(
+        Q(
+            reservation__order__status="pending",
+            reservation__expires_at__gt=now,
+            reservation__order__reservation_expires_at__gt=now,
+        )
+        | Q(reservation__order__status__in=["processing", "paid"]),
     ).aggregate(
         total=Sum("quantity"),
     )
@@ -79,9 +83,13 @@ def get_variants_batch_inventory(variant_ids, today=None, now=None):
     active_allocation_rows = ReservationAllocation.objects.filter(
         batch__variant_id__in=variant_ids,
         reservation__status="active",
-        reservation__expires_at__gt=now,
-        reservation__order__reservation_expires_at__gt=now,
-        reservation__order__status="pending",
+    ).filter(
+        Q(
+            reservation__order__status="pending",
+            reservation__expires_at__gt=now,
+            reservation__order__reservation_expires_at__gt=now,
+        )
+        | Q(reservation__order__status__in=["processing", "paid"]),
     ).values("batch_id", "reservation__variant_id").annotate(
         total=Sum("quantity"),
     )
@@ -104,9 +112,14 @@ def get_variants_batch_inventory(variant_ids, today=None, now=None):
         for row in StockReservation.objects.filter(
             variant_id__in=variant_ids,
             status="active",
-            expires_at__gt=now,
-            order__status="pending",
-            order__reservation_expires_at__gt=now,
+        )
+        .filter(
+            Q(
+                order__status="pending",
+                expires_at__gt=now,
+                order__reservation_expires_at__gt=now,
+            )
+            | Q(order__status__in=["processing", "paid"]),
         )
         .values("variant_id")
         .annotate(total=Sum("quantity"))
@@ -198,9 +211,13 @@ def get_variant_inventory(variant, today=None, now=None):
         StockReservation.objects.filter(
             variant=variant,
             status="active",
-            expires_at__gt=now,
-            order__status="pending",
-            order__reservation_expires_at__gt=now,
+        ).filter(
+            Q(
+                order__status="pending",
+                expires_at__gt=now,
+                order__reservation_expires_at__gt=now,
+            )
+            | Q(order__status__in=["processing", "paid"]),
         ).aggregate(total=Sum("quantity"),)["total"]
         or 0
     )
@@ -250,9 +267,14 @@ def get_variants_inventory(variants, today=None, now=None):
         StockReservation.objects.filter(
             variant_id__in=variant_ids,
             status="active",
-            expires_at__gt=now,
-            order__status="pending",
-            order__reservation_expires_at__gt=now,
+        )
+        .filter(
+            Q(
+                order__status="pending",
+                expires_at__gt=now,
+                order__reservation_expires_at__gt=now,
+            )
+            | Q(order__status__in=["processing", "paid"]),
         )
         .values("variant_id")
         .annotate(total=Sum("quantity"))

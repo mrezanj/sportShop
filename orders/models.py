@@ -123,21 +123,30 @@ class ShippingRate(models.Model):
         verbose_name="هزینه پایه ارسال (تومان)",
     )
     included_weight_grams = models.PositiveIntegerField(
-        default=1000,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(1)],
         verbose_name="وزن مشمول هزینه پایه (گرم)",
+        help_text="فقط زمانی لازم است که هزینه اضافه‌وزن فعال باشد؛ برای غیرفعال‌کردن اضافه‌وزن خالی بگذارید.",
     )
     additional_weight_step_grams = models.PositiveIntegerField(
-        default=1000,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(1)],
         verbose_name="هر پله وزن اضافه (گرم)",
+        help_text="فقط زمانی لازم است که هزینه اضافه‌وزن فعال باشد؛ برای غیرفعال‌کردن اضافه‌وزن خالی بگذارید.",
     )
     additional_weight_cost = models.DecimalField(
         max_digits=12,
         decimal_places=0,
-        default=0,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(0)],
         verbose_name="هزینه هر پله وزن اضافه (تومان)",
+        help_text="برای غیرفعال‌کردن محاسبه پله‌ای وزن، این فیلد و دو فیلد وزن را خالی بگذارید یا هزینه را صفر کنید.",
     )
     cold_shipping_cost = models.DecimalField(
         max_digits=12,
@@ -176,12 +185,17 @@ class ShippingRate(models.Model):
                 name="shipping_rate_cold_cost_nonnegative",
             ),
             models.CheckConstraint(
-                condition=models.Q(included_weight_grams__gt=0),
-                name="shipping_rate_included_weight_positive",
-            ),
-            models.CheckConstraint(
-                condition=models.Q(additional_weight_step_grams__gt=0),
-                name="shipping_rate_weight_step_positive",
+                condition=(
+                    models.Q(additional_weight_cost__isnull=True)
+                    | models.Q(additional_weight_cost=0)
+                    | (
+                        models.Q(included_weight_grams__isnull=False)
+                        & models.Q(included_weight_grams__gt=0)
+                        & models.Q(additional_weight_step_grams__isnull=False)
+                        & models.Q(additional_weight_step_grams__gt=0)
+                    )
+                ),
+                name="shipping_rate_weight_tiers_valid_when_costed",
             ),
         ]
 
@@ -193,11 +207,81 @@ class ShippingRate(models.Model):
                 "city": "شهر انتخاب‌شده متعلق به استان این تعرفه نیست."
             })
 
+        additional_cost = self.additional_weight_cost or 0
+        if additional_cost > 0:
+            errors = {}
+            if not self.included_weight_grams or self.included_weight_grams <= 0:
+                errors["included_weight_grams"] = (
+                    "برای دریافت هزینه اضافه‌وزن، وزن مشمول هزینه پایه را وارد کنید."
+                )
+            if (
+                not self.additional_weight_step_grams
+                or self.additional_weight_step_grams <= 0
+            ):
+                errors["additional_weight_step_grams"] = (
+                    "برای دریافت هزینه اضافه‌وزن، اندازه هر پله را وارد کنید."
+                )
+            if errors:
+                raise ValidationError(errors)
+
     def __str__(self):
         location = self.get_province_display()
         if self.city_id:
             location = f"{location} - {self.city}"
         return f"{self.method.name} - {location} - {self.cost}"
+
+
+class ShippingSurchargeRule(models.Model):
+    DIMENSION_CHOICES = [
+        ("length", "طول"),
+        ("width", "عرض"),
+        ("height", "ارتفاع"),
+    ]
+
+    rate = models.ForeignKey(
+        ShippingRate,
+        on_delete=models.CASCADE,
+        related_name="dimension_surcharge_rules",
+        verbose_name="تعرفه ارسال",
+    )
+    dimension = models.CharField(
+        max_length=10,
+        choices=DIMENSION_CHOICES,
+        verbose_name="بُعد بسته",
+    )
+    threshold_cm = models.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(0)],
+        verbose_name="حد آستانه (سانتی‌متر)",
+        help_text="اگر بُعد انتخاب‌شده از این مقدار بیشتر باشد، هزینه اضافه اعمال می‌شود.",
+    )
+    surcharge_cost = models.DecimalField(
+        max_digits=12,
+        decimal_places=0,
+        validators=[MinValueValidator(0)],
+        verbose_name="هزینه اضافه هر واحد (تومان)",
+        help_text="این مبلغ برای هر واحد محصولی که از حد بُعد تعیین‌شده عبور کند، اضافه می‌شود.",
+    )
+    is_active = models.BooleanField(default=True, verbose_name="فعال")
+
+    class Meta:
+        verbose_name = "قانون هزینه اضافه ابعاد"
+        verbose_name_plural = "قوانین هزینه اضافه ابعاد"
+        ordering = ["dimension", "threshold_cm", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(threshold_cm__gte=0),
+                name="shipping_dimension_threshold_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(surcharge_cost__gte=0),
+                name="shipping_dimension_surcharge_nonnegative",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.get_dimension_display()} > {self.threshold_cm} cm: {self.surcharge_cost}"
 
 
 class ShippingConfiguration(models.Model):
@@ -210,7 +294,7 @@ class ShippingConfiguration(models.Model):
         default=5000,
         validators=[MinValueValidator(1)],
         verbose_name="ضریب وزن حجمی",
-        help_text="طول × عرض × ارتفاع به سانتی‌متر تقسیم بر این عدد، وزن حجمی را به گرم می‌دهد.",
+        help_text="حاصل طول × عرض × ارتفاع (سانتی‌متر مکعب) تقسیم بر این ضریب، کیلوگرم است؛ سیستم آن را به گرم تبدیل می‌کند.",
     )
     free_shipping_threshold = models.DecimalField(
         max_digits=14,
@@ -262,8 +346,8 @@ class Order(models.Model):
     STATUS_CHOICES = [
         ("pending", "در انتظار پرداخت"),
         ("paid", "پرداخت شده"),
-        ("processing", "در حال پردازش"),
-        ("shipped", "ارسال شده"),
+        ("processing", "در حال آماده‌سازی سفارش"),
+        ("shipped", "تحویل داده شده به شرکت حمل‌ونقل"),
         ("delivered", "تحویل شده"),
         ("cancelled", "لغو شده"),
         ("discrepancy", "دارای مغایرت"),
@@ -379,6 +463,8 @@ class Order(models.Model):
         blank=True,
         verbose_name="مهلت پایان رزرو موجودی",
     )
+    carrier_name = models.CharField(max_length=100, blank=True, verbose_name="شرکت حمل‌ونقل")
+    handed_to_carrier_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان تحویل به شرکت حمل‌ونقل")
     tracking_code = models.CharField(max_length=100, blank=True, verbose_name="کد رهگیری")
     notes = models.TextField(blank=True, verbose_name="یادداشت")
     created_at = JalaliDateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
@@ -391,6 +477,7 @@ class Order(models.Model):
         permissions = [
             ("can_manage_order_status", "Can manage order status"),
             ("can_manage_order_shipping_cost", "Can manage order shipping cost"),
+            ("can_handoff_orders", "Can hand off prepared orders to carriers"),
         ]
         constraints = [
             models.CheckConstraint(

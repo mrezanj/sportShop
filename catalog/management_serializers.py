@@ -76,16 +76,6 @@ class CatalogVariantManagementSerializer(serializers.ModelSerializer):
                     {"attributes": "تنوعی با همین ترکیب ویژگی‌ها برای این محصول وجود دارد."}
                 )
 
-        dimensions = [
-            attrs.get(name, getattr(self.instance, name, None))
-            for name in ("shipping_length_cm", "shipping_width_cm", "shipping_height_cm")
-        ]
-        if any(value is not None for value in dimensions) and not all(
-            value is not None for value in dimensions
-        ):
-            raise serializers.ValidationError(
-                "برای ثبت ابعاد ارسال، طول، عرض و ارتفاع باید همگی وارد شوند."
-            )
         return attrs
 
     @transaction.atomic

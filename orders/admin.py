@@ -11,6 +11,7 @@ from .models import (
     OrderStatusHistory,
     ShippingMethod,
     ShippingRate,
+    ShippingSurchargeRule,
     ShippingConfiguration,
     StockReservation,
     OrderDiscrepancy,
@@ -73,6 +74,9 @@ class OrderAdmin(JalaliDateModelAdmin):
         "province",
         "city",
         "shipping_method_name",
+        "carrier_name",
+        "tracking_code",
+        "handed_to_carrier_at",
         "shipping_cost",
         "created_at",
     ]
@@ -90,6 +94,7 @@ class OrderAdmin(JalaliDateModelAdmin):
         "mobile",
         "city",
         "tracking_code",
+        "carrier_name",
     ]
 
     readonly_fields = [
@@ -118,9 +123,20 @@ class OrderAdmin(JalaliDateModelAdmin):
 
     actions = [
         "mark_processing",
-        "mark_shipped",
-        "mark_delivered",
     ]
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = list(super().get_readonly_fields(request, obj))
+        # Order data and customer delivery details are immutable in admin.
+        # The shipping-cost permission unlocks only that one operational field.
+        readonly.extend(
+            field.name
+            for field in self.model._meta.concrete_fields
+            if field.editable and field.name != "shipping_cost"
+        )
+        if not request.user.has_perm("orders.can_manage_order_shipping_cost"):
+            readonly.append("shipping_cost")
+        return tuple(dict.fromkeys(readonly))
 
     def has_manage_order_status_permission(self, request):
         return request.user.has_perm("orders.can_manage_order_status")
@@ -282,8 +298,20 @@ class ShippingMethodAdmin(admin.ModelAdmin):
     }
 
 
+class ShippingSurchargeRuleInline(admin.TabularInline):
+    class Media:
+        js = ("catalog/admin/shipping-unit-conversions.js",)
+
+    model = ShippingSurchargeRule
+    extra = 1
+
+
 @admin.register(ShippingRate)
 class ShippingRateAdmin(admin.ModelAdmin):
+    class Media:
+        js = ("catalog/admin/shipping-unit-conversions.js",)
+
+    inlines = [ShippingSurchargeRuleInline]
     list_display = [
         "method",
         "province",

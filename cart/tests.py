@@ -14,7 +14,7 @@ from inventory.models import (
     InventoryDocumentItem,
     InventoryMovement,
 )
-from catalog.models import Brand, Category, Product, ProductVariant
+from catalog.models import Brand, Category, Product, ProductVariant, DiscountCampaign, DiscountCampaign
 from locations.testing import get_test_tehran_city
 from orders.models import (
     Order,
@@ -267,6 +267,40 @@ class CartAPITests(APITestCase):
         item.refresh_from_db()
         self.assertEqual(item.quantity, 4)
 
+    def test_user_can_reduce_cart_quantity_after_stock_is_reserved(self):
+        self.add_item(quantity=4)
+        item = CartItem.objects.get(cart__user=self.user)
+        self.create_reservation(quantity=3)
+
+        # Only two units remain available, but a reduction from four to three
+        # must be allowed so the customer can continue reducing to two.
+        first_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 3},
+            format="json",
+        )
+        self.assertEqual(first_response.status_code, 200, first_response.data)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 3)
+
+        second_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 2},
+            format="json",
+        )
+        self.assertEqual(second_response.status_code, 200, second_response.data)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 2)
+
+        increase_response = self.client.patch(
+            reverse("cart-update-item", args=[item.id]),
+            {"quantity": 3},
+            format="json",
+        )
+        self.assertEqual(increase_response.status_code, 400)
+        item.refresh_from_db()
+        self.assertEqual(item.quantity, 2)
+
     def test_user_cannot_update_quantity_above_available_stock(self):
         self.add_item(quantity=2)
 
@@ -377,7 +411,7 @@ class CartAPITests(APITestCase):
             Decimal("300000"),
         )
 
-    def test_checkout_creates_order_and_clears_cart(self):
+    def test_checkout_creates_order_and_preserves_cart_until_payment(self):
         self.add_item(quantity=2)
 
         response = self.client.post(
@@ -404,7 +438,129 @@ class CartAPITests(APITestCase):
         self.assertEqual(reservation.quantity, 2)
         self.assertEqual(reservation.status, "active")
 
+        self.assertTrue(CartItem.objects.filter(cart__user=self.user, variant=self.variant, quantity=2).exists())
+
+    def test_guest_cart_merge_combines_duplicate_variants_safely(self):
+        self.add_item(quantity=1)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 2}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 3)
+        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 3)
+
+    def test_guest_cart_merge_caps_quantity_at_available_stock(self):
+        self.add_item(quantity=2)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 4}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 5)
+        self.assertEqual(CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity, 5)
+
+    def test_guest_cart_merge_caps_existing_variant_at_available_stock(self):
+        self.add_item(quantity=3)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 3}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 5)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            5,
+        )
+
+    def test_guest_cart_merge_caps_one_variant_and_merges_other_items(self):
+        second_product = Product.objects.create(
+            name_fa="محصول دوم سبد",
+            slug="cart-product-second",
+            brand=self.brand,
+            category=self.category,
+            description="محصول آزمایشی دوم",
+        )
+        second_variant = ProductVariant.objects.create(
+            product=second_product,
+            price=Decimal("200000"),
+            stock=5,
+            shipping_weight_grams=1000,
+        )
+        second_batch = InventoryBatch.objects.create(
+            variant=second_variant,
+            batch_number="CART-TEST-BATCH-002",
+            created_by=self.user,
+        )
+        second_document = InventoryDocument.objects.create(
+            document_number="CART-TEST-DOC-002",
+            document_type="inbound",
+            created_by=self.user,
+        )
+        second_doc_item = InventoryDocumentItem.objects.create(
+            document=second_document,
+            variant=second_variant,
+            batch=second_batch,
+            quantity=5,
+            direction="inbound",
+        )
+        InventoryMovement.objects.create(
+            batch=second_batch,
+            document=second_document,
+            document_item=second_doc_item,
+            movement_type="inbound",
+            quantity_delta=5,
+            created_by=self.user,
+        )
+        self.add_item(quantity=4)
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [
+                {"variant_id": self.variant.id, "quantity": 4},
+                {"variant_id": second_variant.id, "quantity": 2},
+            ]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["total_quantity"], 7)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            5,
+        )
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=second_variant).quantity,
+            2,
+        )
+
+    def test_guest_cart_merge_rejects_inactive_or_unknown_variants(self):
+        response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": 999999, "quantity": 1}]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 400)
         self.assertFalse(CartItem.objects.filter(cart__user=self.user).exists())
+
+    def test_checkout_rejects_cart_changed_after_price_quote(self):
+        self.add_item(quantity=1)
+        payload = self.checkout_payload()
+        CartItem.objects.filter(cart__user=self.user, variant=self.variant).update(quantity=2)
+
+        response = self.client.post(
+            self.checkout_url,
+            payload,
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Order.objects.filter(user=self.user).count(), 0)
+        self.assertEqual(
+            CartItem.objects.get(cart__user=self.user, variant=self.variant).quantity,
+            2,
+        )
 
     def test_checkout_ignores_client_supplied_items(self):
         self.add_item(quantity=1)
@@ -483,6 +639,38 @@ class CartAPITests(APITestCase):
 
         get_response = self.client.get(self.cart_url)
         post_response = self.add_item(quantity=1)
+        merge_response = self.client.post(
+            reverse("cart-merge"),
+            {"items": [{"variant_id": self.variant.id, "quantity": 1}]},
+            format="json",
+        )
 
         self.assertEqual(get_response.status_code, 401)
         self.assertEqual(post_response.status_code, 401)
+        self.assertEqual(merge_response.status_code, 401)
+
+
+class CartDiscountDisplayTests(CartAPITests):
+    def test_cart_api_returns_discounted_line_and_cart_totals(self):
+        now = timezone.now()
+        DiscountCampaign.objects.create(
+            name="Cart product discount",
+            scope="product",
+            product=self.product,
+            discount_type="percent",
+            value=20,
+            starts_at=now - timedelta(days=1),
+            ends_at=now + timedelta(days=1),
+            is_active=True,
+            priority=100,
+        )
+        self.add_item(quantity=2)
+        response = self.client.get(self.cart_url)
+
+        self.assertEqual(response.status_code, 200)
+        line = response.data["items"][0]
+        self.assertEqual(int(line["subtotal"]), 200000)
+        self.assertEqual(line["discount_amount"], 40000)
+        self.assertEqual(line["discounted_subtotal"], 160000)
+        self.assertEqual(line["discount_percent"], 20)
+        self.assertEqual(int(response.data["discounted_subtotal"]), 160000)

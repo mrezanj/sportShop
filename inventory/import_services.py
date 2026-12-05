@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
 from openpyxl import load_workbook
+import jdatetime
 
 from catalog.models import ProductVariant
 from .document_services import (
@@ -22,7 +23,7 @@ MAX_FILE_SIZE = 2 * 1024 * 1024
 MAX_ROWS = 5000
 MAX_XLSX_UNCOMPRESSED_SIZE = 20 * 1024 * 1024
 MAX_XLSX_ENTRIES = 1000
-REQUIRED_COLUMNS = {"sku", "quantity", "batch_number"}
+REQUIRED_COLUMNS = {"sku", "quantity"}
 
 
 def _text(value):
@@ -134,11 +135,16 @@ def _parse_date(value, line):
         return value.date()
     if isinstance(value, date):
         return value
-    raw = _text(value)
+    raw = _text(value).translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
     try:
+        if "/" in raw:
+            year, month, day = (int(part.strip()) for part in raw.split("/"))
+            return jdatetime.date(year, month, day).togregorian()
         return date.fromisoformat(raw)
-    except ValueError as exc:
-        raise ValidationError({"file": f"تاریخ انقضای ردیف {line} باید با قالب YYYY-MM-DD باشد."}) from exc
+    except (ValueError, TypeError) as exc:
+        raise ValidationError({
+            "file": f"تاریخ انقضای ردیف {line} معتبر نیست؛ تاریخ شمسی را با قالب YYYY/MM/DD وارد کنید."
+        }) from exc
 
 
 def _parse_quantity(value, line):
@@ -163,9 +169,28 @@ def _parse_unit_cost(value, line):
     return parsed
 
 
+DEFAULT_REASONS = {
+    "inbound": "ورود کالا به انبار",
+    "purchase": "ثبت خرید از تأمین‌کننده",
+    "return": "ثبت کالای مرجوعی",
+    "outbound": "خروج کالا از انبار",
+    "waste": "ثبت کالای ضایعاتی یا آسیب‌دیده",
+    "adjustment": "اصلاح مغایرت موجودی پس از شمارش",
+}
+INBOUND_TYPES = {"inbound", "purchase", "return"}
+OUTBOUND_TYPES = {"outbound", "waste"}
+SUPPORTED_DOCUMENT_TYPES = INBOUND_TYPES | OUTBOUND_TYPES | {"adjustment"}
+
+
 @transaction.atomic
-def import_inventory_file(*, user, upload, document_number, reference="", reason="ورود گروهی موجودی"):
+def import_inventory_file(*, user, upload, document_number, document_type="inbound", reference="", reason=""):
     _require_permission(user, "inventory.can_create_inventory_document")
+    if document_type not in SUPPORTED_DOCUMENT_TYPES:
+        raise ValidationError({"document_type": "نوع سند برای اقدامات گروهی معتبر نیست."})
+    reason = _text(reason) or DEFAULT_REASONS[document_type]
+    if document_type == "adjustment" and not reason:
+        raise ValidationError({"reason": "برای سند اصلاح موجودی، دلیل عملیات الزامی است."})
+
     rows = _read_rows(upload)
     normalized = []
     seen = set()
@@ -175,20 +200,40 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
         row = {str(key).strip().lower(): value for key, value in raw.items()}
         sku = _text(row.get("sku"))
         batch_number = _text(row.get("batch_number"))
-        if not sku or not batch_number:
-            raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} الزامی است."})
-        key = (sku, batch_number)
-        if key in seen:
-            raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} تکراری است."})
-        seen.add(key)
+        if not sku:
+            raise ValidationError({"file": f"SKU در ردیف {line} الزامی است."})
+
+        direction_value = _text(row.get("direction")).lower()
+        if document_type == "adjustment":
+            if direction_value not in {"inbound", "outbound"}:
+                raise ValidationError({"file": f"ستون direction در ردیف {line} برای اصلاح موجودی باید inbound یا outbound باشد."})
+            direction = direction_value
+        else:
+            direction = "inbound" if document_type in INBOUND_TYPES else "outbound"
+            if direction_value and direction_value != direction:
+                raise ValidationError({"file": f"جهت عملیات ردیف {line} با نوع سند انتخاب‌شده سازگار نیست."})
+
+        if direction == "outbound" and (batch_number or _text(row.get("expiration_date"))):
+            raise ValidationError({"file": f"برای ردیف خروجی {line} شماره بچ و تاریخ انقضا وارد نکنید؛ تخصیص بچ به‌صورت خودکار و با اولویت FEFO انجام می‌شود."})
+        if direction == "inbound" and batch_number:
+            key = (sku, batch_number)
+            if key in seen:
+                raise ValidationError({"file": f"SKU و شماره بچ در ردیف {line} تکراری است."})
+            seen.add(key)
+
         skus.add(sku)
+        unit_cost = _parse_unit_cost(row.get("unit_cost"), line)
+        if document_type == "purchase" and (unit_cost is None or unit_cost <= 0):
+            raise ValidationError({"file": f"بهای واحد ردیف {line} برای سند خرید الزامی و باید بزرگ‌تر از صفر باشد."})
+        expiration_date = _parse_date(row.get("expiration_date"), line) if direction == "inbound" else None
         normalized.append({
             "line": line,
             "sku": sku,
             "quantity": _parse_quantity(row.get("quantity"), line),
-            "batch_number": batch_number,
-            "expiration_date": _parse_date(row.get("expiration_date"), line),
-            "unit_cost": _parse_unit_cost(row.get("unit_cost"), line),
+            "direction": direction,
+            "batch_number": batch_number if direction == "inbound" else "",
+            "expiration_date": expiration_date,
+            "unit_cost": unit_cost,
             "reason": _text(row.get("reason")),
         })
 
@@ -204,10 +249,12 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
     for row in normalized:
         if row["expiration_date"] and row["expiration_date"] < today:
             raise ValidationError({"file": f"تاریخ انقضای ردیف {row['line']} در گذشته است."})
-        batch = InventoryBatch.objects.select_for_update().filter(
-            variant=variants[row["sku"]],
-            batch_number=row["batch_number"],
-        ).first()
+        batch = None
+        if row["direction"] == "inbound" and row["batch_number"] and document_type != "return":
+            batch = InventoryBatch.objects.select_for_update().filter(
+                variant=variants[row["sku"]],
+                batch_number=row["batch_number"],
+            ).first()
         if batch:
             if batch.status != "available":
                 raise ValidationError({"file": f"بچ {row['batch_number']} در ردیف {row['line']} قابل استفاده نیست."})
@@ -222,10 +269,10 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
     document = create_inventory_document(
         user=user,
         document_number=document_number,
-        document_type="purchase",
+        document_type=document_type,
         reference=reference,
         reason=reason,
-        notes=f"ورود گروهی از فایل؛ {len(normalized)} ردیف",
+        notes=f"ثبت گروهی از فایل؛ {len(normalized)} ردیف",
     )
 
     for row in normalized:
@@ -234,7 +281,7 @@ def import_inventory_file(*, user, upload, document_number, reference="", reason
             document_id=document.id,
             variant=variants[row["sku"]],
             quantity=row["quantity"],
-            direction="inbound",
+            direction=row["direction"],
             batch=row["batch"],
             new_batch_number="" if row["batch"] else row["batch_number"],
             new_batch_expiration_date=None if row["batch"] else row["expiration_date"],

@@ -89,6 +89,16 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
+    created_at = serializers.SerializerMethodField()
+
+    def get_created_at(self, obj):
+        value = obj.created_at
+        if value is None:
+            return None
+        to_gregorian = getattr(value, "togregorian", None)
+        if callable(to_gregorian):
+            value = to_gregorian()
+        return value.isoformat()
     province_display = serializers.CharField(
         source="get_province_display",
         read_only=True,
@@ -97,6 +107,29 @@ class OrderSerializer(serializers.ModelSerializer):
         source="get_status_display",
         read_only=True,
     )
+    payment_status = serializers.SerializerMethodField()
+    payment_status_display = serializers.SerializerMethodField()
+    def _latest_payment_status(self, obj):
+        payments = list(obj.payments.all())
+        if not payments:
+            return "unpaid"
+        return payments[0].status
+
+    def get_payment_status(self, obj):
+        return self._latest_payment_status(obj)
+
+    def get_payment_status_display(self, obj):
+        labels = {
+            "unpaid": "پرداخت‌نشده",
+            "initiating": "در حال شروع پرداخت",
+            "verifying": "در حال تأیید پرداخت",
+            "unknown": "نیازمند بررسی وضعیت پرداخت",
+            "pending": "در انتظار پرداخت",
+            "success": "پرداخت‌شده",
+            "failed": "پرداخت ناموفق",
+            "cancelled": "پرداخت لغوشده",
+        }
+        return labels.get(self._latest_payment_status(obj), "نامشخص")
 
     class Meta:
         model = Order
@@ -105,6 +138,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "order_number",
             "status",
             "status_display",
+            "payment_status",
+            "payment_status_display",
             "first_name",
             "last_name",
             "mobile",
@@ -126,10 +161,31 @@ class OrderSerializer(serializers.ModelSerializer):
             "discount_amount",
             "total_amount",
             "tracking_code",
+            "carrier_name",
+            "handed_to_carrier_at",
             "notes",
             "items",
             "created_at",
         ]
+
+
+class StaffOrderQueueSerializer(OrderSerializer):
+    inventory_document_status = serializers.SerializerMethodField()
+    inventory_document_status_display = serializers.SerializerMethodField()
+
+    class Meta(OrderSerializer.Meta):
+        fields = OrderSerializer.Meta.fields + [
+            "inventory_document_status",
+            "inventory_document_status_display",
+        ]
+
+    def get_inventory_document_status(self, obj):
+        document = getattr(obj, "inventory_sale_document", None)
+        return document.status if document else None
+
+    def get_inventory_document_status_display(self, obj):
+        document = getattr(obj, "inventory_sale_document", None)
+        return document.get_status_display() if document else "سند خروج ایجاد نشده"
 
 
 class CreateOrderSerializer(serializers.Serializer):

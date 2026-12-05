@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from catalog.models import ProductVariant
+from catalog.discounts import calculate_discounts
 from orders.serializers import CreateOrderSerializer
 from .models import Cart, CartItem
 from .serializers import (
@@ -41,11 +42,97 @@ def cart_detail(request):
         .get()
     )
 
+    cart_items = list(cart.items.select_related("variant__product"))
+    variants = [item.variant for item in cart_items]
+    quantities = {item.variant_id: item.quantity for item in cart_items}
+    discount_result = calculate_discounts(
+        user=request.user,
+        variants=variants,
+        quantities=quantities,
+    )
+    discount_by_variant = {
+        line["variant_id"]: line for line in discount_result["lines"]
+    }
     serializer = CartSerializer(
         cart,
-        context={"request": request},
+        context={
+            "request": request,
+            "discount_by_variant": discount_by_variant,
+            "cart_discount_amount": discount_result["discount_amount"],
+        },
     )
     return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def merge_cart(request):
+    guest_items = request.data.get("items", [])
+    if not isinstance(guest_items, list):
+        raise ValidationError({"items": "ساختار اقلام سبد معتبر نیست."})
+
+    quantities = {}
+    for entry in guest_items:
+        if not isinstance(entry, dict):
+            raise ValidationError({"items": "قلم سبد معتبر نیست."})
+        try:
+            variant_id = int(entry.get("variant_id"))
+            quantity = int(entry.get("quantity"))
+        except (TypeError, ValueError):
+            raise ValidationError({"items": "شناسه کالا یا تعداد معتبر نیست."})
+        if variant_id <= 0 or quantity <= 0:
+            raise ValidationError({"items": "شناسه کالا و تعداد باید مثبت باشند."})
+        quantities[variant_id] = quantities.get(variant_id, 0) + quantity
+
+    with transaction.atomic():
+        cart = get_user_cart(request.user)
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
+        variants = list(
+            ProductVariant.objects.select_for_update()
+            .select_related("product")
+            .filter(
+                pk__in=quantities,
+                is_active=True,
+                product__is_active=True,
+            )
+            .order_by("pk")
+        )
+        if len(variants) != len(quantities):
+            raise ValidationError({"items": "یک یا چند کالا دیگر در دسترس نیستند."})
+
+        for variant in variants:
+            item = (
+                CartItem.objects.select_for_update()
+                .filter(cart=cart, variant=variant)
+                .first()
+            )
+            current = item.quantity if item else 0
+            available = get_available_stock(variant)
+            # Merge each variant independently and cap it at currently available stock.
+            # An over-limit item must not prevent other guest items from being merged.
+            merged_quantity = min(current + quantities[variant.pk], available)
+            if merged_quantity <= 0:
+                continue
+            if item:
+                if item.quantity != merged_quantity:
+                    item.quantity = merged_quantity
+                    item.save(update_fields=["quantity", "updated_at"])
+            else:
+                CartItem.objects.create(
+                    cart=cart,
+                    variant=variant,
+                    quantity=merged_quantity,
+                )
+
+    cart = (
+        Cart.objects.filter(pk=cart.pk)
+        .prefetch_related(
+            "items__variant__product__brand",
+            "items__variant__product__images",
+        )
+        .get()
+    )
+    return Response(CartSerializer(cart, context={"request": request}).data)
 
 
 @api_view(["POST"])
@@ -159,7 +246,10 @@ def update_cart_item(request, item_id):
 
         available_stock = get_available_stock(variant)
 
-        if quantity > available_stock:
+        # Always allow reducing an existing cart quantity, even when the
+        # current quantity is already above newly available stock (for example,
+        # after another customer reserves inventory). Increases remain capped.
+        if quantity > available_stock and quantity >= item.quantity:
             raise ValidationError({"quantity": f"موجودی قابل خرید: {available_stock}"})
 
         item.quantity = quantity
@@ -278,7 +368,7 @@ def checkout(request):
 
         order = serializer.save()
 
-        cart.items.all().delete()
+        # Keep cart contents until payment succeeds.
 
     return Response(
         {

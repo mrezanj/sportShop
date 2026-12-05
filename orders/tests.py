@@ -6,8 +6,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
+from django.contrib import admin
 from orders.admin import OrderAdmin
-from django.contrib.auth.models import User, Permission
+from django.contrib.auth.models import User, Permission, Group
 from users.models import Profile
 from django.core.management import call_command
 from django.test import TestCase, TransactionTestCase, override_settings
@@ -32,7 +33,7 @@ from orders.models import (
     ShippingRate,
     StockReservation,
 )
-from orders.serializers import CreateOrderSerializer
+from orders.serializers import CreateOrderSerializer, OrderSerializer
 from orders.shipping_preview import ShippingPreviewSerializer
 from locations.testing import get_test_tehran_city
 from payments.models import Payment
@@ -49,6 +50,180 @@ from inventory.models import (
     InventoryDocumentItem,
     InventoryMovement,
 )
+
+
+class OrderDateSerializationTests(TestCase):
+    def test_payment_status_is_serialized_separately_from_order_status(self):
+        user = User.objects.create_user(
+            username="order-payment-status-user",
+            password="test-password",
+        )
+        order = Order.objects.create(
+            user=user,
+            first_name="Test",
+            last_name="Customer",
+            mobile="09123456789",
+            province="tehran",
+            city="Tehran",
+            address="Test address",
+            subtotal=Decimal("100000"),
+            vat_amount=Decimal("10000"),
+            total_amount=Decimal("110000"),
+            status="processing",
+        )
+
+        unpaid_data = OrderSerializer(order).data
+        self.assertEqual(unpaid_data["status"], "processing")
+        self.assertEqual(unpaid_data["payment_status"], "unpaid")
+        self.assertEqual(unpaid_data["payment_status_display"], "پرداخت‌نشده")
+
+        Payment.objects.create(
+            order=order,
+            gateway="mock",
+            amount=110000,
+            status="success",
+            ref_id="ORDER-STATUS-REF-001",
+            paid_at=timezone.now(),
+        )
+        paid_data = OrderSerializer(order).data
+        self.assertEqual(paid_data["status"], "processing")
+        self.assertEqual(paid_data["payment_status"], "success")
+        self.assertEqual(paid_data["payment_status_display"], "پرداخت‌شده")
+
+        self.assertNotIn("inventory_document_status", paid_data)
+
+    def test_created_at_is_serialized_as_gregorian_iso_timestamp(self):
+        user = User.objects.create_user(
+            username="order-date-user",
+            password="test-password",
+        )
+        order = Order.objects.create(
+            user=user,
+            first_name="Test",
+            last_name="Customer",
+            mobile="09123456789",
+            province="tehran",
+            city="Tehran",
+            address="Test address",
+            subtotal=Decimal("100000"),
+            vat_amount=Decimal("10000"),
+            total_amount=Decimal("110000"),
+        )
+        serialized_created_at = OrderSerializer(order).data["created_at"]
+        expected_created_at = order.created_at.togregorian().isoformat()
+        self.assertEqual(serialized_created_at, expected_created_at)
+        self.assertRegex(serialized_created_at, r"^20\d{2}-\d{2}-\d{2}T")
+
+
+class StaffOrderHandoffAPITests(APITestCase):
+    def setUp(self):
+        call_command("setup_staff_roles")
+        self.warehouse_user = User.objects.create_user(
+            username="warehouse-handoff-user",
+            password="test-password",
+        )
+        self.warehouse_user.groups.add(Group.objects.get(name="انباردار"))
+        self.client.force_authenticate(self.warehouse_user)
+
+        self.order = Order.objects.create(
+            user=self.warehouse_user,
+            first_name="Warehouse",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Warehouse test address",
+            subtotal=100000,
+            vat_amount=10000,
+            total_amount=110000,
+            status="processing",
+        )
+        Payment.objects.create(
+            order=self.order,
+            gateway="mock",
+            amount=110000,
+            status="success",
+            ref_id="HANDOFF-PAYMENT-001",
+            paid_at=timezone.now(),
+        )
+
+    def test_warehouse_can_see_preparation_queue_but_cannot_handoff_before_sale_document_approval(self):
+        response = self.client.get("/api/orders/staff/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["order_number"], self.order.order_number)
+
+        self.assertIn("inventory_document_status", response.data["results"][0])
+        self.assertIsNone(response.data["results"][0]["inventory_document_status"])
+
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-001"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 409)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "processing")
+        self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
+
+    def test_warehouse_can_handoff_only_after_approved_sale_document(self):
+        sale_document = InventoryDocument.objects.create(
+            document_number="HANDOFF-SALE-DOC-001",
+            document_type="outbound",
+            source_order=self.order,
+            created_by=self.warehouse_user,
+        )
+        now = timezone.now()
+        sale_document.status = "pending_review"
+        sale_document.save(
+            update_fields=["status", "updated_at"],
+            _allow_transition=True,
+        )
+        reviewer = User.objects.create_user(username="handoff-reviewer")
+        sale_document.status = "pending_approval"
+        sale_document.reviewed_by = reviewer
+        sale_document.reviewed_at = now
+        sale_document.save(
+            update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"],
+            _allow_transition=True,
+        )
+        approver = User.objects.create_user(username="handoff-approver")
+        sale_document.status = "approved"
+        sale_document.approved_by = approver
+        sale_document.approved_at = now
+        sale_document.save(
+            update_fields=["status", "approved_by", "approved_at", "updated_at"],
+            _allow_transition=True,
+        )
+
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-002"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "shipped")
+        self.assertEqual(self.order.carrier_name, "پست پیشتاز")
+        self.assertEqual(self.order.tracking_code, "TRACK-002")
+        self.assertIsNotNone(self.order.handed_to_carrier_at)
+        history = OrderStatusHistory.objects.get(order=self.order)
+        self.assertEqual(history.new_status, "shipped")
+        self.assertEqual(history.changed_by, self.warehouse_user)
+
+    def test_customer_cannot_access_staff_order_queue_or_handoff(self):
+        customer = User.objects.create_user(
+            username="ordinary-order-customer",
+            password="test-password",
+        )
+        self.client.force_authenticate(customer)
+        self.assertEqual(self.client.get("/api/orders/staff/").status_code, 403)
+        response = self.client.post(
+            f"/api/orders/{self.order.order_number}/handoff/",
+            {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-003"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
 
 
 class CreateOrderReservationTests(TestCase):
@@ -1257,6 +1432,21 @@ class OrderStatusTransitionTests(TestCase):
             0,
         )
 
+    def test_shipment_requires_successful_payment_approved_sale_document_and_carrier_details(self):
+        self.order.status = "processing"
+        self.order.save(update_fields=["status", "updated_at"])
+
+        with self.assertRaises(InvalidOrderStatusTransition):
+            transition_order_status(
+                order=self.order,
+                new_status="shipped",
+                changed_by=self.user,
+            )
+
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "processing")
+        self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
+
     def test_unknown_status_is_rejected(self):
         with self.assertRaises(InvalidOrderStatusTransition):
             transition_order_status(
@@ -1485,7 +1675,7 @@ class OrderAdminStatusActionTests(TestCase):
             },
         )
 
-    def test_authorized_user_can_complete_valid_status_transitions(self):
+    def test_admin_only_keeps_legacy_processing_transition(self):
         self.client.force_login(self.user)
 
         response = self.post_admin_action("mark_processing", self.order)
@@ -1494,29 +1684,21 @@ class OrderAdminStatusActionTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, "processing")
 
-        response = self.post_admin_action("mark_shipped", self.order)
-        self.assertEqual(response.status_code, 302)
+        # Carrier handoff is now a dedicated operation that requires an
+        # approved stock-exit document, carrier name and tracking code.
+        self.post_admin_action("mark_shipped", self.order)
+        self.post_admin_action("mark_delivered", self.order)
 
         self.order.refresh_from_db()
-        self.assertEqual(self.order.status, "shipped")
-
-        response = self.post_admin_action("mark_delivered", self.order)
-        self.assertEqual(response.status_code, 302)
-
-        self.order.refresh_from_db()
-        self.assertEqual(self.order.status, "delivered")
+        self.assertEqual(self.order.status, "processing")
 
         history = OrderStatusHistory.objects.filter(order=self.order).order_by("id")
-
-        self.assertEqual(history.count(), 3)
-
+        self.assertEqual(history.count(), 1)
         self.assertEqual(
             list(history.values_list("new_status", flat=True)),
-            ["processing", "shipped", "delivered"],
+            ["processing"],
         )
-
-        for record in history:
-            self.assertEqual(record.changed_by, self.user)
+        self.assertEqual(history.first().changed_by, self.user)
 
     def test_unauthorized_user_cannot_change_order_status(self):
         unauthorized_user = User.objects.create_user(
@@ -1540,6 +1722,33 @@ class OrderAdminStatusActionTests(TestCase):
             OrderStatusHistory.objects.filter(order=self.order).count(),
             0,
         )
+
+    def test_shipping_cost_is_readonly_without_dedicated_permission(self):
+        request = SimpleNamespace(user=self.user)
+        model_admin = OrderAdmin(Order, admin.site)
+
+        readonly_fields = model_admin.get_readonly_fields(request)
+
+        self.assertIn("shipping_cost", readonly_fields)
+        self.assertIn("mobile", readonly_fields)
+        self.assertIn("address", readonly_fields)
+        self.assertIn("total_amount", readonly_fields)
+
+    def test_shipping_cost_is_editable_with_dedicated_permission(self):
+        permission = Permission.objects.get(
+            content_type__app_label="orders",
+            codename="can_manage_order_shipping_cost",
+        )
+        self.user.user_permissions.add(permission)
+        request = SimpleNamespace(user=self.user)
+        model_admin = OrderAdmin(Order, admin.site)
+
+        readonly_fields = model_admin.get_readonly_fields(request)
+
+        self.assertNotIn("shipping_cost", readonly_fields)
+        self.assertIn("mobile", readonly_fields)
+        self.assertIn("address", readonly_fields)
+        self.assertIn("total_amount", readonly_fields)
 
     def test_invalid_admin_transition_does_not_change_order(self):
         self.client.force_login(self.user)

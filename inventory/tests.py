@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 from django.utils import timezone
 from catalog.models import Brand, Category, Product, ProductVariant
 from orders.models import Order, StockReservation
+from payments.models import Payment
 from .models import (
     InventoryBatch,
     InventoryDocument,
@@ -154,6 +155,66 @@ class InventoryServiceTests(TestCase):
             quantity=reservation.quantity,
             subtotal=100000 * reservation.quantity,
         )
+
+    def test_unbatched_stock_can_be_reserved_and_sold(self):
+        unbatched = InventoryBatch.objects.create(
+            variant=self.variant,
+            batch_number="",
+            created_by=self.user,
+        )
+        self.create_movement(unbatched, 8)
+
+        inventory = get_variant_inventory(
+            self.variant,
+            today=self.today,
+            now=self.now,
+        )
+        self.assertEqual(inventory["physical"], 8)
+        self.assertEqual(inventory["available"], 8)
+
+        reservation = self.create_reservation(quantity=3)
+        allocate_stock_reservation(reservation, now=self.now)
+
+        allocation = ReservationAllocation.objects.get(reservation=reservation)
+        self.assertEqual(allocation.batch_id, unbatched.id)
+        self.assertEqual(allocation.quantity, 3)
+
+        self.create_order_item(reservation)
+        document = record_order_sale(
+            reservation.order,
+            reservations=[reservation],
+            now=self.now,
+        )
+
+        sale_item = InventoryDocumentItem.objects.get(document=document)
+        self.assertEqual(sale_item.batch_id, unbatched.id)
+        self.assertEqual(sale_item.quantity, 3)
+        self.assertEqual(document.status, "draft")
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(unbatched), 8)
+        reservation.refresh_from_db()
+        self.assertEqual(reservation.status, "active")
+
+    def test_multiple_unbatched_lots_are_allowed_but_named_batches_stay_unique(self):
+        first = InventoryBatch.objects.create(
+            variant=self.variant,
+            batch_number="",
+            created_by=self.user,
+        )
+        second = InventoryBatch.objects.create(
+            variant=self.variant,
+            batch_number="",
+            created_by=self.user,
+        )
+        self.assertNotEqual(first.id, second.id)
+
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                InventoryBatch.objects.create(
+                    variant=self.variant,
+                    batch_number="BATCH-001",
+                    created_by=self.user,
+                )
 
     def test_get_variants_inventory_returns_grouped_ledger_inventory(self):
         self.create_movement(self.batch, 10)
@@ -307,35 +368,26 @@ class InventoryServiceTests(TestCase):
         self.assertEqual(len(single_queries), 3)
         self.assertEqual(len(multiple_queries), 3)
 
-    def test_record_order_sale_creates_outbound_document_and_consumes_reservation(self):
+    def test_record_order_sale_creates_draft_document_without_reducing_stock(self):
         self.create_movement(self.batch, 10)
-
-        reservation = self.create_reservation(
-            quantity=3,
-            batch=self.batch,
-        )
+        reservation = self.create_reservation(quantity=3, batch=self.batch)
         self.create_order_item(reservation)
 
-        document = record_order_sale(
-            reservation.order,
-            now=self.now,
-        )
-
+        document = record_order_sale(reservation.order, now=self.now)
         reservation.refresh_from_db()
-        self.batch.refresh_from_db()
-
-        movement = InventoryMovement.objects.get(
-            document=document,
-        )
+        item = InventoryDocumentItem.objects.get(document=document)
 
         self.assertEqual(document.document_type, "outbound")
-        self.assertEqual(document.status, "approved")
+        self.assertEqual(document.status, "draft")
         self.assertEqual(document.source_order_id, reservation.order_id)
-        self.assertEqual(movement.quantity_delta, -3)
-        self.assertEqual(movement.batch_id, self.batch.id)
-        self.assertEqual(get_batch_physical_quantity(self.batch), 7)
-        self.assertEqual(reservation.status, "consumed")
-        self.assertEqual(reservation.consumed_at, self.now)
+        self.assertEqual(document.reason, "فروش آنلاین سفارش")
+        self.assertEqual(item.reason, "فروش آنلاین سفارش")
+        self.assertEqual(item.batch_id, self.batch.id)
+        self.assertEqual(item.quantity, 3)
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        self.assertEqual(reservation.status, "active")
+        self.assertIsNone(reservation.consumed_at)
 
     def test_record_order_sale_is_idempotent(self):
         self.create_movement(self.batch, 10)
@@ -366,9 +418,11 @@ class InventoryServiceTests(TestCase):
             InventoryMovement.objects.filter(
                 document=first_document,
             ).count(),
-            1,
+            0,
         )
-        self.assertEqual(get_batch_physical_quantity(self.batch), 7)
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        reservation.refresh_from_db()
+        self.assertEqual(reservation.status, "active")
 
     def test_record_order_sale_rejects_incomplete_allocation(self):
         from django.core.exceptions import ValidationError
@@ -481,9 +535,8 @@ class InventoryServiceTests(TestCase):
             ).exists()
         )
 
-    def test_record_order_sale_uses_exact_multi_batch_allocations(self):
+    def test_record_order_sale_preserves_exact_multi_batch_allocations(self):
         self.create_movement(self.batch, 10)
-
         second_batch = InventoryBatch.objects.create(
             variant=self.variant,
             batch_number="BATCH-002",
@@ -491,7 +544,6 @@ class InventoryServiceTests(TestCase):
             created_by=self.user,
         )
         self.create_movement(second_batch, 10)
-
         reservation = self.create_reservation(quantity=5)
         ReservationAllocation.objects.create(
             reservation=reservation,
@@ -505,28 +557,21 @@ class InventoryServiceTests(TestCase):
         )
         self.create_order_item(reservation)
 
-        document = record_order_sale(
-            reservation.order,
-            now=self.now,
-        )
-
-        movements = InventoryMovement.objects.filter(
+        document = record_order_sale(reservation.order, now=self.now)
+        items = InventoryDocumentItem.objects.filter(
             document=document,
         ).order_by("batch_id")
 
-        self.assertEqual(movements.count(), 2)
+        self.assertEqual(items.count(), 2)
         self.assertEqual(
-            list(movements.values_list("batch_id", "quantity_delta")),
-            [
-                (self.batch.id, -2),
-                (second_batch.id, -3),
-            ],
+            list(items.values_list("batch_id", "quantity")),
+            [(self.batch.id, 2), (second_batch.id, 3)],
         )
-        self.assertEqual(get_batch_physical_quantity(self.batch), 8)
-        self.assertEqual(get_batch_physical_quantity(second_batch), 7)
-
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        self.assertEqual(get_batch_physical_quantity(second_batch), 10)
         reservation.refresh_from_db()
-        self.assertEqual(reservation.status, "consumed")
+        self.assertEqual(reservation.status, "active")
 
     def test_physical_quantity_is_sum_of_movements(self):
         self.create_movement(self.batch, 20)
@@ -629,6 +674,35 @@ class InventoryServiceTests(TestCase):
                 now=self.now,
             ),
             8,
+        )
+
+    def test_processing_order_reservation_remains_protected_after_original_expiry(self):
+        self.create_movement(self.batch, 5)
+        reservation = self.create_reservation(
+            quantity=2,
+            batch=self.batch,
+        )
+        reservation.order.status = "processing"
+        reservation.order.reservation_expires_at = self.now - timedelta(minutes=5)
+        reservation.order.save(update_fields=["status", "reservation_expires_at", "updated_at"])
+        reservation.expires_at = self.now - timedelta(minutes=5)
+        reservation.save(update_fields=["expires_at"])
+
+        inventory = get_variant_inventory(
+            self.variant,
+            today=self.today,
+            now=self.now,
+        )
+        self.assertEqual(inventory["physical"], 5)
+        self.assertEqual(inventory["reserved"], 2)
+        self.assertEqual(inventory["available"], 3)
+        self.assertEqual(
+            get_batch_available_quantity(
+                self.batch,
+                today=self.today,
+                now=self.now,
+            ),
+            3,
         )
 
     def test_expired_reservation_is_not_counted(self):
@@ -1054,6 +1128,168 @@ class InventoryDocumentWorkflowTests(TestCase):
             price=100000,
             stock=0,
         )
+
+    def test_online_sale_document_requires_three_step_workflow_before_stock_deduction(self):
+        from .sale_services import record_order_sale
+
+        self.creator.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_create_inventory_document",
+            )
+        )
+        self.reviewer.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_review_inventory_document",
+            )
+        )
+        self.approver.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_approve_inventory_document",
+            )
+        )
+
+        order = Order.objects.create(
+            user=self.creator,
+            first_name="Test",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Test customer address",
+            subtotal=200000,
+            vat_amount=0,
+            total_amount=200000,
+            status="pending",
+            reservation_expires_at=timezone.now() + timedelta(minutes=30),
+        )
+        from orders.models import OrderItem
+        OrderItem.objects.create(
+            order=order,
+            variant=self.variant,
+            product_name="Workflow Product",
+            product_slug="workflow-product",
+            brand_name="Workflow Brand",
+            variant_label="Default",
+            price=100000,
+            quantity=2,
+            subtotal=200000,
+        )
+        Payment.objects.create(
+            order=order,
+            gateway="mock",
+            amount=200000,
+            status="success",
+            ref_id="WORKFLOW-PAYMENT-001",
+            paid_at=timezone.now(),
+        )
+
+        batch = InventoryBatch.objects.create(
+            variant=self.variant,
+            batch_number="ONLINE-SALE-BATCH-001",
+            created_by=self.creator,
+        )
+        inbound_document = InventoryDocument.objects.create(
+            document_number="ONLINE-SALE-IN-001",
+            document_type="inbound",
+            created_by=self.creator,
+        )
+        inbound_item = InventoryDocumentItem.objects.create(
+            document=inbound_document,
+            variant=self.variant,
+            batch=batch,
+            quantity=5,
+            direction="inbound",
+        )
+        InventoryMovement.objects.create(
+            batch=batch,
+            document=inbound_document,
+            document_item=inbound_item,
+            movement_type="inbound",
+            quantity_delta=5,
+            created_by=self.creator,
+        )
+
+        reservation = StockReservation.objects.create(
+            order=order,
+            variant=self.variant,
+            quantity=2,
+            status="active",
+            expires_at=timezone.now() + timedelta(minutes=30),
+        )
+        ReservationAllocation.objects.create(
+            reservation=reservation,
+            batch=batch,
+            quantity=2,
+        )
+
+        sale_document = record_order_sale(order)
+        order.status = "processing"
+        order.save(update_fields=["status", "updated_at"])
+
+        self.assertEqual(sale_document.status, "draft")
+        self.assertEqual(
+            InventoryMovement.objects.filter(document=sale_document).count(),
+            0,
+        )
+        self.assertEqual(
+            InventoryMovement.objects.filter(batch=batch).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            5,
+        )
+
+        from .document_services import (
+            submit_inventory_document,
+            review_inventory_document,
+            approve_inventory_document,
+        )
+        submit_inventory_document(
+            user=self.creator,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "pending_review")
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        review_inventory_document(
+            user=self.reviewer,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "pending_approval")
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        approve_inventory_document(
+            user=self.approver,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        order.refresh_from_db()
+        reservation.refresh_from_db()
+
+        self.assertEqual(sale_document.status, "approved")
+        self.assertEqual(sale_document.created_by_type, "system")
+        self.assertIsNone(sale_document.created_by_id)
+        self.assertEqual(sale_document.reviewed_by_id, self.reviewer.pk)
+        self.assertEqual(sale_document.approved_by_id, self.approver.pk)
+        self.assertEqual(
+            InventoryMovement.objects.filter(document=sale_document).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            -2,
+        )
+        self.assertEqual(
+            InventoryMovement.objects.filter(batch=batch).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            3,
+        )
+        self.assertEqual(reservation.status, "consumed")
+        self.assertIsNotNone(reservation.consumed_at)
+        self.assertEqual(order.status, "processing")
 
     def test_database_rejects_negative_unit_cost(self):
         from django.db import IntegrityError, transaction
@@ -1766,6 +2002,47 @@ class InventoryDocumentWorkflowTests(TestCase):
             ).exists()
         )
 
+    def test_inbound_document_accepts_optional_batch_and_expiration(self):
+        document = create_inventory_document(
+            user=self.creator,
+            document_number="INBOUND-NO-BATCH-001",
+            document_type="inbound",
+        )
+
+        add_inventory_document_item(
+            user=self.creator,
+            document_id=document.id,
+            variant=self.variant,
+            quantity=4,
+            direction="inbound",
+        )
+        add_inventory_document_item(
+            user=self.creator,
+            document_id=document.id,
+            variant=self.variant,
+            quantity=2,
+            direction="inbound",
+            new_batch_expiration_date=timezone.localdate() + timedelta(days=45),
+        )
+
+        submit_inventory_document(user=self.creator, document_id=document.id)
+        review_inventory_document(user=self.reviewer, document_id=document.id)
+        approve_inventory_document(user=self.approver, document_id=document.id)
+
+        movements = list(
+            InventoryMovement.objects.filter(document=document).select_related("batch")
+        )
+        self.assertEqual(len(movements), 2)
+        self.assertEqual({movement.batch.batch_number for movement in movements}, {""})
+        self.assertEqual(
+            {movement.batch.expiration_date for movement in movements},
+            {None, timezone.localdate() + timedelta(days=45)},
+        )
+        self.assertTrue(
+            all(movement.batch.status == "available" for movement in movements)
+        )
+        self.assertEqual(sum(movement.quantity_delta for movement in movements), 6)
+
     def test_return_document_creates_quarantined_batch(self):
         return_document = create_inventory_document(
             user=self.creator,
@@ -1779,7 +2056,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             variant=self.variant,
             quantity=3,
             direction="inbound",
-            new_batch_number="RETURN-BATCH-001",
         )
 
         submit_inventory_document(
@@ -1801,6 +2077,7 @@ class InventoryDocumentWorkflowTests(TestCase):
 
         self.assertEqual(movement.movement_type, "return")
         self.assertEqual(movement.quantity_delta, 3)
+        self.assertEqual(movement.batch.batch_number, "")
         self.assertEqual(movement.batch.status, "quarantined")
 
         from .services import get_batch_available_quantity
@@ -2590,6 +2867,40 @@ class InventoryReportAPITests(TestCase):
         self.assertNotIn("batch", report)
         self.assertNotIn("expiration_date", report)
 
+    def test_document_history_uses_official_role_title(self):
+        from django.contrib.auth.models import Group
+        from .dashboard_serializers import _person_info
+
+        internal_manager, _ = Group.objects.get_or_create(name="مدیر داخلی")
+        self.user.first_name = "مینا"
+        self.user.last_name = "نوشانی"
+        self.user.save(update_fields=["first_name", "last_name"])
+        self.user.groups.add(internal_manager)
+
+        approve_permission = Permission.objects.get(
+            content_type__app_label="inventory",
+            codename="can_approve_inventory_document",
+        )
+        self.user.user_permissions.add(approve_permission)
+
+        self.assertEqual(
+            _person_info(self.user),
+            ("مینا نوشانی", "مدیر داخلی"),
+        )
+
+    def test_executive_history_keeps_executive_title_despite_broad_permissions(self):
+        from django.contrib.auth.models import Group
+        from .dashboard_serializers import _person_info
+
+        ceo, _ = Group.objects.get_or_create(name="مدیرعامل")
+        self.user.groups.add(ceo)
+        self.user.user_permissions.add(self.permission)
+
+        self.assertEqual(
+            _person_info(self.user),
+            ("inventory_report_user", "مدیرعامل"),
+        )
+
     def test_report_marks_low_stock_variant(self):
         self.user.user_permissions.add(self.permission)
         self.client.force_authenticate(user=self.user)
@@ -2608,6 +2919,55 @@ class InventoryReportAPITests(TestCase):
 
         self.assertEqual(report["minimum_quantity"], 5)
         self.assertTrue(report["low_stock"])
+
+    def test_creator_without_report_permission_cannot_read_global_stock_panels(self):
+        create_permission = Permission.objects.get(
+            content_type__app_label="inventory",
+            codename="can_create_inventory_document",
+        )
+        self.user.user_permissions.add(create_permission)
+        self.client.force_authenticate(user=self.user)
+
+        summary = self.client.get("/api/inventory/summary/")
+        self.assertEqual(summary.status_code, 200)
+        self.assertFalse(summary.data["can_view_reports"])
+        self.assertFalse(summary.data["can_manage_threshold"])
+        self.assertEqual(summary.data["sku_count"], 0)
+        self.assertEqual(summary.data["physical_quantity"], 0)
+
+        self.assertEqual(self.client.get("/api/inventory/low-stock/").status_code, 403)
+        self.assertEqual(self.client.get("/api/inventory/thresholds/").status_code, 403)
+
+    def test_threshold_management_requires_dedicated_permission(self):
+        threshold_permission = Permission.objects.get(
+            content_type__app_label="inventory",
+            codename="can_manage_inventory_thresholds",
+        )
+        self.client.force_authenticate(user=self.user)
+
+        self.assertEqual(self.client.get("/api/inventory/thresholds/").status_code, 403)
+        self.assertEqual(
+            self.client.put(
+                f"/api/inventory/thresholds/{self.variant.id}/",
+                {"minimum_quantity": 7},
+                format="json",
+            ).status_code,
+            403,
+        )
+
+        self.user.user_permissions.add(threshold_permission)
+        # Django caches permissions on the User instance after the first has_perm() call.
+        # Reload it so the newly assigned permission is visible to the next request.
+        self.user = User.objects.get(pk=self.user.pk)
+        self.client.force_authenticate(user=self.user)
+        self.assertEqual(self.client.get("/api/inventory/thresholds/").status_code, 200)
+        response = self.client.put(
+            f"/api/inventory/thresholds/{self.variant.id}/",
+            {"minimum_quantity": 7},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["minimum_quantity"], 7)
 
 
 class InventoryDocumentAPITests(TestCase):
@@ -2688,7 +3048,41 @@ class InventoryDocumentAPITests(TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_complete_inbound_document_workflow(self):
+    def test_warehouse_can_see_system_generated_sale_document_for_processing_order(self):
+        order = Order.objects.create(
+            user=self.creator,
+            first_name="Online",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Online order address",
+            subtotal=100000,
+            vat_amount=10000,
+            total_amount=110000,
+            status="processing",
+        )
+        document = InventoryDocument.objects.create(
+            document_number="API-SYSTEM-SALE-001",
+            document_type="outbound",
+            source_order=order,
+            created_by_type="system",
+            created_by=None,
+        )
+
+        self.client.force_authenticate(user=self.creator)
+        response = self.client.get("/api/inventory/documents/")
+        self.assertEqual(response.status_code, 200)
+        listed = next(row for row in response.data["results"] if row["id"] == document.id)
+        self.assertEqual(listed["created_by_type"], "system")
+        self.assertEqual(listed["source_order_id"], order.id)
+
+        response = self.client.get(f"/api/inventory/documents/{document.id}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["created_by_type"], "system")
+        self.assertEqual(response.data["source_order_id"], order.id)
+
+    def test_complete_unbatched_inbound_document_workflow(self):
         self.client.force_authenticate(user=self.creator)
 
         response = self.client.post(
@@ -2711,7 +3105,6 @@ class InventoryDocumentAPITests(TestCase):
                 "variant": self.variant.id,
                 "quantity": 5,
                 "direction": "inbound",
-                "new_batch_number": "API-BATCH-001",
             },
             format="json",
         )
@@ -2728,6 +3121,15 @@ class InventoryDocumentAPITests(TestCase):
         self.assertEqual(response.data["status"], "pending_review")
 
         self.client.force_authenticate(user=self.reviewer)
+        response = self.client.get("/api/inventory/documents/")
+        self.assertEqual(response.status_code, 200)
+        listed_document = next(
+            item for item in response.data["results"]
+            if item["id"] == document_id
+        )
+        self.assertEqual(listed_document["item_count"], 1)
+
+        self.client.force_authenticate(user=self.reviewer)
 
         response = self.client.post(
             f"/api/inventory/documents/{document_id}/review/",
@@ -2737,6 +3139,14 @@ class InventoryDocumentAPITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["status"], "pending_approval")
+
+        response = self.client.get("/api/inventory/documents/")
+        self.assertEqual(response.status_code, 200)
+        listed_document = next(
+            item for item in response.data["results"]
+            if item["id"] == document_id
+        )
+        self.assertEqual(listed_document["item_count"], 1)
 
         self.client.force_authenticate(user=self.approver)
 
@@ -2757,7 +3167,7 @@ class InventoryDocumentAPITests(TestCase):
 
         batch = InventoryBatch.objects.get(
             variant=self.variant,
-            batch_number="API-BATCH-001",
+            batch_number="",
         )
 
         movement = InventoryMovement.objects.get(document=document)

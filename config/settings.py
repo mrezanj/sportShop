@@ -174,6 +174,33 @@ USE_I18N = True
 USE_TZ = True
 
 
+# Celery
+
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://127.0.0.1:6379/2" if DEBUG else "",
+).strip()
+
+if not CELERY_BROKER_URL:
+    raise ImproperlyConfigured(
+        "CELERY_BROKER_URL must be configured when DEBUG is False."
+    )
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_ENABLE_UTC = USE_TZ
+
+CELERY_BEAT_SCHEDULE = {
+    "expire-unpaid-orders-every-minute": {
+        "task": "orders.expire_unpaid_orders",
+        "schedule": 60.0,
+    },
+}
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
@@ -204,7 +231,11 @@ REST_FRAMEWORK = {
         "rest_framework.authentication.TokenAuthentication",
     ],
     "DEFAULT_THROTTLE_RATES": {
-        "otp_request": "10/hour",
+        # Keep local OTP testing practical without weakening production protection.
+        "otp_request": os.getenv(
+            "OTP_REQUEST_THROTTLE_RATE",
+            "30/hour" if DEBUG else "10/hour",
+        ).strip(),
         "otp_verify": "30/hour",
     },
 }
@@ -215,6 +246,16 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 # Financial settings
 VAT_RATE = 0.10
+
+# Optional seller identity used in customer-facing internal invoices.
+# Keep empty until the legal business details have been verified.
+INVOICE_SELLER_NAME = os.getenv("INVOICE_SELLER_NAME", "").strip()
+INVOICE_SELLER_NATIONAL_ID = os.getenv("INVOICE_SELLER_NATIONAL_ID", "").strip()
+INVOICE_SELLER_ECONOMIC_CODE = os.getenv("INVOICE_SELLER_ECONOMIC_CODE", "").strip()
+INVOICE_SELLER_REGISTRATION_NUMBER = os.getenv("INVOICE_SELLER_REGISTRATION_NUMBER", "").strip()
+INVOICE_SELLER_PHONE = os.getenv("INVOICE_SELLER_PHONE", "").strip()
+INVOICE_SELLER_ADDRESS = os.getenv("INVOICE_SELLER_ADDRESS", "").strip()
+INVOICE_SELLER_POSTAL_CODE = os.getenv("INVOICE_SELLER_POSTAL_CODE", "").strip()
 FREE_SHIPPING_THRESHOLD = 4_000_000
 
 

@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .models import Cart, CartItem
 from catalog.models import ProductVariant
+from inventory.services import get_variant_inventory
 
 
 class AddCartItemSerializer(serializers.Serializer):
@@ -55,6 +56,11 @@ class CartItemSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     subtotal = serializers.SerializerMethodField()
+    discount_amount = serializers.SerializerMethodField()
+    discounted_subtotal = serializers.SerializerMethodField()
+    discount_percent = serializers.SerializerMethodField()
+    discount_kind = serializers.SerializerMethodField()
+    stock = serializers.SerializerMethodField()
     variant_label = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
 
@@ -71,11 +77,36 @@ class CartItemSerializer(serializers.ModelSerializer):
             "price",
             "quantity",
             "subtotal",
+            "discount_amount",
+            "discounted_subtotal",
+            "discount_percent",
+            "discount_kind",
+            "stock",
             "image_url",
         ]
 
+    def _discount(self, obj):
+        return self.context.get('discount_by_variant', {}).get(obj.variant_id, {})
+
     def get_subtotal(self, obj):
-        return obj.subtotal
+        return int(obj.subtotal)
+
+    def get_discount_amount(self, obj):
+        return int(self._discount(obj).get('discount_amount', 0))
+
+    def get_discounted_subtotal(self, obj):
+        return int(self._discount(obj).get('line_subtotal', obj.subtotal))
+
+    def get_discount_percent(self, obj):
+        original = int(obj.subtotal)
+        amount = self.get_discount_amount(obj)
+        return int((amount * 100 + original // 2) // original) if original and amount else 0
+
+    def get_discount_kind(self, obj):
+        return self._discount(obj).get("discount_kind", "")
+
+    def get_stock(self, obj):
+        return get_variant_inventory(obj.variant)["available"]
 
     def get_variant_label(self, obj):
         variant = obj.variant
@@ -113,6 +144,15 @@ class CartSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    discount_amount = serializers.SerializerMethodField()
+    discounted_subtotal = serializers.SerializerMethodField()
+
+    def get_discount_amount(self, obj):
+        return int(self.context.get('cart_discount_amount', 0))
+
+    def get_discounted_subtotal(self, obj):
+        return int(obj.subtotal) - self.get_discount_amount(obj)
+
     class Meta:
         model = Cart
         fields = [
@@ -120,6 +160,8 @@ class CartSerializer(serializers.ModelSerializer):
             "items",
             "total_quantity",
             "subtotal",
+            "discount_amount",
+            "discounted_subtotal",
             "created_at",
             "updated_at",
         ]

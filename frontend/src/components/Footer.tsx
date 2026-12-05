@@ -21,7 +21,7 @@ export default function Footer({ categories }: { categories: Category[] }) {
   ];
 
   return (
-    <footer className="relative mt-16 bg-gradient-to-br from-pink-950 via-pink-900 to-pink-950 text-pink-100 overflow-hidden">
+    <footer className="site-footer relative mt-16 bg-gradient-to-br from-pink-950 via-pink-900 to-pink-950 text-pink-100 overflow-hidden">
       {/* Decorative blobs */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-pink-500/10 blur-3xl" />
@@ -37,9 +37,9 @@ export default function Footer({ categories }: { categories: Category[] }) {
       </div>
 
       <div className="container mx-auto px-4 py-14 relative">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-8 md:gap-10">
           {/* Col 1: Logo + description + social + Enamad */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <Link
               href="/"
               className="inline-block bg-white rounded-xl p-2 mb-4 hover:scale-105 transition-transform"
@@ -47,8 +47,8 @@ export default function Footer({ categories }: { categories: Category[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.png"
-                alt="فروشگاه ورزشی"
-                className="h-12 w-auto"
+                alt="مادوان | Madone"
+                className="h-14 w-auto max-w-[180px] object-contain"
               />
             </Link>
 
@@ -179,7 +179,7 @@ export default function Footer({ categories }: { categories: Category[] }) {
           </div>
 
           {/* Col 4: Contact */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <h3 className="font-bold text-white mb-4 text-sm">
               اطلاعات تماس
             </h3>
@@ -265,10 +265,10 @@ export default function Footer({ categories }: { categories: Category[] }) {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-pink-200/70">
-          <p>© {persianYear} فروشگاه ورزشی. تمامی حقوق محفوظ است.</p>
+          <p>© {persianYear} فروشگاه ورزشی مادوان. تمامی حقوق محفوظ است.</p>
           <p className="flex items-center gap-1">
             ساخته شده با <span className="text-pink-400">♥</span> برای
-            ورزشکاران ایران
+            مادوانیای ایران
           </p>
         </div>
       </div>

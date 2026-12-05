@@ -10,7 +10,7 @@ from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
@@ -28,12 +28,17 @@ from .serializers import (
     ProductDetailSerializer,
 )
 from .services import build_product_inventory_context
+from .discounts import build_public_product_discount_context
 from .import_services import import_catalog_file
 
 
 def _price_permission(user):
     if not user.is_superuser and not user.has_perm("catalog.can_manage_product_prices"):
         raise PermissionDenied("شما مجوز مدیریت قیمت محصولات را ندارید.")
+
+def _catalog_permission(user):
+    if not user.is_superuser and not user.has_perm("catalog.can_manage_catalog"):
+        raise PermissionDenied("شما مجوز مدیریت کاتالوگ را ندارید.")
 
 
 def _apply_price_updates(rows, mode, user, note, change_type):
@@ -115,9 +120,10 @@ class PriceManagementMixin:
         detail=False,
         methods=["post"],
         url_path="import-catalog",
-        permission_classes=[IsAdminUser],
+        permission_classes=[IsAuthenticated],
     )
     def import_catalog(self, request):
+        _catalog_permission(request.user)
         _price_permission(request.user)
         result = import_catalog_file(
             upload=request.FILES.get("file"),
@@ -129,7 +135,7 @@ class PriceManagementMixin:
         detail=False,
         methods=["post"],
         url_path="bulk-price-update",
-        permission_classes=[IsAdminUser],
+        permission_classes=[IsAuthenticated],
     )
     def bulk_price_update(self, request):
         _price_permission(request.user)
@@ -150,7 +156,7 @@ class PriceManagementMixin:
         detail=False,
         methods=["get"],
         url_path="price-history",
-        permission_classes=[IsAdminUser],
+        permission_classes=[IsAuthenticated],
     )
     def price_history(self, request):
         _price_permission(request.user)
@@ -177,7 +183,7 @@ class PriceManagementMixin:
         detail=False,
         methods=["post"],
         url_path="import-prices",
-        permission_classes=[IsAdminUser],
+        permission_classes=[IsAuthenticated],
     )
     def import_prices(self, request):
         _price_permission(request.user)
@@ -243,9 +249,13 @@ class PriceManagementMixin:
             if workbook is not None:
                 workbook.close()
 
+        mode = request.data.get("mode", "fixed")
+        if mode not in {"fixed", "increase_percent", "decrease_percent"}:
+            raise ValidationError({"mode": "نوع تغییر قیمت معتبر نیست."})
+
         updated = _apply_price_updates(
             rows=rows,
-            mode="fixed",
+            mode=mode,
             user=request.user,
             note="CSV price import",
             change_type="import",
@@ -303,6 +313,7 @@ class ProductViewSet(PriceManagementMixin, viewsets.ReadOnlyModelViewSet):
         products = page if page is not None else queryset
         context = self.get_serializer_context()
         context.update(build_product_inventory_context(products))
+        context.update(build_public_product_discount_context(products))
         serializer = self.get_serializer(products, many=True, context=context)
         if page is not None:
             return self.get_paginated_response(serializer.data)
@@ -312,6 +323,7 @@ class ProductViewSet(PriceManagementMixin, viewsets.ReadOnlyModelViewSet):
         product = self.get_object()
         context = self.get_serializer_context()
         context.update(build_product_inventory_context([product]))
+        context.update(build_public_product_discount_context([product]))
         serializer = self.get_serializer(product, context=context)
         return Response(serializer.data)
 
@@ -325,7 +337,7 @@ from .serializers import (
 )
 
 
-class CatalogManagementPermission(IsAdminUser):
+class CatalogManagementPermission(IsAuthenticated):
     def has_permission(self, request, view):
         return bool(
             super().has_permission(request, view)

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 
@@ -11,8 +12,22 @@ const FREE_SHIPPING_THRESHOLD = 4_000_000;
 export default function CartPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
-  const { items, totalItems, totalPrice, updateQuantity, removeItem, clearCart } =
+  const { items, totalItems, totalPrice, totalDiscount, updateQuantity, removeItem, clearCart, loading, refreshCart } =
     useCart();
+
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // Re-fetch server cart and live available stock whenever the cart page opens.
+  useEffect(() => {
+    void refreshCart().catch((error) => {
+      setActionError(error instanceof Error ? error.message : 'به‌روزرسانی سبد خرید انجام نشد.');
+    });
+  }, [refreshCart]);
+  const runCartAction = async (action: () => Promise<void>) => {
+    setActionError(null);
+    try { await action(); }
+    catch (error) { setActionError(error instanceof Error ? error.message : 'به‌روزرسانی سبد خرید انجام نشد.'); }
+  };
 
   const vat = Math.round(totalPrice * VAT_RATE);
   const initialTotal = totalPrice + vat;
@@ -24,6 +39,10 @@ export default function CartPage() {
     }
     router.push('/checkout');
   };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center text-gray-500" dir="rtl">در حال دریافت سبد خرید...</div>;
+  }
 
   if (items.length === 0) {
     return (
@@ -55,21 +74,23 @@ export default function CartPage() {
             سبد خرید ({totalItems.toLocaleString('fa-IR')} کالا)
           </h1>
           <button
-            onClick={clearCart}
+            onClick={() => void runCartAction(clearCart)}
             className="text-sm text-red-600 hover:text-red-800"
           >
             خالی کردن سبد
           </button>
         </div>
 
+        {actionError && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</p>}
+
         <div className="grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-3">
             {items.map((item) => (
               <div
                 key={item.variantId}
-                className="border border-gray-200 rounded-xl p-4 flex gap-4 bg-white"
+                className="border border-[#d8c9eb] rounded-2xl p-4 flex gap-4 bg-[#f0eafa] shadow-[0_6px_20px_rgba(88,62,125,0.10)] transition-all hover:bg-[#e9def6] hover:border-[#bca5dc]"
               >
-                <div className="w-24 h-24 bg-pink-50 rounded-lg overflow-hidden flex-shrink-0">
+                <div className="w-24 h-24 bg-white border border-rose-100 rounded-xl overflow-hidden flex-shrink-0">
                   {item.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -100,11 +121,19 @@ export default function CartPage() {
                     </p>
                   )}
 
+                  <p className={`text-xs mt-1 ${item.quantity > item.stock ? 'text-red-600 font-medium' : 'text-gray-500'}`}>
+                    {item.stock === 0
+                      ? 'موجودی قابل سفارش این کالا کافی نیست. موجودی قابل خرید: ۰ عدد. لطفاً کالا را از سبد خرید حذف کنید یا پس از تأمین موجودی دوباره اقدام کنید.'
+                      : item.quantity > item.stock
+                        ? `موجودی قابل سفارش این کالا کافی نیست. موجودی قابل خرید: ${item.stock.toLocaleString('fa-IR')} عدد؛ لطفاً تعداد را کاهش دهید.`
+                        : `موجودی قابل خرید: ${item.stock.toLocaleString('fa-IR')} عدد`}
+                  </p>
+
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center border border-gray-200 rounded-lg bg-white">
                       <button
                         onClick={() =>
-                          updateQuantity(item.variantId, item.quantity - 1)
+                          void runCartAction(() => updateQuantity(item.variantId, item.quantity - 1))
                         }
                         className="w-8 h-8 hover:bg-gray-50 text-lg text-gray-800"
                       >
@@ -115,7 +144,7 @@ export default function CartPage() {
                       </span>
                       <button
                         onClick={() =>
-                          updateQuantity(item.variantId, item.quantity + 1)
+                          void runCartAction(() => updateQuantity(item.variantId, item.quantity + 1))
                         }
                         disabled={item.quantity >= item.stock}
                         className="w-8 h-8 hover:bg-gray-50 text-lg text-gray-800 disabled:text-gray-300"
@@ -125,12 +154,27 @@ export default function CartPage() {
                     </div>
 
                     <div className="text-left">
+                      {item.discountAmount > 0 && (
+                        <>
+                          <p className="text-xs text-gray-500 line-through">
+                            {(item.price * item.quantity).toLocaleString('fa-IR')} تومان
+                          </p>
+                          <p className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold text-white ${
+                            item.discountKind === 'percent'
+                              ? 'bg-rose-600'
+                              : item.discountKind === 'fixed'
+                                ? 'bg-blue-700'
+                                : 'bg-amber-600'
+                          }`}>
+                            تخفیف {item.discountAmount.toLocaleString('fa-IR')} تومان
+                          </p>
+                        </>
+                      )}
                       <p className="font-bold text-pink-900">
-                        {(item.price * item.quantity).toLocaleString('fa-IR')}{' '}
-                        تومان
+                        {item.discountedSubtotal.toLocaleString('fa-IR')} تومان
                       </p>
                       <button
-                        onClick={() => removeItem(item.variantId)}
+                        onClick={() => void runCartAction(() => removeItem(item.variantId))}
                         className="text-xs text-red-500 hover:text-red-700 mt-1"
                       >
                         حذف
@@ -142,7 +186,7 @@ export default function CartPage() {
             ))}
           </div>
 
-          <aside className="bg-pink-50 rounded-xl p-6 h-fit sticky top-24">
+          <aside className="bg-[#fff0f6] border border-pink-200 rounded-2xl p-6 h-fit sticky top-24 shadow-[0_6px_20px_rgba(131,24,67,0.06)]">
             <h2 className="font-bold text-pink-900 mb-4">خلاصه سفارش</h2>
 
             <div className="space-y-3 text-sm">
@@ -152,6 +196,13 @@ export default function CartPage() {
                   {totalPrice.toLocaleString('fa-IR')} تومان
                 </span>
               </div>
+
+              {totalDiscount > 0 && (
+                <div className="flex justify-between items-center text-rose-700">
+                  <span>مجموع تخفیف‌ها</span>
+                  <span className="font-semibold">− {totalDiscount.toLocaleString('fa-IR')} تومان</span>
+                </div>
+              )}
 
               <div className="flex justify-between items-center">
                 <span className="text-gray-700">مالیات (۱۰٪)</span>
@@ -167,7 +218,7 @@ export default function CartPage() {
                 </span>
               </div>
 
-              <div className="border-t border-pink-300 pt-3 flex justify-between items-center">
+              <div className="border-t-2 border-rose-200 pt-3 flex justify-between items-center">
                 <span className="font-bold text-gray-900">
                   مبلغ نهایی (بدون ارسال)
                 </span>
@@ -175,6 +226,12 @@ export default function CartPage() {
                   {initialTotal.toLocaleString('fa-IR')} تومان
                 </span>
               </div>
+
+              {!isAuthenticated && (
+                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2">
+                  مبلغ تخفیف‌های اختصاصی و خودکار پس از ورود به حساب و بررسی سبد خرید محاسبه می‌شود.
+                </p>
+              )}
 
               <p className="text-xs text-gray-700 bg-white border border-pink-200 rounded-lg p-2 mt-2">
                 💡 هزینه ارسال در مرحله پرداخت بر اساس استان و روش انتخابی شما
@@ -192,7 +249,7 @@ export default function CartPage() {
               onClick={handleCheckout}
               className="w-full mt-6 bg-pink-800 hover:bg-pink-900 text-white font-semibold py-3 rounded-lg transition-colors"
             >
-              ادامه فرآیند خرید
+              ادامه و ثبت سفارش
             </button>
 
             {!isAuthenticated && (
