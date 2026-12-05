@@ -1,6 +1,6 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from catalog.models import ProductVariant
@@ -238,8 +238,16 @@ def submit_inventory_document(*, user, document_id):
 
     if document.document_type not in valid_types:
         raise ValidationError("Invalid inventory document type.")
-    if document.created_by_id != user.id:
-        raise PermissionDenied("Only the document creator can submit it.")
+    is_system_order_document = (
+        document.source_order_id is not None
+        and document.document_type == "outbound"
+        and document.created_by_type == "system"
+        and document.created_by_id is None
+    )
+    if document.created_by_id != user.id and not is_system_order_document:
+        raise PermissionDenied(
+            "Only the document creator or an authorized warehouse operator can submit it."
+        )
 
     items = list(
         InventoryDocumentItem.objects.filter(
@@ -456,9 +464,13 @@ def _get_batch_quantities(batch, now):
         ReservationAllocation.objects.filter(
             batch=batch,
             reservation__status="active",
-            reservation__expires_at__gt=now,
-            reservation__order__status="pending",
-            reservation__order__reservation_expires_at__gt=now,
+        ).filter(
+            Q(
+                reservation__order__status="pending",
+                reservation__expires_at__gt=now,
+                reservation__order__reservation_expires_at__gt=now,
+            )
+            | Q(reservation__order__status__in=["processing", "paid"]),
         ).aggregate(total=Sum("quantity"),)["total"]
         or 0
     )
@@ -471,9 +483,13 @@ def _get_variant_reserved_quantity(variant, now):
         StockReservation.objects.filter(
             variant=variant,
             status="active",
-            expires_at__gt=now,
-            order__status="pending",
-            order__reservation_expires_at__gt=now,
+        ).filter(
+            Q(
+                order__status="pending",
+                expires_at__gt=now,
+                order__reservation_expires_at__gt=now,
+            )
+            | Q(order__status__in=["processing", "paid"]),
         ).aggregate(total=Sum("quantity"),)["total"]
         or 0
     )
