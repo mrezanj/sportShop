@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import { formatPersianDateTime } from '@/lib/dates';
+import { formatNumber, formatMoney } from '@/lib/format';
 import {
   bulkUpdateProductPrices,
   fetchProductPriceHistory,
@@ -12,8 +13,7 @@ import {
   type ProductPriceUpdateResult,
 } from '@/lib/api';
 
-const number = (value: number | string | null) =>
-  value === null ? '—' : Number(value).toLocaleString('fa-IR');
+const number = formatNumber;
 
 const inputClass = 'w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500';
 
@@ -228,7 +228,7 @@ export default function PricingAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] text-sm">
                 <thead><tr className="border-b bg-slate-200 text-center text-slate-800"><th className="p-3 text-center align-middle">SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th></tr></thead>
-                <tbody>{result.items.map((item) => <tr key={item.sku} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle font-mono" dir="ltr">{item.sku}</td><td className="p-3 text-center align-middle">{number(item.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(item.new_price)}</td></tr>)}</tbody>
+                <tbody>{result.items.map((item) => <tr key={item.sku} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle font-mono" dir="ltr">{item.sku}</td><td className="p-3 text-center align-middle">{formatMoney(item.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{formatMoney(item.new_price)}</td></tr>)}</tbody>
               </table>
             </div>
           </section>
@@ -246,7 +246,7 @@ export default function PricingAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
                 <thead><tr className="border-b border-zinc-300 bg-zinc-300 text-center text-zinc-900"><th className="p-3 text-center align-middle"><button type="button" onClick={() => setHistoryTimeSort((current) => current === 'default' ? 'asc' : current === 'asc' ? 'desc' : 'default')} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-bold transition-colors hover:bg-slate-300 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">زمان <span aria-hidden="true">{historyTimeSort === 'asc' ? '↑' : historyTimeSort === 'desc' ? '↓' : '↕'}</span></button></th><th className="p-3 text-center align-middle">محصول / SKU</th><th className="p-3 text-center align-middle">قیمت قبلی</th><th className="p-3 text-center align-middle">قیمت جدید</th><th className="p-3 text-center align-middle">نوع تغییر</th><th className="p-3 text-center align-middle">کاربر</th></tr></thead>
-                <tbody>{(showAllHistory ? sortedHistory : sortedHistory.slice(0, 5)).map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{number(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{number(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username === 'admin' ? 'مدیر سیستم' : row.changed_by__username ?? '—'}</td></tr>)}</tbody>
+                <tbody>{(showAllHistory ? sortedHistory : sortedHistory.slice(0, 5)).map((row) => <tr key={row.id} className="border-b border-slate-200 odd:bg-zinc-100 even:bg-stone-200 transition-colors hover:bg-slate-300"><td className="p-3 text-center align-middle whitespace-nowrap">{formatPersianDateTime(row.created_at)}</td><td className="p-3 text-center align-middle"><div>{row.product_name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{row.sku}</div></td><td className="p-3 text-center align-middle">{formatMoney(row.old_price)}</td><td className="p-3 text-center align-middle font-bold text-slate-800">{formatMoney(row.new_price)}</td><td className="p-3 text-center align-middle">{row.change_type === 'import' ? 'ورود فایل' : row.change_type === 'manual' ? 'دستی' : 'گروهی'}</td><td className="p-3 text-center align-middle">{row.changed_by__username === 'admin' ? 'مدیر سیستم' : row.changed_by__username ?? '—'}</td></tr>)}</tbody>
               </table>
             </div>
           )}
