@@ -170,6 +170,10 @@ TIME_ZONE = "Asia/Tehran"
 
 
 USE_I18N = True
+# Keep three-digit grouping consistent in Django Admin and localized templates.
+USE_THOUSAND_SEPARATOR = True
+NUMBER_GROUPING = 3
+THOUSAND_SEPARATOR = "٬"
 
 USE_TZ = True
 
