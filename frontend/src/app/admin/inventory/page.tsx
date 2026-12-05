@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { formatNumber } from '@/lib/format';
 import {
   addInventoryDocumentItem,
   approveInventoryDocument,
@@ -64,7 +65,7 @@ const displayInventoryText = (value: string | null | undefined) => {
 };
 const displayActorType = (value: string) => value === 'system' ? 'سیستم' : value === 'user' ? 'کاربر' : value;
 
-const number = (value: number) => new Intl.NumberFormat('fa-IR').format(value);
+const number = formatNumber;
 const date = (value: string) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
   year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
 }).format(new Date(value));
