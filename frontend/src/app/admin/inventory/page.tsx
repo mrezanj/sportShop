@@ -254,7 +254,7 @@ export default function InventoryDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, page, status, type, search]);
+  }, [token, page, status, type, search, showToast]);
 
   useEffect(() => {
     if (token) void loadDashboard();
