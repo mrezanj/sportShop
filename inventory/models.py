@@ -327,6 +327,14 @@ class InventoryDocument(models.Model):
                     "pending_approval": {"approved", "rejected"},
                     "rejected": {"pending_review"},
                 }
+                is_system_order_sale = (
+                    self.source_order_id is not None
+                    and self.document_type == "outbound"
+                    and self.created_by_type == "system"
+                    and self.created_by_id is None
+                )
+                if is_system_order_sale and original.status in {"draft", "rejected"}:
+                    valid_transitions[original.status].add("pending_approval")
 
                 if self.status not in valid_transitions.get(original.status, set()):
                     raise ValidationError(
