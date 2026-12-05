@@ -168,7 +168,7 @@ export default function StaffManagementPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-slate-900">فهرست حساب‌ها</h2>
-              <p className="mt-1 text-sm text-slate-600">{error ? 'تعداد حساب‌ها به دلیل خطای دریافت مشخص نیست.' : <>تعداد کل: {number(count)} · نمایش ۲۵ حساب در هر صفحه</>}</p>
+              <p className="mt-1 text-sm text-slate-600"><>تعداد کل: {number(count)} · نمایش ۲۵ حساب در هر صفحه</></p>
             </div>
             <button type="button" className={buttonClass + ' transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:bg-pink-50 hover:shadow-sm active:translate-y-0 active:scale-[0.98]'} onClick={async () => { const refreshed = await load(true); if (refreshed) showToast('اطلاعات کارکنان با موفقیت به‌روزرسانی شد.'); }} disabled={loading}>{loading ? 'در حال دریافت...' : 'به‌روزرسانی'}</button>
           </div>
@@ -180,11 +180,7 @@ export default function StaffManagementPage() {
             هر بار ثبت نقش فقط روی همان حساب اعمال می‌شود؛ انتخاب‌های ذخیره‌نشده سایر حساب‌ها پس از ثبت حفظ می‌شوند.
           </p>
 
-          {loading ? <p className="py-10 text-center text-slate-600">در حال دریافت اطلاعات...</p> : error ? (
-            <div className="rounded-xl border border-red-200 bg-white p-8 text-center text-sm text-red-800">
-              اطلاعات فهرست دریافت نشد. پس از رفع خطا، دکمه «به‌روزرسانی» را بزنید.
-            </div>
-          ) : rows.length === 0 ? (
+          {loading ? <p className="py-10 text-center text-slate-600">در حال دریافت اطلاعات...</p> : rows.length === 0 ? (
             <p className="rounded-xl bg-white p-8 text-center text-slate-600">حسابی پیدا نشد.</p>
           ) : (
             <div className="overflow-x-auto">
@@ -227,16 +223,16 @@ export default function StaffManagementPage() {
           )}
           {rows.length > 5 && <button type="button" className={buttonClass + ' mt-3'} onClick={() => setShowAllAccounts(value => !value)}>{showAllAccounts ? 'نمایش کمتر' : `نمایش همه ${number(rows.length)} حساب این صفحه`}</button>}
           <div className="mt-4 flex items-center justify-between gap-3">
-            <button type="button" className={buttonClass} disabled={page <= 1 || loading || Boolean(error)} onClick={() => setPage(value => Math.max(1, value - 1))}>صفحه قبل</button>
+            <button type="button" className={buttonClass} disabled={page <= 1 || loading} onClick={() => setPage(value => Math.max(1, value - 1))}>صفحه قبل</button>
             <span className="text-sm text-slate-600">صفحه {number(page)} از {number(Math.max(1, Math.ceil(count / 25)))}</span>
-            <button type="button" className={buttonClass} disabled={page * 25 >= count || loading || Boolean(error)} onClick={() => setPage(value => value + 1)}>صفحه بعد</button>
+            <button type="button" className={buttonClass} disabled={page * 25 >= count || loading} onClick={() => setPage(value => value + 1)}>صفحه بعد</button>
           </div>
         </section>
 
         <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 shadow-sm sm:p-6">
           <h2 className="text-xl font-bold text-slate-900">سوابق تغییر نقش</h2>
           <p className="mt-1 text-sm text-slate-600">۵۰ تغییر آخر به همراه ثبت‌کننده، نقش قبلی و نقش جدید</p>
-          {error ? <p className="mt-4 rounded-xl border border-red-200 bg-white p-5 text-sm text-red-800">سوابق نیز به دلیل خطای دریافت در دسترس نیست.</p> : history.length === 0 ? <p className="mt-4 rounded-xl bg-white p-5 text-sm text-slate-600">هنوز تغییری ثبت نشده است.</p> : (
+          {history.length === 0 ? <p className="mt-4 rounded-xl bg-white p-5 text-sm text-slate-600">هنوز تغییری ثبت نشده است.</p> : (
             <div className="mt-4 space-y-2">
               {(showAllRoleHistory ? history : history.slice(0, 5)).map(item => (
                 <article key={item.id} className="rounded-xl border border-sky-100 bg-white p-3 text-sm">
