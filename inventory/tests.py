@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 from django.utils import timezone
 from catalog.models import Brand, Category, Product, ProductVariant
 from orders.models import Order, StockReservation
+from payments.models import Payment
 from .models import (
     InventoryBatch,
     InventoryDocument,
@@ -1098,6 +1099,168 @@ class InventoryDocumentWorkflowTests(TestCase):
             price=100000,
             stock=0,
         )
+
+    def test_online_sale_document_requires_three_step_workflow_before_stock_deduction(self):
+        from .sale_services import record_order_sale
+
+        self.creator.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_create_inventory_document",
+            )
+        )
+        self.reviewer.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_review_inventory_document",
+            )
+        )
+        self.approver.user_permissions.add(
+            Permission.objects.get(
+                content_type__app_label="inventory",
+                codename="can_approve_inventory_document",
+            )
+        )
+
+        order = Order.objects.create(
+            user=self.creator,
+            first_name="Test",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Test customer address",
+            subtotal=200000,
+            vat_amount=0,
+            total_amount=200000,
+            status="pending",
+            reservation_expires_at=timezone.now() + timedelta(minutes=30),
+        )
+        from orders.models import OrderItem
+        OrderItem.objects.create(
+            order=order,
+            variant=self.variant,
+            product_name="Workflow Product",
+            product_slug="workflow-product",
+            brand_name="Workflow Brand",
+            variant_label="Default",
+            price=100000,
+            quantity=2,
+            subtotal=200000,
+        )
+        Payment.objects.create(
+            order=order,
+            gateway="mock",
+            amount=200000,
+            status="success",
+            ref_id="WORKFLOW-PAYMENT-001",
+            paid_at=timezone.now(),
+        )
+
+        batch = InventoryBatch.objects.create(
+            variant=self.variant,
+            batch_number="ONLINE-SALE-BATCH-001",
+            created_by=self.creator,
+        )
+        inbound_document = InventoryDocument.objects.create(
+            document_number="ONLINE-SALE-IN-001",
+            document_type="inbound",
+            created_by=self.creator,
+        )
+        inbound_item = InventoryDocumentItem.objects.create(
+            document=inbound_document,
+            variant=self.variant,
+            batch=batch,
+            quantity=5,
+            direction="inbound",
+        )
+        InventoryMovement.objects.create(
+            batch=batch,
+            document=inbound_document,
+            document_item=inbound_item,
+            movement_type="inbound",
+            quantity_delta=5,
+            created_by=self.creator,
+        )
+
+        reservation = StockReservation.objects.create(
+            order=order,
+            variant=self.variant,
+            quantity=2,
+            status="active",
+            expires_at=timezone.now() + timedelta(minutes=30),
+        )
+        ReservationAllocation.objects.create(
+            reservation=reservation,
+            batch=batch,
+            quantity=2,
+        )
+
+        order.status = "processing"
+        order.save(update_fields=["status", "updated_at"])
+        sale_document = record_order_sale(order)
+
+        self.assertEqual(sale_document.status, "draft")
+        self.assertEqual(
+            InventoryMovement.objects.filter(document=sale_document).count(),
+            0,
+        )
+        self.assertEqual(
+            InventoryMovement.objects.filter(batch=batch).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            5,
+        )
+
+        from .document_services import (
+            submit_inventory_document,
+            review_inventory_document,
+            approve_inventory_document,
+        )
+        submit_inventory_document(
+            user=self.creator,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "pending_review")
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        review_inventory_document(
+            user=self.reviewer,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "pending_approval")
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        approve_inventory_document(
+            user=self.approver,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        order.refresh_from_db()
+        reservation.refresh_from_db()
+
+        self.assertEqual(sale_document.status, "approved")
+        self.assertEqual(sale_document.created_by_type, "system")
+        self.assertIsNone(sale_document.created_by_id)
+        self.assertEqual(sale_document.reviewed_by_id, self.reviewer.pk)
+        self.assertEqual(sale_document.approved_by_id, self.approver.pk)
+        self.assertEqual(
+            InventoryMovement.objects.filter(document=sale_document).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            -2,
+        )
+        self.assertEqual(
+            InventoryMovement.objects.filter(batch=batch).aggregate(
+                total=Sum("quantity_delta")
+            )["total"],
+            3,
+        )
+        self.assertEqual(reservation.status, "consumed")
+        self.assertIsNotNone(reservation.consumed_at)
+        self.assertEqual(order.status, "processing")
 
     def test_database_rejects_negative_unit_cost(self):
         from django.db import IntegrityError, transaction
