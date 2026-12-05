@@ -7,11 +7,16 @@ import type { OrderDetail } from '@/lib/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+type StaffOrderQueueItem = OrderDetail & {
+  inventory_document_status: string | null;
+  inventory_document_status_display: string;
+};
+
 type OrderQueueResponse = {
   count: number;
   next: string | null;
   previous: string | null;
-  results: OrderDetail[];
+  results: StaffOrderQueueItem[];
 };
 
 type HandoffDraft = {
@@ -25,7 +30,7 @@ const buttonClass = 'rounded-xl bg-pink-800 px-4 py-2.5 text-sm font-bold text-w
 export default function AdminOrdersPage() {
   const { token, isAuthenticated, loading: authLoading, user } = useAuth();
   const { showToast } = useToast();
-  const [orders, setOrders] = useState<OrderDetail[]>([]);
+  const [orders, setOrders] = useState<StaffOrderQueueItem[]>([]);
   const [drafts, setDrafts] = useState<Record<number, HandoffDraft>>({});
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(0);
@@ -67,7 +72,7 @@ export default function AdminOrdersPage() {
     if (token) void loadOrders(1);
   }, [token, loadOrders]);
 
-  async function submitHandoff(event: FormEvent<HTMLFormElement>, order: OrderDetail) {
+  async function submitHandoff(event: FormEvent<HTMLFormElement>, order: StaffOrderQueueItem) {
     event.preventDefault();
     if (!token) return;
     const draft = drafts[order.id] || { carrier_name: '', tracking_code: '' };
