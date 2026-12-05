@@ -1050,13 +1050,13 @@ class StaffRoleSetupCommandTests(TestCase):
         expected = {"مدیرعامل", "رئیس هیئت‌مدیره", "مدیر داخلی", "حسابدار", "انباردار", "مشاور", "مشتری"}
         group_names = set(Group.objects.values_list("name", flat=True))
         self.assertTrue(expected.issubset(group_names))
-        self.assertNotIn("انباردار", group_names)
+        self.assertNotIn("ثبت‌کننده", group_names)
         self.assertEqual(Group.objects.filter(name__in=expected).count(), len(expected))
         customer = Group.objects.get(name="مشتری")
         self.assertFalse(customer.permissions.exists())
 
     def test_legacy_registrar_membership_and_permissions_migrate_to_warehouse_role(self):
-        legacy = Group.objects.create(name="انباردار")
+        legacy = Group.objects.create(name="ثبت‌کننده")
         user = User.objects.create_user(username="legacy-warehouse-user")
         legacy.user_set.add(user)
         permission = Permission.objects.filter(
@@ -1071,7 +1071,7 @@ class StaffRoleSetupCommandTests(TestCase):
         warehouse = Group.objects.get(name="انباردار")
         self.assertTrue(user.groups.filter(pk=warehouse.pk).exists())
         self.assertTrue(warehouse.permissions.filter(pk=permission.pk).exists())
-        self.assertFalse(Group.objects.filter(name="انباردار").exists())
+        self.assertFalse(Group.objects.filter(name="ثبت‌کننده").exists())
 
         call_command("setup_staff_roles")
         self.assertEqual(user.groups.filter(name="انباردار").count(), 1)
