@@ -200,7 +200,7 @@ export default function StaffManagementPage() {
             </article>
 
             <article className="rounded-xl border border-emerald-200 bg-white p-4">
-              <h3 className="font-bold text-emerald-950">انباردار (نام فعلی: ثبت‌کننده)</h3>
+              <h3 className="font-bold text-emerald-950">انباردار</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اجرای عملیات فیزیکی و ثبت دقیق رویدادهای موجودی؛ از دریافت کالا تا آماده‌سازی و تحویل سفارش.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> ثبت ورود کالا و اطلاعات بچ، شمارش و کنترل کالا، جمع‌آوری سفارش، ثبت خروج، ثبت دریافت کالای مرجوعی در قرنطینه و اعلام مغایرت یا ضایعات.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> ثبت سند به معنی تأیید نهایی آن نیست؛ سند باید از بررسی حسابدار و تأیید مدیریتی عبور کند.</p>
