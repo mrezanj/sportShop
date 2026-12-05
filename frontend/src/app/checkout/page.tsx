@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { formatMoney } from '@/lib/format';
 import {
   fetchProvinces,
   fetchCities,
@@ -352,8 +353,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const formatPrice = (amount: number) =>
-    amount.toLocaleString('fa-IR');
+  const formatPrice = formatMoney;
 
   return (
     <div className="min-h-screen bg-page" dir="rtl">
