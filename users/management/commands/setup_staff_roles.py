@@ -38,12 +38,25 @@ class Command(BaseCommand):
             groups[name], _ = Group.objects.get_or_create(name=name)
 
         # One-time, repeatable migration from the old registrar role.
-        # Move memberships first so no employee loses their assigned role.
-        # The canonical permission set below replaces legacy grants with the
-        # reviewed warehouse policy, avoiding accidental privilege inheritance.
+        # If an account already has another explicit business role, keep that
+        # role rather than creating an unintended multi-role account. A customer
+        # role is replaced because the legacy registrar assignment is explicit.
         legacy_group = Group.objects.filter(name="ثبت‌کننده").first()
         if legacy_group and legacy_group.pk != groups["انباردار"].pk:
-            groups["انباردار"].user_set.add(*legacy_group.user_set.all())
+            higher_or_specialized_roles = set(EXECUTIVE_GROUPS) | {
+                name for name in ROLE_PERMISSIONS
+                if name not in {"انباردار", "مشتری"}
+            }
+            for legacy_user in legacy_group.user_set.select_for_update().all():
+                if legacy_user.is_superuser:
+                    continue
+                has_other_business_role = legacy_user.groups.filter(
+                    name__in=higher_or_specialized_roles,
+                ).exclude(pk=legacy_group.pk).exists()
+                if has_other_business_role:
+                    continue
+                legacy_user.groups.remove(groups["مشتری"])
+                groups["انباردار"].user_set.add(legacy_user)
             legacy_group.delete()
 
         # Executive groups receive business permissions without destructive delete
