@@ -1056,6 +1056,7 @@ class StaffRoleSetupCommandTests(TestCase):
         self.assertFalse(customer.permissions.exists())
 
     def test_legacy_registrar_membership_and_permissions_migrate_to_warehouse_role(self):
+        call_command("setup_staff_roles")
         legacy = Group.objects.create(name="ثبت‌کننده")
         user = User.objects.create_user(username="legacy-warehouse-user")
         legacy.user_set.add(user)
