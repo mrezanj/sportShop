@@ -1050,13 +1050,13 @@ class StaffRoleSetupCommandTests(TestCase):
         expected = {"مدیرعامل", "رئیس هیئت‌مدیره", "مدیر داخلی", "حسابدار", "انباردار", "مشاور", "مشتری"}
         group_names = set(Group.objects.values_list("name", flat=True))
         self.assertTrue(expected.issubset(group_names))
-        self.assertNotIn("ثبت‌کننده", group_names)
+        self.assertNotIn("انباردار", group_names)
         self.assertEqual(Group.objects.filter(name__in=expected).count(), len(expected))
         customer = Group.objects.get(name="مشتری")
         self.assertFalse(customer.permissions.exists())
 
     def test_legacy_registrar_membership_and_permissions_migrate_to_warehouse_role(self):
-        legacy = Group.objects.create(name="ثبت‌کننده")
+        legacy = Group.objects.create(name="انباردار")
         user = User.objects.create_user(username="legacy-warehouse-user")
         legacy.user_set.add(user)
         permission = Permission.objects.filter(
@@ -1071,7 +1071,7 @@ class StaffRoleSetupCommandTests(TestCase):
         warehouse = Group.objects.get(name="انباردار")
         self.assertTrue(user.groups.filter(pk=warehouse.pk).exists())
         self.assertTrue(warehouse.permissions.filter(pk=permission.pk).exists())
-        self.assertFalse(Group.objects.filter(name="ثبت‌کننده").exists())
+        self.assertFalse(Group.objects.filter(name="انباردار").exists())
 
         call_command("setup_staff_roles")
         self.assertEqual(user.groups.filter(name="انباردار").count(), 1)
@@ -1424,12 +1424,12 @@ class StaffRoleManagementAPITests(APITestCase):
             username="staff-registrar-me",
             password="test-password",
         )
-        registrar.groups.add(Group.objects.get(name="ثبت‌کننده"))
+        registrar.groups.add(Group.objects.get(name="انباردار"))
         token = Token.objects.create(user=registrar)
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
         response = self.client.get("/api/auth/me/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["roles"], ["ثبت‌کننده"])
+        self.assertEqual(response.data["roles"], ["انباردار"])
         self.assertIn("inventory.can_create_inventory_document", response.data["permissions"])
         self.assertNotIn("inventory.can_review_inventory_document", response.data["permissions"])
         self.assertNotIn("inventory.can_approve_inventory_document", response.data["permissions"])
@@ -1491,7 +1491,7 @@ class NormalizeStaffRolesCommandTests(TestCase):
             username="legacy-registrar",
             password="test-password",
         )
-        registrar = Group.objects.get(name="ثبت‌کننده")
+        registrar = Group.objects.get(name="انباردار")
         legacy = Group.objects.create(name="آزمایش انبار - ثبت‌کننده")
         user.groups.add(registrar, legacy)
 
@@ -1500,7 +1500,7 @@ class NormalizeStaffRolesCommandTests(TestCase):
         user.refresh_from_db()
         self.assertEqual(
             list(user.groups.values_list("name", flat=True)),
-            ["ثبت‌کننده"],
+            ["انباردار"],
         )
 
     def test_conflicting_official_roles_fall_back_to_customer(self):
