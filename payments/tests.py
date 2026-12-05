@@ -802,7 +802,7 @@ class PaymentFlowTests(TestCase):
             1,
         )
 
-    def test_successful_payment_consumes_reservation_and_stock(self):
+    def test_successful_payment_keeps_stock_reserved_for_warehouse_preparation(self):
         order = self.create_order(quantity=2)
         cart = Cart.objects.create(user=self.user)
         CartItem.objects.create(cart=cart, variant=self.variant, quantity=3)
