@@ -164,7 +164,7 @@ def create_order(request):
 @permission_classes([IsAuthenticated])
 def order_detail(request, order_number):
     try:
-        order = Order.objects.prefetch_related("items").get(
+        order = Order.objects.prefetch_related("items", "payments").get(
             order_number=order_number,
             user=request.user,
         )
@@ -182,7 +182,7 @@ def order_detail(request, order_number):
 def my_orders(request):
     qs = (
         Order.objects.filter(user=request.user)
-        .prefetch_related("items")
+        .prefetch_related("items", "payments")
     )
 
     paginator = PageNumberPagination()
