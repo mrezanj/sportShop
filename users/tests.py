@@ -1064,14 +1064,23 @@ class StaffRoleSetupCommandTests(TestCase):
             codename="can_create_inventory_document",
         ).first()
         legacy.permissions.add(permission)
+        accountant_user = User.objects.create_user(username="legacy-accountant-with-registrar")
+        accountant_user.groups.add(Group.objects.get(name="حسابدار"))
+        legacy.user_set.add(accountant_user)
 
         call_command("setup_staff_roles")
 
         user.refresh_from_db()
+        accountant_user.refresh_from_db()
         warehouse = Group.objects.get(name="انباردار")
         self.assertTrue(user.groups.filter(pk=warehouse.pk).exists())
         self.assertTrue(warehouse.permissions.filter(pk=permission.pk).exists())
         self.assertFalse(Group.objects.filter(name="ثبت‌کننده").exists())
+        self.assertEqual(
+            list(accountant_user.groups.values_list("name", flat=True)),
+            ["حسابدار"],
+        )
+        self.assertFalse(accountant_user.groups.filter(name="انباردار").exists())
 
         call_command("setup_staff_roles")
         self.assertEqual(user.groups.filter(name="انباردار").count(), 1)
