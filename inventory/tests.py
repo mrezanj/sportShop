@@ -676,6 +676,35 @@ class InventoryServiceTests(TestCase):
             8,
         )
 
+    def test_processing_order_reservation_remains_protected_after_original_expiry(self):
+        self.create_movement(self.batch, 5)
+        reservation = self.create_reservation(
+            quantity=2,
+            batch=self.batch,
+        )
+        reservation.order.status = "processing"
+        reservation.order.reservation_expires_at = self.now - timedelta(minutes=5)
+        reservation.order.save(update_fields=["status", "reservation_expires_at", "updated_at"])
+        reservation.expires_at = self.now - timedelta(minutes=5)
+        reservation.save(update_fields=["expires_at"])
+
+        inventory = get_variant_inventory(
+            self.variant,
+            today=self.today,
+            now=self.now,
+        )
+        self.assertEqual(inventory["physical"], 5)
+        self.assertEqual(inventory["reserved"], 2)
+        self.assertEqual(inventory["available"], 3)
+        self.assertEqual(
+            get_batch_available_quantity(
+                self.batch,
+                today=self.today,
+                now=self.now,
+            ),
+            3,
+        )
+
     def test_expired_reservation_is_not_counted(self):
         self.create_movement(self.batch, 20)
         self.create_reservation(
