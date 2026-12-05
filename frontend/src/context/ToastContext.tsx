@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts(current => current.filter(item => item.id !== id));
   }, []);
   const showToast = useCallback((message: string, tone: ToastTone = 'success') => {
-    const normalized = typeof message === 'string' ? message.replace(/\\s+/g, ' ').trim() : '';
+    const normalized = typeof message === 'string' ? message.replace(/\s+/g, ' ').trim() : '';
     const safeMessage = normalized.length > 1 && normalized !== '[object Object]'
       ? normalized
       : tone === 'error' ? 'عملیات انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.' : 'عملیات با موفقیت انجام شد.';
