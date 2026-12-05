@@ -122,12 +122,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                             <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold text-white ${p.min_discount_kind === 'percent' ? 'bg-rose-600' : p.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                               {p.min_discount_kind === 'percent'
                                 ? p.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
-                                : p.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                                : formatMoney(p.min_discount_amount) + ' تومان تخفیف'}
                             </span>
-                            <span className="text-[10px] text-gray-500 line-through">{p.min_original_price?.toLocaleString('fa-IR')} تومان</span>
+                            <span className="text-[10px] text-gray-500 line-through">{formatMoney(p.min_original_price)} تومان</span>
                           </div>
                         )}
-                        <p className="text-sm text-pink-900 font-bold">{p.min_price.toLocaleString('fa-IR')} تومان</p>
+                        <p className="text-sm text-pink-900 font-bold">{formatMoney(p.min_price)} تومان</p>
                       </div>
                     )}
                   </div>
