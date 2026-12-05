@@ -54,6 +54,7 @@ class Command(BaseCommand):
                     name__in=higher_or_specialized_roles,
                 ).exclude(pk=legacy_group.pk).exists()
                 if has_other_business_role:
+                    legacy_user.groups.remove(groups["مشتری"])
                     continue
                 legacy_user.groups.remove(groups["مشتری"])
                 groups["انباردار"].user_set.add(legacy_user)
