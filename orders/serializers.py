@@ -162,6 +162,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "discount_amount",
             "total_amount",
             "tracking_code",
+            "carrier_name",
+            "handed_to_carrier_at",
             "notes",
             "items",
             "created_at",
