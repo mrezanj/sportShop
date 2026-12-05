@@ -1196,9 +1196,9 @@ class InventoryDocumentWorkflowTests(TestCase):
             quantity=2,
         )
 
+        sale_document = record_order_sale(order)
         order.status = "processing"
         order.save(update_fields=["status", "updated_at"])
-        sale_document = record_order_sale(order)
 
         self.assertEqual(sale_document.status, "draft")
         self.assertEqual(
