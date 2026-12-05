@@ -113,16 +113,14 @@ export default function DiscountsAdminPage() {
   const [productSearch, setProductSearch] = useState('');
   const [optionsLoading, setOptionsLoading] = useState(false);
 
-  const showToastError = (message: string) => showToast(message, 'error');
-
   const load = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
       setCampaigns(await fetchDiscountCampaigns(token));
-      showToastError('');
+      
     } catch (err) {
-      showToastError(err instanceof Error ? err.message : 'دریافت کمپین‌ها انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'دریافت کمپین‌ها انجام نشد.','error');
     } finally {
       setLoading(false);
     }
@@ -155,7 +153,7 @@ export default function DiscountsAdminPage() {
     ).then((options) => {
       if (!cancelled) setTargetOptions(options);
     }).catch((err) => {
-      if (!cancelled) showToastError(err instanceof Error ? err.message : 'دریافت فهرست اهداف تخفیف انجام نشد.');
+      if (!cancelled) showToast(err instanceof Error ? err.message : 'دریافت فهرست اهداف تخفیف انجام نشد.','error');
     }).finally(() => {
       if (!cancelled) setOptionsLoading(false);
     });
@@ -178,17 +176,17 @@ export default function DiscountsAdminPage() {
     if (form.scope === 'product' && !form.product ||
         form.scope === 'category' && !form.category ||
         form.scope === 'brand' && !form.brand) {
-      showToastError('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
+      (message => showToast(message, 'error'))('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
       return;
     }
     const startsAt = jalaliDateTimeToIso(`${form.start_date} ${form.start_time}`);
     const endsAt = jalaliDateTimeToIso(`${form.end_date} ${form.end_time}`);
     if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) {
-      showToastError('زمان پایان باید بعد از زمان شروع باشد.');
+      (message => showToast(message, 'error'))('زمان پایان باید بعد از زمان شروع باشد.');
       return;
     }
     setBusy(true);
-    showToastError('');
+    
     showToast('');
     try {
       const payload = makePayload(form);
@@ -202,7 +200,7 @@ export default function DiscountsAdminPage() {
       reset();
       await load();
     } catch (err) {
-      showToastError(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.');
+      (message => showToast(message, 'error'))(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.');
     } finally {
       setBusy(false);
     }
@@ -212,7 +210,7 @@ export default function DiscountsAdminPage() {
     setEditingId(item.id);
     setForm(formFromCampaign(item));
     setProductSearch('');
-    showToastError('');
+    
     showToast('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -220,14 +218,14 @@ export default function DiscountsAdminPage() {
   const toggleActive = async (item: DiscountCampaign) => {
     if (!token) return;
     setBusy(true);
-    showToastError('');
+    
     showToast('');
     try {
       await updateDiscountCampaign(token, item.id, { is_active: !item.is_active });
       showToast(item.is_active ? 'کمپین غیرفعال شد.' : 'کمپین فعال شد.');
       await load();
     } catch (err) {
-      showToastError(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.');
+      (message => showToast(message, 'error'))(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.');
     } finally {
       setBusy(false);
     }
