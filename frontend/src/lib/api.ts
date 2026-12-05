@@ -812,6 +812,8 @@ export interface InventoryDocumentRow {
   document_type: string;
   status: string;
   reference: string | null;
+  source_order_id: number | null;
+  created_by_type: 'user' | 'system';
   reason: string;
   created_by_id: number | null;
   reviewed_by_id: number | null;
