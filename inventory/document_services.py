@@ -326,7 +326,13 @@ def submit_inventory_document(*, user, document_id):
             seen_new_batches.add(batch_key)
 
     previous_status = document.status
-    document.status = "pending_review"
+    # Online order sales are operational fulfillment records, not purchase
+    # invoices: accounting must be able to inspect/reconcile them, but their
+    # physical dispatch must not wait for an accountant's approval.
+    next_status = (
+        "pending_approval" if is_system_order_document else "pending_review"
+    )
+    document.status = next_status
     _save_document_transition(
         document,
         ["status", "updated_at"],
@@ -337,7 +343,7 @@ def submit_inventory_document(*, user, document_id):
         action="submitted",
         actor=user,
         from_status=previous_status,
-        to_status="pending_review",
+        to_status=next_status,
     )
 
     return document
