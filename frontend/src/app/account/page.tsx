@@ -391,14 +391,14 @@ export default function AccountPage() {
                       </p>
                     </div>
 
-                    <span
-                      className={`text-xs px-3 py-1 rounded-full border ${
-                        STATUS_COLORS[order.status] ??
-                        'bg-gray-100 text-gray-800 border-gray-200'
-                      }`}
-                    >
-                      {order.status_display}
-                    </span>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <span className={`text-xs px-3 py-1 rounded-full border ${STATUS_COLORS[order.status] ?? 'bg-gray-100 text-gray-800 border-gray-200'}`}>
+                        وضعیت سفارش: {order.status_display}
+                      </span>
+                      <span className={`text-xs px-3 py-1 rounded-full border ${order.payment_status === 'success' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : order.payment_status === 'failed' ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-amber-100 text-amber-800 border-amber-200'}`}>
+                        وضعیت مالی: {order.payment_status_display}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap justify-between gap-3 text-sm">
@@ -415,9 +415,11 @@ export default function AccountPage() {
                     </div>
                   </div>
 
-                  {order.tracking_code && (
-                    <div className="mt-2 text-xs text-indigo-700 bg-indigo-50 rounded-lg px-3 py-2">
-                      کد رهگیری: <span dir="ltr">{order.tracking_code}</span>
+                  {order.status === 'shipped' && (
+                    <div className="mt-2 rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs text-indigo-800">
+                      <p>شرکت حمل‌ونقل: {order.carrier_name || 'ثبت نشده'}</p>
+                      {order.handed_to_carrier_at && <p className="mt-1">زمان تحویل: {formatOrderDate(order.handed_to_carrier_at)}</p>}
+                      {order.tracking_code && <p className="mt-1">کد رهگیری: <span dir="ltr">{order.tracking_code}</span></p>}
                     </div>
                   )}
                   </Link>
