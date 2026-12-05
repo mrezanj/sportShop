@@ -325,6 +325,7 @@ def submit_inventory_document(*, user, document_id):
 
             seen_new_batches.add(batch_key)
 
+    previous_status = document.status
     document.status = "pending_review"
     _save_document_transition(
         document,
@@ -335,7 +336,7 @@ def submit_inventory_document(*, user, document_id):
         document=document,
         action="submitted",
         actor=user,
-        from_status="draft",
+        from_status=previous_status,
         to_status="pending_review",
     )
 
