@@ -1047,11 +1047,34 @@ class StaffRoleSetupCommandTests(TestCase):
     def test_command_is_idempotent_and_creates_roles(self):
         call_command("setup_staff_roles")
         call_command("setup_staff_roles")
-        expected = {"مدیرعامل", "رئیس هیئت‌مدیره", "مدیر داخلی", "حسابدار", "ثبت‌کننده", "مشاور", "مشتری"}
-        self.assertTrue(expected.issubset(set(Group.objects.values_list("name", flat=True))))
+        expected = {"مدیرعامل", "رئیس هیئت‌مدیره", "مدیر داخلی", "حسابدار", "انباردار", "مشاور", "مشتری"}
+        group_names = set(Group.objects.values_list("name", flat=True))
+        self.assertTrue(expected.issubset(group_names))
+        self.assertNotIn("ثبت‌کننده", group_names)
         self.assertEqual(Group.objects.filter(name__in=expected).count(), len(expected))
         customer = Group.objects.get(name="مشتری")
         self.assertFalse(customer.permissions.exists())
+
+    def test_legacy_registrar_membership_and_permissions_migrate_to_warehouse_role(self):
+        legacy = Group.objects.create(name="ثبت‌کننده")
+        user = User.objects.create_user(username="legacy-warehouse-user")
+        legacy.user_set.add(user)
+        permission = Permission.objects.filter(
+            content_type__app_label="inventory",
+            codename="can_create_inventory_document",
+        ).first()
+        legacy.permissions.add(permission)
+
+        call_command("setup_staff_roles")
+
+        user.refresh_from_db()
+        warehouse = Group.objects.get(name="انباردار")
+        self.assertTrue(user.groups.filter(pk=warehouse.pk).exists())
+        self.assertTrue(warehouse.permissions.filter(pk=permission.pk).exists())
+        self.assertFalse(Group.objects.filter(name="ثبت‌کننده").exists())
+
+        call_command("setup_staff_roles")
+        self.assertEqual(user.groups.filter(name="انباردار").count(), 1)
 
     def test_executives_have_equal_business_permissions_without_auth_admin(self):
         call_command("setup_staff_roles")
@@ -1069,13 +1092,13 @@ class StaffRoleSetupCommandTests(TestCase):
 
     def test_registrar_accountant_and_internal_manager_permissions_are_separated(self):
         call_command("setup_staff_roles")
-        registrar = Group.objects.get(name="ثبت‌کننده")
+        warehouse = Group.objects.get(name="انباردار")
         accountant = Group.objects.get(name="حسابدار")
         internal = Group.objects.get(name="مدیر داخلی")
 
-        self.assertTrue(registrar.permissions.filter(codename="can_create_inventory_document").exists())
-        self.assertFalse(registrar.permissions.filter(codename="can_review_inventory_document").exists())
-        self.assertFalse(registrar.permissions.filter(codename="can_approve_inventory_document").exists())
+        self.assertTrue(warehouse.permissions.filter(codename="can_create_inventory_document").exists())
+        self.assertFalse(warehouse.permissions.filter(codename="can_review_inventory_document").exists())
+        self.assertFalse(warehouse.permissions.filter(codename="can_approve_inventory_document").exists())
 
         self.assertFalse(accountant.permissions.filter(codename="can_create_inventory_document").exists())
         self.assertTrue(accountant.permissions.filter(codename="can_review_inventory_document").exists())
