@@ -113,9 +113,7 @@ class OrderSerializer(serializers.ModelSerializer):
 
     def get_status_history(self, obj):
         labels = dict(Order.STATUS_CHOICES)
-        rows = obj.status_history.select_related("changed_by").prefetch_related(
-            "changed_by__groups"
-        ).all()
+        rows = obj.status_history.all()
         result = []
         for row in rows:
             actor = row.changed_by
@@ -124,18 +122,19 @@ class OrderSerializer(serializers.ModelSerializer):
                 actor_role = "سیستم"
             else:
                 actor_display = actor.get_full_name().strip() or actor.username
-                roles = list(
-                    actor.groups.filter(
-                        name__in=[
-                            "مدیرعامل",
-                            "رئیس هیئت‌مدیره",
-                            "مدیر داخلی",
-                            "حسابدار",
-                            "انباردار",
-                            "مشاور",
-                        ]
-                    ).values_list("name", flat=True)[:2]
-                )
+                official_roles = {
+                    "مدیرعامل",
+                    "رئیس هیئت‌مدیره",
+                    "مدیر داخلی",
+                    "حسابدار",
+                    "انباردار",
+                    "مشاور",
+                }
+                roles = [
+                    group.name
+                    for group in actor.groups.all()
+                    if group.name in official_roles
+                ][:2]
                 actor_role = " / ".join(roles) or ("مدیر سیستم" if actor.is_superuser else "کاربر")
             created_at = row.created_at
             to_gregorian = getattr(created_at, "togregorian", None)
