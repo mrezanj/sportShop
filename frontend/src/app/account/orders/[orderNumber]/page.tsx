@@ -235,9 +235,10 @@ function OrderDetailContent() {
               <div key={event.id} className="relative border-r-2 border-sky-200 pr-4">
                 <span className="absolute -right-[5px] top-1 h-2 w-2 rounded-full bg-sky-600" />
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-bold text-sky-950">
-                    {event.old_status_display ? `${event.old_status_display} ← ${event.new_status_display}` : event.new_status_display}
-                  </p>
+                  <div>
+                    <p className="text-sm font-bold text-sky-950">وضعیت جدید: {event.new_status_display}</p>
+                    {event.old_status_display && <p className="mt-1 text-xs text-slate-500">وضعیت قبلی: {event.old_status_display}</p>}
+                  </div>
                   <time className="text-xs text-slate-500">{formatOrderDate(event.created_at)}</time>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">{event.actor_display} · {event.actor_role}</p>
