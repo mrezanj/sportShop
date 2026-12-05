@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/format';
 import { useState } from 'react';
 import type { ProductVariant, ProductDetail } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
@@ -144,19 +145,19 @@ export default function VariantSelector({
               {selected.discount_amount > 0 && (
                 <div className="flex items-center justify-end gap-2 mb-1">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${selected.discount_kind === 'percent' ? 'bg-rose-600' : selected.discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
-                    {selected.discount_kind === 'percent' ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : selected.discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                    {selected.discount_kind === 'percent' ? selected.discount_percent.toLocaleString('fa-IR') + '٪ تخفیف' : formatMoney(selected.discount_amount) + ' تومان تخفیف'}
                   </span>
                   <span className="text-xs text-gray-500 line-through">
-                    {selected.original_price.toLocaleString('fa-IR')} تومان
+                    {formatMoney(selected.original_price)} تومان
                   </span>
                 </div>
               )}
               <p className="text-pink-900 font-bold text-lg">
-                {selected.discounted_price.toLocaleString('fa-IR')} تومان
+                {formatMoney(selected.discounted_price)} تومان
               </p>
               {selected.discount_amount > 0 && selected.discount_kind === 'fixed' && (
                 <p className="text-[11px] text-green-700 mt-0.5">
-                  صرفه‌جویی {selected.discount_amount.toLocaleString('fa-IR')} تومان
+                  صرفه‌جویی {formatMoney(selected.discount_amount)} تومان
                 </p>
               )}
             </div>
