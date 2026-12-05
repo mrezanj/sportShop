@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const inputClass = 'w-full rounded-xl border border-pink-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 hover:border-pink-300 focus:border-pink-500 focus:ring-2 focus:ring-pink-100';
@@ -27,13 +28,13 @@ type Result = {
 
 export default function InventoryImportPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [documentNumber, setDocumentNumber] = useState('');
   const [documentType, setDocumentType] = useState<DocumentType>('inbound');
   const [reference, setReference] = useState('');
   const [reason, setReason] = useState('ورود کالا به انبار');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const [result, setResult] = useState<Result | null>(null);
   const selectedType = DOCUMENT_TYPES.find(item => item.value === documentType)!;
   const inbound = ['inbound', 'purchase', 'return'].includes(documentType);
@@ -49,11 +50,11 @@ export default function InventoryImportPage() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token || !file || !documentNumber.trim()) {
-      setError('شماره سند و فایل را وارد کنید.');
+      showToast('شماره سند و فایل را وارد کنید.','error');
       return;
     }
     setBusy(true);
-    setError('');
+    
     setResult(null);
     try {
       const body = new FormData();
@@ -79,7 +80,7 @@ export default function InventoryImportPage() {
       const input = document.getElementById('inventory-import-file') as HTMLInputElement | null;
       if (input) input.value = '';
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'اقدام گروهی محصولات انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'اقدام گروهی محصولات انجام نشد.','error');
     } finally {
       setBusy(false);
     }
@@ -100,7 +101,6 @@ export default function InventoryImportPage() {
           </nav>
         </header>
 
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
         {result && (
           <section role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
             <h2 className="font-bold text-emerald-900">فایل اعتبارسنجی و سند پیش‌نویس ایجاد شد</h2>
