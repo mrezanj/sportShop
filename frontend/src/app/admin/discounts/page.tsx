@@ -19,8 +19,7 @@ import {
 const inputClass = 'w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none transition-colors focus:border-teal-500 focus:ring-2 focus:ring-teal-100';
 const helperClass = 'block text-xs font-normal leading-6 text-gray-600';
 const dateInputClass = 'w-full rounded-xl border border-teal-300 bg-teal-50 px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-100';
-const number = (value: number | string | null) =>
-  value === null ? '—' : Number(value).toLocaleString('fa-IR');
+const number = formatNumber;
 
 type CampaignForm = {
   name: string;
@@ -368,7 +367,7 @@ export default function DiscountsAdminPage() {
                 <tbody>{campaigns.map((item) => <tr key={item.id} className="border-b border-teal-200 align-middle transition-all duration-200 odd:bg-emerald-50/80 even:bg-cyan-50/80 hover:bg-emerald-200/80 hover:shadow-sm">
                   <td className="p-3"><div className="font-bold">{item.name}</div><div className="font-mono text-xs text-gray-500" dir="ltr">{item.code || 'خودکار'}</div></td>
                   <td className="p-2">{({ product: 'محصول', category: 'دسته', brand: 'برند', cart: 'سبد خرید' })[item.scope]}</td>
-                  <td className="p-2">{item.discount_type === 'percent' ? `${number(item.value)}٪` : `${number(item.value)} تومان`}</td>
+                  <td className="p-2">{item.discount_type === 'percent' ? `${number(item.value)}٪` : `${formatMoney(item.value)} تومان`}</td>
                   <td className="p-2 whitespace-nowrap">{formatPersianDateTime(item.starts_at)}<br />تا {formatPersianDateTime(item.ends_at)}</td>
                   <td className="p-2">{number(item.usage_count)}{item.max_uses ? ` / ${number(item.max_uses)}` : ' / نامحدود'}</td>
                   <td className="p-2">{item.is_active ? 'فعال' : 'غیرفعال'}</td>
