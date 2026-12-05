@@ -474,7 +474,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_record_order_sale_rejects_unavailable_batch(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 10)
 
@@ -504,7 +503,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_record_order_sale_rejects_expired_batch(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 10)
 
@@ -852,7 +850,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_allocate_reservation_rolls_back_when_stock_is_insufficient(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
 
@@ -901,7 +898,6 @@ class InventoryServiceTests(TestCase):
 
         reservation = self.create_reservation(quantity=1)
 
-        from django.core.exceptions import ValidationError
 
         with self.assertRaises(ValidationError):
             allocate_stock_reservation(
@@ -923,7 +919,6 @@ class InventoryServiceTests(TestCase):
             batch=self.batch,
         )
 
-        from django.core.exceptions import ValidationError
 
         with self.assertRaises(ValidationError):
             allocate_stock_reservation(
@@ -939,7 +934,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_allocate_reservation_rejects_inactive_reservation(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
 
@@ -960,7 +954,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_allocate_reservation_rejects_expired_reservation(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
 
@@ -982,7 +975,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_allocate_reservation_rejects_expired_order(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
 
@@ -1004,7 +996,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_allocate_reservation_rejects_non_pending_order(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
 
@@ -1026,7 +1017,6 @@ class InventoryServiceTests(TestCase):
 
 
     def test_allocate_reservation_rechecks_order_after_loading_stale_reservation(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 5)
         reservation = self.create_reservation(quantity=2)
@@ -1128,7 +1118,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         )
 
     def test_online_sale_document_skips_accountant_approval_but_remains_visible(self):
-        from django.core.exceptions import ValidationError
         from .sale_services import record_order_sale
         from .document_services import (
             submit_inventory_document,
@@ -1326,7 +1315,6 @@ class InventoryDocumentWorkflowTests(TestCase):
                 )
 
     def test_submit_rejects_invalid_document_type(self):
-        from django.core.exceptions import ValidationError
         from .models import InventoryDocument
 
         document = InventoryDocument.objects.create(
@@ -1353,7 +1341,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(document.status, "draft")
 
     def test_approve_rejects_invalid_document_type(self):
-        from django.core.exceptions import ValidationError
         from .models import InventoryDocument
 
         document = InventoryDocument.objects.create(
@@ -1389,7 +1376,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
 
     def test_add_item_rejects_invalid_document_type(self):
-        from django.core.exceptions import ValidationError
         from .models import InventoryDocument
 
         document = InventoryDocument.objects.create(
@@ -1413,7 +1399,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         )
 
     def test_existing_batch_rejects_new_batch_expiration_date(self):
-        from django.core.exceptions import ValidationError
 
         batch = InventoryBatch.objects.create(
             variant=self.variant,
@@ -1440,7 +1425,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             )
 
     def test_past_batch_expiration_date_is_rejected(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -1466,7 +1450,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         )
 
     def test_submit_rejects_direct_item_with_past_expiration_date(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -1785,7 +1768,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         )
 
     def test_outbound_document_cannot_consume_reserved_stock(self):
-        from django.core.exceptions import ValidationError
         from orders.models import Order, StockReservation
         from .services import get_variant_inventory
 
@@ -1869,7 +1851,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(inventory["available"], 6)
 
     def test_batch_specific_outbound_rejects_unallocated_variant_reservations(self):
-        from django.core.exceptions import ValidationError
         from orders.models import Order, StockReservation
 
         now = timezone.now()
@@ -1948,7 +1929,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             InventoryMovement.objects.filter(document=outbound).exists()
         )
     def test_insufficient_stock_rolls_back_all_movements(self):
-        from django.core.exceptions import ValidationError
 
         inbound_document = create_inventory_document(
             user=self.creator,
@@ -2176,7 +2156,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(negative_movement.quantity_delta, -3)
 
     def test_movement_rejects_item_from_another_document(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -2215,7 +2194,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             )
 
     def test_movement_rejects_batch_from_another_variant(self):
-        from django.core.exceptions import ValidationError
 
         other_variant = ProductVariant.objects.create(
             product=self.variant.product,
@@ -2256,7 +2234,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             )
 
     def test_movement_rejects_inconsistent_quantity_sign(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -2290,7 +2267,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             )
 
     def test_movement_rejects_inconsistent_movement_type(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -2397,7 +2373,6 @@ class InventoryDocumentWorkflowTests(TestCase):
                 )
 
     def test_inventory_movement_cannot_be_updated(self):
-        from django.core.exceptions import ValidationError
 
         batch = InventoryBatch.objects.create(
             variant=self.variant,
@@ -2438,7 +2413,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(movement.quantity_delta, 5)
 
     def test_inventory_movement_cannot_be_deleted(self):
-        from django.core.exceptions import ValidationError
 
         batch = InventoryBatch.objects.create(
             variant=self.variant,
@@ -2476,7 +2450,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertTrue(InventoryMovement.objects.filter(pk=movement.pk).exists())
 
     def test_inventory_movement_queryset_modifications_are_blocked(self):
-        from django.core.exceptions import ValidationError
 
         batch = InventoryBatch.objects.create(
             variant=self.variant,
@@ -2529,7 +2502,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertTrue(InventoryMovement.objects.filter(pk=movement.pk).exists())
 
     def test_inventory_document_log_is_immutable(self):
-        from django.core.exceptions import ValidationError
         from .models import InventoryDocumentLog
 
         document = create_inventory_document(
@@ -2572,7 +2544,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertNotEqual(log.note, "Modified note")
 
     def test_document_items_are_immutable_after_submission(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -2622,7 +2593,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         self.assertEqual(item.quantity, 5)
 
     def test_inventory_document_cannot_be_modified_directly(self):
-        from django.core.exceptions import ValidationError
 
         document = create_inventory_document(
             user=self.creator,
@@ -2749,7 +2719,6 @@ class InventoryDocumentWorkflowTests(TestCase):
 
     def test_system_approval_rejects_user_created_document(self):
         from django.utils import timezone
-        from django.core.exceptions import ValidationError
 
         now = timezone.now()
 
@@ -2785,7 +2754,6 @@ class InventoryDocumentWorkflowTests(TestCase):
             )
 
     def test_system_approval_rejects_update_without_status(self):
-        from django.core.exceptions import ValidationError
 
         order = Order.objects.create(
             user=self.creator,
@@ -3593,7 +3561,6 @@ class InventoryConcurrentApprovalTests(TransactionTestCase):
 
     @skipUnlessDBFeature("has_select_for_update")
     def test_concurrent_outbound_approvals_cannot_oversell_same_sku(self):
-        from django.core.exceptions import ValidationError
 
         barrier = Barrier(2)
 
