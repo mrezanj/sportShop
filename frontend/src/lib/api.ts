@@ -526,6 +526,8 @@ export interface OrderDetail {
   order_number: string;
   status: string;
   status_display: string;
+  payment_status: string;
+  payment_status_display: string;
   first_name: string;
   last_name: string;
   mobile: string;
