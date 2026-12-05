@@ -197,7 +197,7 @@ export default function StaffManagementPage() {
               <h3 className="font-bold text-sky-950">حسابدار</h3>
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول کنترل مالی، بررسی صحت اسناد نیازمند بررسی تخصصی و تطبیق مبالغ و سوابق؛ همچنین ناظر مالی فروش‌های آنلاین.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> بررسی اسناد ورود، خرید و سایر اسناد نیازمند بررسی حسابداری؛ تطبیق مالی اسناد فروش آنلاین و مشاهده گزارش‌های انبار. سند خروج فروش آنلاین برای حسابدار قابل مشاهده و تطبیق است، اما برای تأیید مدیریتی آن نیازی به تأیید حسابدار نیست.</p>
-              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> بررسی اسناد انبار و مشاهده گزارش‌های انبار.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> بررسی اسناد نیازمند بررسی حسابداری، مشاهده و تطبیق مالی اسناد فروش آنلاین و مشاهده گزارش‌های انبار.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> به‌تنهایی تأیید مدیریتی نهایی یا ثبت عملیات فیزیکی انبار را انجام نمی‌دهد.</p>
             </article>
 
