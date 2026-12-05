@@ -20,8 +20,13 @@ def issue_invoice(order, payment):
     if existing:
         return existing
 
-    if order.status != "paid" or payment.status != "success":
-        raise ValueError("An invoice can only be issued for a paid order.")
+    # Order status is operational: a successfully paid order immediately
+    # moves to warehouse preparation ("processing"), not a separate "paid"
+    # state. Accept the paid operational states while requiring a successful
+    # payment record as the financial source of truth.
+    eligible_order_statuses = {"paid", "processing", "shipped", "delivered"}
+    if order.status not in eligible_order_statuses or payment.status != "success":
+        raise ValueError("An invoice can only be issued after a successful payment.")
 
     pricing = order.pricing_snapshot or {}
     sku_by_variant = {
