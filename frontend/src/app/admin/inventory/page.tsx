@@ -32,7 +32,7 @@ const STATUS_LABELS: Record<string, string> = {
   pending_review: 'در انتظار بررسی حسابدار',
   pending_approval: 'در انتظار تأیید مدیریتی',
   approved: 'تأییدشده',
-  rejected: 'ردشده',
+  rejected: 'ردشده؛ نیازمند اصلاح و ارسال مجدد',
   cancelled: 'لغوشده',
 };
 const TYPE_DESCRIPTIONS: Record<string, string> = {
@@ -443,10 +443,10 @@ export default function InventoryDashboardPage() {
   };
 
   const canManageThreshold = summary?.can_manage_threshold ?? false;
-  const canEditDraft = !!selected && selected.status === 'draft' &&
+  const canEditDraft = !!selected && ['draft', 'rejected'].includes(selected.status) &&
     selected.created_by_id === user?.id && !!summary?.can_create_document;
   const canSubmitSystemSale = !!selected &&
-    selected.status === 'draft' &&
+    ['draft', 'rejected'].includes(selected.status) &&
     selected.created_by_type === 'system' &&
     selected.source_order_id !== null &&
     selected.document_type === 'outbound' &&
@@ -584,7 +584,7 @@ export default function InventoryDashboardPage() {
             <p className="text-sm text-gray-600">ثبت‌کننده: {selected.created_by_display ?? selected.created_by_username ?? 'سیستم'}{selected.created_by_role ? ` — ${selected.created_by_role}` : ''}</p>
             <p className="text-sm text-gray-600">تعداد ردیف: {number(selected.items.length)}</p>
           </div>
-          {canEditDraft && <section className="mt-6 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-100/90 to-blue-50 p-4"><h3 className="font-bold text-pink-950">افزودن کالا به پیش‌نویس</h3><p className="mt-1 text-xs text-gray-500">شماره بچ و تاریخ انقضا اختیاری هستند؛ در صورت نداشتن شماره بچ، موجودی با عنوان «بدون بچ» ثبت می‌شود. خروج کالا با تخصیص خودکار FEFO انجام می‌شود.</p>
+          {canEditDraft && <section className="mt-6 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-100/90 to-blue-50 p-4"><h3 className="font-bold text-pink-950">افزودن یا اصلاح ردیف‌های سند</h3><p className="mt-1 text-xs text-gray-500">شماره بچ و تاریخ انقضا اختیاری هستند؛ در صورت نداشتن شماره بچ، موجودی با عنوان «بدون بچ» ثبت می‌شود. خروج کالا با تخصیص خودکار FEFO انجام می‌شود.</p>
 
             <form onSubmit={addItem} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="جست‌وجو و انتخاب SKU / محصول *"><input required list="inventory-document-products" autoComplete="off" placeholder="نام محصول یا SKU را تایپ کنید..." value={itemProductQuery} onChange={e=>{const value=e.target.value;setItemProductQuery(value);const match=documentProducts.find(row=>`${row.sku} — ${row.product_name}`.toLocaleLowerCase('fa').trim()===value.toLocaleLowerCase('fa').trim());setItemForm(p=>({...p,variant:match?String(match.variant_id):''}));}} className={inputClass}/><datalist id="inventory-document-products">{documentProducts.map(row=><option key={row.variant_id} value={`${row.sku} — ${row.product_name}`}/>)}</datalist><span className="mt-1 block text-[11px] text-gray-500">با تایپ بخشی از نام محصول یا SKU، گزینه موردنظر را سریع پیدا کنید.</span></Field>
