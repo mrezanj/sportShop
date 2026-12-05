@@ -1245,6 +1245,7 @@ class InventoryDocumentWorkflowTests(TestCase):
             submit_inventory_document,
             review_inventory_document,
             approve_inventory_document,
+            reject_inventory_document,
         )
         submit_inventory_document(
             user=self.creator,
@@ -1253,6 +1254,22 @@ class InventoryDocumentWorkflowTests(TestCase):
         sale_document.refresh_from_db()
         self.assertEqual(sale_document.status, "pending_review")
         self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        reject_inventory_document(
+            user=self.reviewer,
+            document_id=sale_document.pk,
+            note="درخواست اصلاح و بررسی مجدد",
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "rejected")
+        self.assertFalse(InventoryMovement.objects.filter(document=sale_document).exists())
+
+        submit_inventory_document(
+            user=self.creator,
+            document_id=sale_document.pk,
+        )
+        sale_document.refresh_from_db()
+        self.assertEqual(sale_document.status, "pending_review")
 
         review_inventory_document(
             user=self.reviewer,
