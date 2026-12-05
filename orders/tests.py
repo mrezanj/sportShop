@@ -153,6 +153,9 @@ class StaffOrderHandoffAPITests(APITestCase):
         self.assertEqual(response.data["count"], 1)
         self.assertEqual(response.data["results"][0]["order_number"], self.order.order_number)
 
+        self.assertIn("inventory_document_status", response.data["results"][0])
+        self.assertIsNone(response.data["results"][0]["inventory_document_status"])
+
         response = self.client.post(
             f"/api/orders/{self.order.order_number}/handoff/",
             {"carrier_name": "پست پیشتاز", "tracking_code": "TRACK-001"},
