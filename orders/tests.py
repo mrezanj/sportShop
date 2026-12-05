@@ -53,6 +53,43 @@ from inventory.models import (
 
 
 class OrderDateSerializationTests(TestCase):
+    def test_payment_status_is_serialized_separately_from_order_status(self):
+        user = User.objects.create_user(
+            username="order-payment-status-user",
+            password="test-password",
+        )
+        order = Order.objects.create(
+            user=user,
+            first_name="Test",
+            last_name="Customer",
+            mobile="09123456789",
+            province="tehran",
+            city="Tehran",
+            address="Test address",
+            subtotal=Decimal("100000"),
+            vat_amount=Decimal("10000"),
+            total_amount=Decimal("110000"),
+            status="processing",
+        )
+
+        unpaid_data = OrderSerializer(order).data
+        self.assertEqual(unpaid_data["status"], "processing")
+        self.assertEqual(unpaid_data["payment_status"], "unpaid")
+        self.assertEqual(unpaid_data["payment_status_display"], "پرداخت‌نشده")
+
+        Payment.objects.create(
+            order=order,
+            gateway="mock",
+            amount=110000,
+            status="success",
+            ref_id="ORDER-STATUS-REF-001",
+            paid_at=timezone.now(),
+        )
+        paid_data = OrderSerializer(order).data
+        self.assertEqual(paid_data["status"], "processing")
+        self.assertEqual(paid_data["payment_status"], "success")
+        self.assertEqual(paid_data["payment_status_display"], "پرداخت‌شده")
+
     def test_created_at_is_serialized_as_gregorian_iso_timestamp(self):
         user = User.objects.create_user(
             username="order-date-user",
