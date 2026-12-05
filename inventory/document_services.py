@@ -4,7 +4,7 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 
 from catalog.models import ProductVariant
-from orders.models import StockReservation
+from orders.models import Order, StockReservation
 
 from .models import (
     InventoryBatch,
@@ -589,9 +589,13 @@ def _approve_outbound_item(item, user, now):
         ReservationAllocation.objects.filter(
             batch__variant_id=item.variant_id,
             reservation__status="active",
-            reservation__expires_at__gt=now,
-            reservation__order__status="pending",
-            reservation__order__reservation_expires_at__gt=now,
+        ).filter(
+            Q(
+                reservation__order__status="pending",
+                reservation__expires_at__gt=now,
+                reservation__order__reservation_expires_at__gt=now,
+            )
+            | Q(reservation__order__status__in=["processing", "paid"]),
         ).aggregate(total=Sum("quantity"),)["total"]
         or 0
     )
@@ -649,11 +653,13 @@ def _approve_outbound_item(item, user, now):
 
 
 def _approve_order_sale_document(document, items, user, now):
-    order = document.source_order
+    order = Order.objects.select_for_update().get(pk=document.source_order_id)
     if order.status != "processing":
         raise ValidationError(
             "The linked order must be paid and awaiting warehouse preparation."
         )
+    if not order.payments.filter(status="success").exists():
+        raise ValidationError("The linked order does not have a successful payment.")
 
     reservations = list(
         StockReservation.objects.select_for_update()
