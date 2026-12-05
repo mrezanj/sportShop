@@ -448,7 +448,6 @@ class InventoryServiceTests(TestCase):
         )
 
     def test_record_order_sale_rejects_insufficient_physical_stock(self):
-        from django.core.exceptions import ValidationError
 
         self.create_movement(self.batch, 2)
 
