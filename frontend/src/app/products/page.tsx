@@ -154,15 +154,15 @@ export default async function ProductsPage({
                             <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold text-white ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                               {product.min_discount_kind === 'percent'
                                 ? product.min_discount_percent.toLocaleString('fa-IR') + '٪ تخفیف'
-                                : product.min_discount_amount.toLocaleString('fa-IR') + ' تومان تخفیف'}
+                                : formatMoney(product.min_discount_amount) + ' تومان تخفیف'}
                             </span>
                             <span className="text-[11px] text-gray-500 line-through">
-                              {product.min_original_price?.toLocaleString('fa-IR')} تومان
+                              {formatMoney(product.min_original_price)} تومان
                             </span>
                           </div>
                         )}
                         <p className="price-display text-base">
-                          {product.min_price.toLocaleString('fa-IR')}
+                          {formatMoney(product.min_price)}
                           <span className="text-xs font-semibold text-gray-600 mr-1">تومان</span>
                         </p>
                       </>
