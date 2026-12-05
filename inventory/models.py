@@ -349,7 +349,7 @@ class InventoryDocumentItemQuerySet(models.QuerySet):
 
     def delete(self):
         if self.exclude(document__status__in=["draft", "rejected"]).exists():
-            raise ValidationError("Items of non-draft documents cannot be deleted.")
+            raise ValidationError("Items of submitted documents cannot be deleted.")
 
         return super().delete()
 
@@ -444,7 +444,7 @@ class InventoryDocumentItem(models.Model):
 
     def save(self, *args, **kwargs):
         if self.document.status not in {"draft", "rejected"}:
-            raise ValidationError("Items of non-draft documents cannot be modified.")
+            raise ValidationError("Items of submitted documents cannot be modified.")
 
         if self.pk:
             original = type(self).objects.filter(pk=self.pk).first()
