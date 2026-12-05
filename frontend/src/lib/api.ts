@@ -534,7 +534,7 @@ export interface OrderDetail {
     new_status_display: string;
     actor_display: string;
     actor_role: string;
-    note: string;
+    message: string;
     created_at: string;
   }[];
   payment_status: string;
