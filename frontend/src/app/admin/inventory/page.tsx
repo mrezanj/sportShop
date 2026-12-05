@@ -203,8 +203,6 @@ export default function InventoryDashboardPage() {
   const [type, setType] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [itemError, setItemError] = useState('');
   const [selected, setSelected] = useState<InventoryDocumentDetail | null>(null);
   const [history, setHistory] = useState<InventoryDocumentLog[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -219,6 +217,7 @@ export default function InventoryDashboardPage() {
     variant: '', quantity: '1', direction: 'inbound', new_batch_number: '',
     new_batch_expiration_date: '', unit_cost: '', reason: '',
   });
+  const [itemProductQuery, setItemProductQuery] = useState('');
   const [workflowNote, setWorkflowNote] = useState('');
   const [expirationDateInput, setExpirationDateInput] = useState('');
 
@@ -252,7 +251,7 @@ export default function InventoryDashboardPage() {
       setDocuments(docsData.results);
       setDocCount(docsData.count);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'خطا در دریافت اطلاعات داشبورد.');
+      showToast(err instanceof Error ? err.message : 'خطا در دریافت اطلاعات داشبورد.', 'error');
     } finally {
       setLoading(false);
     }
@@ -280,9 +279,10 @@ export default function InventoryDashboardPage() {
         direction: ['outbound', 'waste'].includes(detail.document_type) ? 'outbound' : 'inbound',
         new_batch_number: '', new_batch_expiration_date: '', unit_cost: '', reason: '',
       });
+      setItemProductQuery('');
       setExpirationDateInput('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'خطا در دریافت جزئیات سند.');
+      showToast(err instanceof Error ? err.message : 'خطا در دریافت جزئیات سند.', 'error');
     } finally {
       setDetailLoading(false);
     }
@@ -355,20 +355,20 @@ export default function InventoryDashboardPage() {
   const addItem = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!token || !selected) return;
-    setItemError('');
+
     const quantity = Number(itemForm.quantity);
     const variant = Number(itemForm.variant);
     if (!Number.isInteger(quantity) || quantity <= 0 || !variant) {
-      setItemError('SKU و تعداد معتبر را انتخاب کنید.');
+      showToast('SKU و تعداد معتبر را انتخاب کنید.', 'error');
       return;
     }
     const inbound = itemForm.direction === 'inbound';
     if (isPurchase && (!itemForm.unit_cost.trim() || !Number.isFinite(Number(itemForm.unit_cost)) || Number(itemForm.unit_cost) <= 0)) {
-      setItemError('برای هر ردیف سند خرید، بهای واحد معتبر و بزرگ‌تر از صفر الزامی است.');
+      showToast('برای هر ردیف سند خرید، بهای واحد معتبر و بزرگ‌تر از صفر الزامی است.', 'error');
       return;
     }
     if (inbound && expirationDateInput.trim() && !itemForm.new_batch_expiration_date) {
-      setItemError('تاریخ انقضا معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید و روز ماه را بررسی کنید.');
+      showToast('تاریخ انقضا معتبر نیست. لطفاً تاریخ شمسی را به‌صورت سال/ماه/روز وارد کنید و روز ماه را بررسی کنید.', 'error');
       return;
     }
     setSaving(true);
@@ -390,12 +390,13 @@ export default function InventoryDashboardPage() {
         ...prev, variant: '', quantity: '1', new_batch_number: '',
         new_batch_expiration_date: '', unit_cost: '', reason: '',
       }));
+      setItemProductQuery('');
       setExpirationDateInput('');
       setItemError('');
       await refreshSelected();
       showToast('ردیف به پیش‌نویس اضافه شد.');
     } catch (err) {
-      setItemError(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'ثبت ردیف انجام نشد.', 'error');
     } finally {
       setSaving(false);
     }
@@ -494,7 +495,7 @@ export default function InventoryDashboardPage() {
             <button onClick={() => void loadDashboard()} disabled={loading} aria-label="به‌روزرسانی اطلاعات داشبورد انبار" className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-sky-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-sky-400 hover:bg-sky-700 hover:shadow-md active:translate-y-0 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60"><span aria-hidden="true" className={`text-lg leading-none ${loading ? 'animate-spin' : ''}`}>↻</span>{loading ? 'در حال به‌روزرسانی...' : 'به‌روزرسانی اطلاعات'}</button>
           </div>
         </header>
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
+
 
         {summary && (summary.can_view_reports ? (
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -580,9 +581,9 @@ export default function InventoryDashboardPage() {
             <p className="text-sm text-gray-600">تعداد ردیف: {number(selected.items.length)}</p>
           </div>
           {canEditDraft && <section className="mt-6 rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-100/90 to-blue-50 p-4"><h3 className="font-bold text-pink-950">افزودن کالا به پیش‌نویس</h3><p className="mt-1 text-xs text-gray-500">شماره بچ و تاریخ انقضا اختیاری هستند؛ در صورت نداشتن شماره بچ، موجودی با عنوان «بدون بچ» ثبت می‌شود. خروج کالا با تخصیص خودکار FEFO انجام می‌شود.</p>
-            {itemError && <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800">{itemError}</div>}
+
             <form onSubmit={addItem} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="SKU / محصول *"><select required value={itemForm.variant} onChange={e=>setItemForm(p=>({...p,variant:e.target.value}))} className={inputClass}><option value="">انتخاب کالا</option>{documentProducts.map(row=><option key={row.variant_id} value={row.variant_id}>{row.sku} — {row.product_name}</option>)}</select></Field>
+              <Field label="جست‌وجو و انتخاب SKU / محصول *"><input required list="inventory-document-products" autoComplete="off" placeholder="نام محصول یا SKU را تایپ کنید..." value={itemProductQuery} onChange={e=>{const value=e.target.value;setItemProductQuery(value);const match=documentProducts.find(row=>`${row.sku} — ${row.product_name}`.toLocaleLowerCase('fa').trim()===value.toLocaleLowerCase('fa').trim());setItemForm(p=>({...p,variant:match?String(match.variant_id):''}));}} className={inputClass}/><datalist id="inventory-document-products">{documentProducts.map(row=><option key={row.variant_id} value={`${row.sku} — ${row.product_name}`}/>)}</datalist><span className="mt-1 block text-[11px] text-gray-500">با تایپ بخشی از نام محصول یا SKU، گزینه موردنظر را سریع پیدا کنید.</span></Field>
               <Field label="تعداد *"><input required type="number" min="1" step="1" value={itemForm.quantity} onChange={e=>setItemForm(p=>({...p,quantity:e.target.value}))} className={inputClass} /></Field>
               <Field label="جهت عملیات">{fixedDirection ? <input readOnly value={itemDirection==='inbound'?'ورودی':'خروجی'} className={inputClass+' bg-gray-50'} /> : <select value={itemForm.direction} onChange={e=>setItemForm(p=>({...p,direction:e.target.value}))} className={inputClass}><option value="inbound">ورودی</option><option value="outbound">خروجی</option></select>}</Field>
               {itemForm.direction==='inbound' && <><Field label="شماره بچ جدید (اختیاری)"><input value={itemForm.new_batch_number} onChange={e=>setItemForm(p=>({...p,new_batch_number:e.target.value}))} className={inputClass} /></Field><Field label="تاریخ انقضا (شمسی)"><input type="text" inputMode="numeric" dir="ltr" placeholder="۱۴۰۵/۰۹/۰۶" value={expirationDateInput} onChange={e=>{const value=e.target.value;setExpirationDateInput(value);setItemForm(p=>({...p,new_batch_expiration_date:jalaliDateToIso(value) ?? ''}));}} className={inputClass} /><span className="mt-1 block text-[11px] text-gray-500">قالب شمسی: سال/ماه/روز</span></Field><Field label={`بهای واحد (تومان)${isPurchase ? ' *' : ''}`}><input type="number" min={isPurchase ? '1' : '0'} step="1" required={!!isPurchase} value={itemForm.unit_cost} onChange={e=>setItemForm(p=>({...p,unit_cost:e.target.value}))} className={inputClass} /></Field></>}
