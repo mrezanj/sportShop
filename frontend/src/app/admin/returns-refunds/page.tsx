@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { formatPersianDateTime } from '@/lib/dates';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -62,13 +63,14 @@ async function api<T>(token: string, path: string, method = 'GET', payload?: unk
 
 export default function ReturnsRefundsAdminPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [tab, setTab] = useState<Tab>('returns');
   const [returns, setReturns] = useState<ReturnRequest[]>([]);
   const [refunds, setRefunds] = useState<Refund[]>([]);
   const [discrepancies, setDiscrepancies] = useState<Discrepancy[]>([]);
-  const [errors, setErrors] = useState<Partial<Record<Tab, string>>>({});
+
   const [busy, setBusy] = useState<string | null>(null);
-  const [notice, setNotice] = useState('');
+
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [refundAmounts, setRefundAmounts] = useState<Record<number, string>>({});
   const [providerRefs, setProviderRefs] = useState<Record<number, string>>({});
@@ -88,7 +90,7 @@ export default function ReturnsRefundsAdminPage() {
     else nextErrors.refunds = results[1].reason instanceof Error ? results[1].reason.message : 'دریافت بازپرداخت‌ها ناموفق بود.';
     if (results[2].status === 'fulfilled') setDiscrepancies(results[2].value);
     else nextErrors.discrepancies = results[2].reason instanceof Error ? results[2].reason.message : 'دریافت مغایرت‌ها ناموفق بود.';
-    setErrors(nextErrors);
+    for (const message of Object.values(nextErrors)) showToast(message, 'error');
   }, [token]);
 
   useEffect(() => {
@@ -97,13 +99,13 @@ export default function ReturnsRefundsAdminPage() {
 
   const run = async (key: string, action: () => Promise<unknown>, message: string) => {
     setBusy(key);
-    setNotice('');
+    showToast('');
     try {
       await action();
-      setNotice(message);
+      showToast(message);
       await load();
     } catch (error) {
-      setErrors((current) => ({ ...current, [tab]: error instanceof Error ? error.message : 'عملیات انجام نشد.' }));
+      showToast(error instanceof Error ? error.message : 'عملیات انجام نشد.','error');
     } finally {
       setBusy(null);
     }
@@ -122,7 +124,7 @@ export default function ReturnsRefundsAdminPage() {
   const createRefund = (item: ReturnRequest) => {
     const amount = refundAmounts[item.id];
     if (!amount || !Number.isInteger(Number(amount)) || Number(amount) <= 0) {
-      setErrors((current) => ({ ...current, refunds: 'مبلغ بازپرداخت باید عدد صحیح مثبت و به تومان باشد.' }));
+      showToast('مبلغ بازپرداخت باید عدد صحیح مثبت و به تومان باشد.','error');
       setTab('refunds');
       return;
     }
@@ -136,7 +138,7 @@ export default function ReturnsRefundsAdminPage() {
     let evidence: Record<string, unknown> = {};
     if (rawEvidence.trim()) {
       try { evidence = JSON.parse(rawEvidence) as Record<string, unknown>; }
-      catch { setErrors((current) => ({ ...current, refunds: 'مستند ارائه‌دهنده باید JSON معتبر باشد.' })); return; }
+      catch { showToast('مستند ارائه‌دهنده باید JSON معتبر باشد.','error'); return; }
     }
     const note = notes[`refund-${item.id}`] || '';
     void run(`refund-${item.id}`, () => api(token!, `payments/refunds/${item.id}/transition/`, 'POST', {
@@ -147,7 +149,7 @@ export default function ReturnsRefundsAdminPage() {
   const resolveDiscrepancy = (item: Discrepancy) => {
     const resolution = notes[`case-${item.id}`] || '';
     if (!resolution.trim()) {
-      setErrors((current) => ({ ...current, discrepancies: 'شرح نتیجه رسیدگی الزامی است.' }));
+      showToast('شرح نتیجه رسیدگی الزامی است.','error');
       return;
     }
     void run(`case-${item.id}`, () => api(token!, `orders/discrepancies/${item.id}/resolve/`, 'POST', { resolution }), 'مغایرت رسیدگی و وضعیت قبلی سفارش بازیابی شد.');
@@ -188,12 +190,12 @@ export default function ReturnsRefundsAdminPage() {
           <Metric label="مغایرت باز" value={discrepancies.filter((row) => row.status === 'open').length} />
         </section>
 
-        {notice && <div role="status" className="rounded-xl border border-indigo-300 bg-indigo-200/80 p-3 text-sm text-indigo-950">{notice}</div>}
+        
         <div className="flex flex-wrap gap-2 rounded-xl border border-indigo-300 bg-violet-200/70 p-3">
           {tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`rounded-xl px-4 py-2.5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 ${activeTab === item.id ? 'bg-indigo-800 text-white shadow-sm' : 'border border-indigo-200 bg-violet-50 text-indigo-900'}`}>{item.label} <span className="mr-1 opacity-75">({number(item.count)})</span></button>)}
         </div>
 
-        {errors[activeTab] && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errors[activeTab]}</div>}
+        
 
         {activeTab === 'returns' && <section className="space-y-3">
           {returns.map((item) => <article key={item.id} className="rounded-2xl border border-indigo-300 bg-gradient-to-br from-indigo-100 via-violet-100 to-purple-100 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400 hover:from-indigo-200 hover:to-violet-200 hover:shadow-md">
