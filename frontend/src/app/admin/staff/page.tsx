@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const ROLES = ['مدیرعامل', 'رئیس هیئت‌مدیره', 'مدیر داخلی', 'حسابدار', 'ثبت‌کننده', 'مشاور', 'مشتری'] as const;
+const ROLES = ['مدیرعامل', 'رئیس هیئت‌مدیره', 'مدیر داخلی', 'حسابدار', 'انباردار', 'مشاور', 'مشتری'] as const;
 type Role = typeof ROLES[number];
 type StaffUser = {
   id: number; mobile: string | null; username: string; first_name: string; last_name: string;
@@ -174,7 +174,7 @@ export default function StaffManagementPage() {
           </div>
 
           <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-7 text-amber-950">
-            <strong>نکته درباره وضعیت فعلی سامانه:</strong> نقش «انباردار» در ساختار نهایی جایگزین نام فعلی «ثبت‌کننده» خواهد شد. تا زمان تکمیل تغییر نام و گردش‌های جدید، گزینه تخصیص در فهرست حساب‌ها همچنان با نام «ثبت‌کننده» نمایش داده می‌شود. همچنین گردش خروج فروش و بعضی دسترسی‌های مرتبط در حال تکمیل است؛ بنابراین این راهنما شرح ساختار هدف است، نه ادعای تکمیل همه قابلیت‌ها.
+            <strong>نکته درباره وضعیت فعلی سامانه:</strong> نقش «انباردار» جایگزین نام قدیمی «ثبت‌کننده» شده است. با اجرای فرمان تنظیم نقش‌ها، عضویت کارکنان دارای نقش قدیمی به نقش جدید منتقل می‌شود. گردش خروج فروش نیز پس از پرداخت از طریق سند انبار و تأییدهای لازم انجام خواهد شد.
           </div>
 
           <div className="grid gap-3 lg:grid-cols-2">
@@ -321,7 +321,7 @@ export default function StaffManagementPage() {
 
         <section className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4 shadow-sm sm:p-6">
           <h2 className="text-xl font-bold text-slate-900">سوابق تغییر نقش</h2>
-          <p className="mt-1 text-sm text-slate-600">۵۰ تغییر آخر به همراه ثبت‌کننده، نقش قبلی و نقش جدید</p>
+          <p className="mt-1 text-sm text-slate-600">۵۰ تغییر آخر به همراه اقدام‌کننده، نقش قبلی و نقش جدید</p>
           {history.length === 0 ? <p className="mt-4 rounded-xl bg-white p-5 text-sm text-slate-600">هنوز تغییری ثبت نشده است.</p> : (
             <div className="mt-4 space-y-2">
               {(showAllRoleHistory ? history : history.slice(0, 5)).map(item => (
