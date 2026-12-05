@@ -179,9 +179,7 @@ def staff_orders(request):
         "payments",
     ).order_by("-created_at", "-id")
 
-    status_filter = request.query_params.get("status", "processing").strip()
-    if status_filter:
-        queryset = queryset.filter(status=status_filter)
+    queryset = queryset.filter(status="processing")
 
     search = request.query_params.get("search", "").strip()
     if search:
