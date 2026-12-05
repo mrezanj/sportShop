@@ -181,7 +181,17 @@ export default function AdminOrdersPage() {
               ) : documentApproved ? (
                 <p className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm leading-6 text-sky-900">سند خروج تأیید شده است. ثبت تحویل فیزیکی به شرکت حمل‌ونقل فقط با نقش انباردار یا مدیران ارشد مجاز است.</p>
               ) : (
-                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">برای ثبت تحویل، ابتدا انباردار باید سند خروج را ثبت کند، حسابدار آن را بررسی کند و مدیر داخلی یا یکی از مدیران ارشد تأیید نهایی را انجام دهد.</p>
+                <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-amber-900">
+                  {order.inventory_document_status === 'rejected'
+                    ? 'سند خروج رد شده است؛ انباردار باید علت ثبت‌شده در تاریخچه سند را بررسی کند و پس از اصلاح یا رفع مغایرت، آن را دوباره برای بررسی ارسال کند.'
+                    : order.inventory_document_status === 'pending_review'
+                      ? 'سند خروج ارسال شده و در انتظار بررسی حسابدار است.'
+                      : order.inventory_document_status === 'pending_approval'
+                        ? 'بررسی حسابدار انجام شده و سند در انتظار تأیید نهایی مدیریتی است.'
+                        : order.inventory_document_status === 'draft'
+                          ? 'سند آماده‌سازی خروج ایجاد شده است؛ انباردار باید آن را از داشبورد انبار برای بررسی حسابدار ارسال کند.'
+                          : 'سند خروج آماده‌سازی سفارش هنوز ایجاد نشده است؛ ابتدا وضعیت رزرو و سند سفارش باید بررسی شود.'}
+                </p>
               )}
             </article>
           );
