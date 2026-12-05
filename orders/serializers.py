@@ -173,6 +173,12 @@ class StaffOrderQueueSerializer(OrderSerializer):
     inventory_document_status = serializers.SerializerMethodField()
     inventory_document_status_display = serializers.SerializerMethodField()
 
+    class Meta(OrderSerializer.Meta):
+        fields = OrderSerializer.Meta.fields + [
+            "inventory_document_status",
+            "inventory_document_status_display",
+        ]
+
     def get_inventory_document_status(self, obj):
         document = getattr(obj, "inventory_sale_document", None)
         return document.status if document else None
