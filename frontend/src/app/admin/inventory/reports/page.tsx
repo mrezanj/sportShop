@@ -9,7 +9,7 @@ import {
   type InventoryMovementReportRow,
 } from '@/lib/api';
 
-const number = (value: number) => new Intl.NumberFormat('fa-IR').format(value);
+const number = formatNumber;
 const date = (value: string | null) => {
   if (!value) return '—';
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -250,7 +250,7 @@ export default function InventoryReportsPage() {
                   {(showAllMovements ? sortedMovements : sortedMovements.slice(0, 5)).map((row: InventoryMovementReportRow, index: number) => <tr key={row.id} className={movementRowClass(row.movement_type, index)}>
                     <td className="border-b-2 border-white/90 px-2 py-2 text-center align-middle whitespace-nowrap"><div className="font-semibold text-slate-800">{dateTimeParts(row.created_at).date}</div><div className="mt-1 text-xs tabular-nums text-slate-500">{dateTimeParts(row.created_at).time}</div></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.sku}<span className="block text-xs text-gray-500">{row.product_name}</span></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle font-mono">{row.batch_number}</td><td className="border-b-2 border-white/90 px-2 py-2 text-center align-middle"><span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${movementBadgeClass(row.movement_type)}`}>{row.movement_type_display}</span></td>
                     <td className={'border-b-2 border-slate-200 px-2 py-2 text-center align-middle font-bold tabular-nums ' + (row.quantity_delta > 0 ? 'text-green-700' : 'text-red-700')}>{row.quantity_delta > 0 ? '+' : ''}{number(row.quantity_delta)}</td>
-                    <td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_number}<span className="block text-xs text-gray-500">{row.document_type_display}</span></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_status_display}</td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle tabular-nums">{row.unit_cost === null ? '—' : number(Number(row.unit_cost))}</td>
+                    <td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_number}<span className="block text-xs text-gray-500">{row.document_type_display}</span></td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">{row.document_status_display}</td><td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle tabular-nums">{row.unit_cost === null ? '—' : formatMoney(row.unit_cost)}</td>
                     <td className="border-b-2 border-slate-200 px-2 py-2 text-center align-middle">
                       <div className="mx-auto max-w-xs space-y-3">
                         <PersonEntry label="ثبت‌کننده سند" name={row.document_created_by_display} role={row.document_created_by_role} />
