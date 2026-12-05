@@ -1090,13 +1090,14 @@ class StaffRoleSetupCommandTests(TestCase):
         )
         self.assertFalse(ceo.permissions.filter(codename__startswith="delete_").exists())
 
-    def test_registrar_accountant_and_internal_manager_permissions_are_separated(self):
+    def test_warehouse_accountant_and_internal_manager_permissions_are_separated(self):
         call_command("setup_staff_roles")
         warehouse = Group.objects.get(name="انباردار")
         accountant = Group.objects.get(name="حسابدار")
         internal = Group.objects.get(name="مدیر داخلی")
 
         self.assertTrue(warehouse.permissions.filter(codename="can_create_inventory_document").exists())
+        self.assertTrue(warehouse.permissions.filter(codename="can_handoff_orders").exists())
         self.assertFalse(warehouse.permissions.filter(codename="can_review_inventory_document").exists())
         self.assertFalse(warehouse.permissions.filter(codename="can_approve_inventory_document").exists())
 
