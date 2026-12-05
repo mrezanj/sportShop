@@ -109,6 +109,16 @@ class OrderSerializer(serializers.ModelSerializer):
     )
     payment_status = serializers.SerializerMethodField()
     payment_status_display = serializers.SerializerMethodField()
+    inventory_document_status = serializers.SerializerMethodField()
+    inventory_document_status_display = serializers.SerializerMethodField()
+
+    def get_inventory_document_status(self, obj):
+        document = getattr(obj, "inventory_sale_document", None)
+        return document.status if document else None
+
+    def get_inventory_document_status_display(self, obj):
+        document = getattr(obj, "inventory_sale_document", None)
+        return document.get_status_display() if document else "سند خروج ایجاد نشده"
 
     def _latest_payment_status(self, obj):
         payments = list(obj.payments.all())
@@ -141,6 +151,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "status_display",
             "payment_status",
             "payment_status_display",
+            "inventory_document_status",
+            "inventory_document_status_display",
             "first_name",
             "last_name",
             "mobile",
