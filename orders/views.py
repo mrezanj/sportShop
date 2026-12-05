@@ -1,5 +1,6 @@
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from rest_framework.decorators import api_view, permission_classes
@@ -162,6 +163,40 @@ def create_order(request):
         },
         status=201,
     )
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def staff_orders(request):
+    if not (
+        request.user.has_perm("orders.can_handoff_orders")
+        or request.user.has_perm("orders.can_manage_order_status")
+    ):
+        return Response({"detail": "شما مجوز مشاهده صف آماده‌سازی سفارش‌ها را ندارید."}, status=403)
+
+    queryset = Order.objects.select_related("inventory_sale_document").prefetch_related(
+        "items",
+        "payments",
+    ).order_by("-created_at", "-id")
+
+    status_filter = request.query_params.get("status", "processing").strip()
+    if status_filter:
+        queryset = queryset.filter(status=status_filter)
+
+    search = request.query_params.get("search", "").strip()
+    if search:
+        queryset = queryset.filter(
+            Q(order_number__icontains=search)
+            | Q(mobile__icontains=search)
+            | Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+        )
+
+    paginator = PageNumberPagination()
+    paginator.page_size = 25
+    page = paginator.paginate_queryset(queryset, request)
+    serializer = OrderSerializer(page, many=True)
+    return paginator.get_paginated_response(serializer.data)
 
 
 @api_view(["GET"])
