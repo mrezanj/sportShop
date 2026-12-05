@@ -162,12 +162,33 @@ class StaffOrderHandoffAPITests(APITestCase):
         self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
 
     def test_warehouse_can_handoff_only_after_approved_sale_document(self):
-        InventoryDocument.objects.create(
+        sale_document = InventoryDocument.objects.create(
             document_number="HANDOFF-SALE-DOC-001",
             document_type="outbound",
-            status="approved",
             source_order=self.order,
             created_by=self.warehouse_user,
+        )
+        now = timezone.now()
+        sale_document.status = "pending_review"
+        sale_document.save(
+            update_fields=["status", "updated_at"],
+            _allow_transition=True,
+        )
+        reviewer = User.objects.create_user(username="handoff-reviewer")
+        sale_document.status = "pending_approval"
+        sale_document.reviewed_by = reviewer
+        sale_document.reviewed_at = now
+        sale_document.save(
+            update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"],
+            _allow_transition=True,
+        )
+        approver = User.objects.create_user(username="handoff-approver")
+        sale_document.status = "approved"
+        sale_document.approved_by = approver
+        sale_document.approved_at = now
+        sale_document.save(
+            update_fields=["status", "approved_by", "approved_at", "updated_at"],
+            _allow_transition=True,
         )
 
         response = self.client.post(
