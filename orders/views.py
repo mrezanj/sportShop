@@ -203,7 +203,7 @@ def staff_orders(request):
 @permission_classes([IsAuthenticated])
 def order_detail(request, order_number):
     try:
-        order = Order.objects.prefetch_related("items", "payments").get(
+        order = Order.objects.select_related("inventory_sale_document").prefetch_related("items", "payments").get(
             order_number=order_number,
             user=request.user,
         )
@@ -221,6 +221,7 @@ def order_detail(request, order_number):
 def my_orders(request):
     qs = (
         Order.objects.filter(user=request.user)
+        .select_related("inventory_sale_document")
         .prefetch_related("items", "payments")
     )
 
