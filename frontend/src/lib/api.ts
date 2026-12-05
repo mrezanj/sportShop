@@ -528,8 +528,6 @@ export interface OrderDetail {
   status_display: string;
   payment_status: string;
   payment_status_display: string;
-  inventory_document_status: string | null;
-  inventory_document_status_display: string;
   first_name: string;
   last_name: string;
   mobile: string;
