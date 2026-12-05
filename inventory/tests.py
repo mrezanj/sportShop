@@ -1245,11 +1245,17 @@ class InventoryDocumentWorkflowTests(TestCase):
             if row["id"] == sale_document.pk
         )
         self.assertEqual(listed["status"], "pending_approval")
-        with self.assertRaises(ValidationError):
-            review_inventory_document(
-                user=self.reviewer,
-                document_id=sale_document.pk,
-            )
+        detail_response = self.client.get(
+            f"/api/inventory/documents/{sale_document.pk}/"
+        )
+        self.assertEqual(detail_response.status_code, 200)
+        self.assertEqual(detail_response.data["status"], "pending_approval")
+        review_response = self.client.post(
+            f"/api/inventory/documents/{sale_document.pk}/review/",
+            {},
+            format="json",
+        )
+        self.assertEqual(review_response.status_code, 400)
 
         # A managerial approver may return the document for correction.
         reject_inventory_document(
