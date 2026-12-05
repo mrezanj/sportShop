@@ -43,7 +43,6 @@ export default function PricingAdminPage() {
   const [loading, setLoading] = useState(false);
   const [manualBusy, setManualBusy] = useState(false);
   const [importBusy, setImportBusy] = useState(false);
-  const [error, setError] = useState('');
   const [result, setResult] = useState<ProductPriceUpdateResult | null>(null);
 
   const loadHistory = useCallback(async () => {
@@ -52,7 +51,7 @@ export default function PricingAdminPage() {
     try {
       setHistory(await fetchProductPriceHistory(token, historySku));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'دریافت سوابق قیمت انجام نشد.');
+      showToast(err instanceof Error ? err.message : 'دریافت سوابق قیمت انجام نشد.','error');
     } finally {
       setLoading(false);
     }
@@ -70,17 +69,17 @@ export default function PricingAdminPage() {
       const sku = row.sku.trim();
       const value = Number(normalizeDigits(row.value));
       if (!sku || !Number.isFinite(value) || value <= 0) {
-        setError(`اطلاعات ردیف ${index + 1} کامل یا معتبر نیست؛ SKU و مقدار را بررسی کنید.`);
+        showToast(`اطلاعات ردیف ${index + 1} کامل یا معتبر نیست؛ SKU و مقدار را بررسی کنید.`,'error');
         return;
       }
       items.push({ sku, value });
     }
     if (!items.length) {
-      setError('حداقل یک SKU و مقدار قیمت وارد کنید.');
+      showToast('حداقل یک SKU و مقدار قیمت وارد کنید.','error');
       return;
     }
     setManualBusy(true);
-    setError('');
+    
     setResult(null);
     try {
       const response = await bulkUpdateProductPrices(token, { mode: manualMode, items, note });
@@ -97,11 +96,11 @@ export default function PricingAdminPage() {
 
   const submitImport = async () => {
     if (!token || !file || importBusy) {
-      if (!file) setError('فایل CSV یا XLSX را انتخاب کنید.');
+      if (!file) showToast('فایل CSV یا XLSX را انتخاب کنید.','error');
       return;
     }
     setImportBusy(true);
-    setError('');
+    
     setResult(null);
     try {
       const response = await importProductPrices(token, file, importMode);
@@ -138,7 +137,6 @@ export default function PricingAdminPage() {
           <a href="/admin/products" className="rounded-xl border border-rose-200 bg-gradient-to-l from-rose-100 via-pink-50 to-violet-100 px-4 py-2.5 text-sm font-bold text-pink-950 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-200 hover:to-violet-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
         </header>
 
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
 
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="flex h-full flex-col space-y-4 rounded-2xl border border-zinc-400 bg-gradient-to-br from-zinc-300 via-stone-300 to-slate-300 p-5 shadow-sm">
