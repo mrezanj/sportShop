@@ -98,7 +98,7 @@ export default function AdminOrdersPage() {
     }
   }
 
-  if (authLoading || loading && !orders.length) {
+  if (authLoading || (token && loading && !orders.length)) {
     return <main className="container mx-auto px-4 py-16 text-center text-slate-600">در حال دریافت صف سفارش‌ها...</main>;
   }
 
