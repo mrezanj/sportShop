@@ -22,6 +22,7 @@ from .serializers import (
     ShippingMethodSerializer,
     CreateOrderSerializer,
     OrderSerializer,
+    StaffOrderQueueSerializer,
 )
 from .services import (
     cancel_locked_order,
@@ -193,7 +194,7 @@ def staff_orders(request):
     paginator = PageNumberPagination()
     paginator.page_size = 25
     page = paginator.paginate_queryset(queryset, request)
-    serializer = OrderSerializer(page, many=True)
+    serializer = StaffOrderQueueSerializer(page, many=True)
     return paginator.get_paginated_response(serializer.data)
 
 
