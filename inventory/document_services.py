@@ -718,6 +718,41 @@ def _approve_order_sale_document(document, items, user, now):
         raise ValidationError("A reserved inventory batch no longer exists.")
 
     today = timezone.localdate(now)
+    for variant_id, order_quantity in reservation_totals.items():
+        physical_sellable = (
+            InventoryMovement.objects.filter(
+                batch__variant_id=variant_id,
+                batch__status="available",
+            )
+            .filter(
+                Q(batch__expiration_date__isnull=True)
+                | Q(batch__expiration_date__gte=today)
+            )
+            .aggregate(total=Sum("quantity_delta"))["total"]
+            or 0
+        )
+        other_active_reservations = (
+            StockReservation.objects.filter(
+                variant_id=variant_id,
+                status="active",
+            )
+            .exclude(order=order)
+            .filter(
+                Q(
+                    order__status="pending",
+                    expires_at__gt=now,
+                    order__reservation_expires_at__gt=now,
+                )
+                | Q(order__status__in=["processing", "paid"])
+            )
+            .aggregate(total=Sum("quantity"))["total"]
+            or 0
+        )
+        if physical_sellable < order_quantity + other_active_reservations:
+            raise ValidationError(
+                "Physical stock is insufficient for all active order reservations."
+            )
+
     for batch_id, reserved_quantity in reserved_by_batch.items():
         batch = batches[batch_id]
         if batch.status != "available" or (
