@@ -2165,7 +2165,7 @@ class PaymentTransactionBoundaryTests(TransactionTestCase):
 
         self.assertEqual(payment.status, "success")
         self.assertEqual(payment.ref_id, "VERIFY-CONCURRENCY-REF")
-        self.assertEqual(order.status, "paid")
+        self.assertEqual(order.status, "processing")
 
     def test_recover_rejects_concurrent_request_while_first_is_inquiring(self):
         user = User.objects.create_user(
