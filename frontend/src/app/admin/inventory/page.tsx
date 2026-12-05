@@ -470,7 +470,7 @@ export default function InventoryDashboardPage() {
     key === 'reserved' ? row.reserved : key === 'available' ? row.available : row.minimum_quantity
   );
 
-  if (authLoading || loading && !summary && !error) {
+  if (authLoading || (loading && !summary)) {
     return <div className="min-h-[60vh] grid place-items-center text-pink-900">در حال بارگذاری داشبورد انبار...</div>;
   }
   if (!user || !token) {
