@@ -38,6 +38,20 @@ def transition_order_status(
 
     old_status = order.status
 
+    if new_status == "shipped":
+        sale_document = getattr(order, "inventory_sale_document", None)
+        if (
+            not order.payments.filter(status="success").exists()
+            or sale_document is None
+            or sale_document.status != "approved"
+            or not order.carrier_name.strip()
+            or not order.tracking_code.strip()
+            or order.handed_to_carrier_at is None
+        ):
+            raise InvalidOrderStatusTransition(
+                "برای ارسال سفارش، پرداخت موفق، سند خروج تأییدشده، نام شرکت حمل‌ونقل و کد رهگیری الزامی است."
+            )
+
     if old_status == new_status:
         return False
 
