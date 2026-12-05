@@ -90,6 +90,8 @@ class OrderDateSerializationTests(TestCase):
         self.assertEqual(paid_data["payment_status"], "success")
         self.assertEqual(paid_data["payment_status_display"], "پرداخت‌شده")
 
+        self.assertNotIn("inventory_document_status", paid_data)
+
     def test_created_at_is_serialized_as_gregorian_iso_timestamp(self):
         user = User.objects.create_user(
             username="order-date-user",
