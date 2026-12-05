@@ -33,7 +33,7 @@ export default function AdminOrdersPage() {
   const [submitting, setSubmitting] = useState<number | null>(null);
   const [error, setError] = useState('');
 
-  const loadOrders = useCallback(async (nextPage = page) => {
+  const loadOrders = useCallback(async (nextPage = 1) => {
     if (!token) return;
     setLoading(true);
     setError('');
@@ -60,7 +60,7 @@ export default function AdminOrdersPage() {
     } finally {
       setLoading(false);
     }
-  }, [token, page]);
+  }, [token]);
 
   useEffect(() => {
     if (token) void loadOrders(1);
