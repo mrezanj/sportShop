@@ -3048,6 +3048,40 @@ class InventoryDocumentAPITests(TestCase):
 
         self.assertEqual(response.status_code, 403)
 
+    def test_warehouse_can_see_system_generated_sale_document_for_processing_order(self):
+        order = Order.objects.create(
+            user=self.creator,
+            first_name="Online",
+            last_name="Customer",
+            mobile="09120000000",
+            province="tehran",
+            city="Tehran",
+            address="Online order address",
+            subtotal=100000,
+            vat_amount=10000,
+            total_amount=110000,
+            status="processing",
+        )
+        document = InventoryDocument.objects.create(
+            document_number="API-SYSTEM-SALE-001",
+            document_type="outbound",
+            source_order=order,
+            created_by_type="system",
+            created_by=None,
+        )
+
+        self.client.force_authenticate(user=self.creator)
+        response = self.client.get("/api/inventory/documents/")
+        self.assertEqual(response.status_code, 200)
+        listed = next(row for row in response.data["results"] if row["id"] == document.id)
+        self.assertEqual(listed["created_by_type"], "system")
+        self.assertEqual(listed["source_order_id"], order.id)
+
+        response = self.client.get(f"/api/inventory/documents/{document.id}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["created_by_type"], "system")
+        self.assertEqual(response.data["source_order_id"], order.id)
+
     def test_complete_unbatched_inbound_document_workflow(self):
         self.client.force_authenticate(user=self.creator)
 
