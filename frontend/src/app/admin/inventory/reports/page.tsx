@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { formatNumber, formatMoney } from '@/lib/format';
 import {
   fetchInventoryBatchReport,
   fetchInventoryMovementReport,
