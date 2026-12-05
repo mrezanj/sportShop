@@ -1270,6 +1270,11 @@ class InventoryDocumentWorkflowTests(TestCase):
         )
         sale_document.refresh_from_db()
         self.assertEqual(sale_document.status, "pending_review")
+        resubmission_log = InventoryDocumentLog.objects.filter(
+            document=sale_document,
+            action="submitted",
+        ).order_by("created_at", "id").last()
+        self.assertEqual(resubmission_log.from_status, "rejected")
 
         review_inventory_document(
             user=self.reviewer,
