@@ -5,11 +5,11 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { formatPersianDateTime } from '@/lib/dates';
+import { formatMoney } from '@/lib/format';
 import { fetchInvoice, type InvoiceRecord } from '@/lib/api';
 
 function money(value?: string) {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) ? amount.toLocaleString('fa-IR') : '—';
+  return formatMoney(value ?? 0);
 }
 
 function detail(label: string, value?: string) {
