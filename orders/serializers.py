@@ -107,6 +107,30 @@ class OrderSerializer(serializers.ModelSerializer):
         source="get_status_display",
         read_only=True,
     )
+    payment_status = serializers.SerializerMethodField()
+    payment_status_display = serializers.SerializerMethodField()
+
+    def _latest_payment_status(self, obj):
+        payments = list(obj.payments.all())
+        if not payments:
+            return "unpaid"
+        return payments[0].status
+
+    def get_payment_status(self, obj):
+        return self._latest_payment_status(obj)
+
+    def get_payment_status_display(self, obj):
+        labels = {
+            "unpaid": "پرداخت‌نشده",
+            "initiating": "در حال شروع پرداخت",
+            "verifying": "در حال تأیید پرداخت",
+            "unknown": "نیازمند بررسی وضعیت پرداخت",
+            "pending": "در انتظار پرداخت",
+            "success": "پرداخت‌شده",
+            "failed": "پرداخت ناموفق",
+            "cancelled": "پرداخت لغوشده",
+        }
+        return labels.get(self._latest_payment_status(obj), "نامشخص")
 
     class Meta:
         model = Order
@@ -115,6 +139,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "order_number",
             "status",
             "status_display",
+            "payment_status",
+            "payment_status_display",
             "first_name",
             "last_name",
             "mobile",
