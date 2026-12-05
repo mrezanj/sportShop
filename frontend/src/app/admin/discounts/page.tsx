@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 import { formatPersianDateTime, jalaliDateTimeToIso, toJalaliDateTimeInput } from '@/lib/dates';
 import {
   createDiscountCampaign,
@@ -101,31 +102,27 @@ function makePayload(form: CampaignForm): DiscountCampaignPayload {
 
 export default function DiscountsAdminPage() {
   const { token, user, loading: authLoading } = useAuth();
+  const { showToast } = useToast();
   const [campaigns, setCampaigns] = useState<DiscountCampaign[]>([]);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+
   const [targetOptions, setTargetOptions] = useState<DiscountTargetOption[]>([]);
   const [productSearch, setProductSearch] = useState('');
   const [optionsLoading, setOptionsLoading] = useState(false);
 
-  useEffect(() => {
-    if (!notice) return;
-    const timeoutId = window.setTimeout(() => setNotice(''), 3500);
-    return () => window.clearTimeout(timeoutId);
-  }, [notice]);
+  const showToastError = (message: string) => showToast(message, 'error');
 
   const load = useCallback(async () => {
     if (!token) return;
     setLoading(true);
     try {
       setCampaigns(await fetchDiscountCampaigns(token));
-      setError('');
+      showToastError('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'دریافت کمپین‌ها انجام نشد.');
+      showToastError(err instanceof Error ? err.message : 'دریافت کمپین‌ها انجام نشد.');
     } finally {
       setLoading(false);
     }
@@ -158,7 +155,7 @@ export default function DiscountsAdminPage() {
     ).then((options) => {
       if (!cancelled) setTargetOptions(options);
     }).catch((err) => {
-      if (!cancelled) setError(err instanceof Error ? err.message : 'دریافت فهرست اهداف تخفیف انجام نشد.');
+      if (!cancelled) showToastError(err instanceof Error ? err.message : 'دریافت فهرست اهداف تخفیف انجام نشد.');
     }).finally(() => {
       if (!cancelled) setOptionsLoading(false);
     });
@@ -181,31 +178,31 @@ export default function DiscountsAdminPage() {
     if (form.scope === 'product' && !form.product ||
         form.scope === 'category' && !form.category ||
         form.scope === 'brand' && !form.brand) {
-      setError('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
+      showToastError('برای دامنه انتخاب‌شده، یک مورد از فهرست را انتخاب کنید.');
       return;
     }
     const startsAt = jalaliDateTimeToIso(`${form.start_date} ${form.start_time}`);
     const endsAt = jalaliDateTimeToIso(`${form.end_date} ${form.end_time}`);
     if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) {
-      setError('زمان پایان باید بعد از زمان شروع باشد.');
+      showToastError('زمان پایان باید بعد از زمان شروع باشد.');
       return;
     }
     setBusy(true);
-    setError('');
-    setNotice('');
+    showToastError('');
+    showToast('');
     try {
       const payload = makePayload(form);
       if (editingId) {
         await updateDiscountCampaign(token, editingId, payload);
-        setNotice('کمپین تخفیف به‌روزرسانی شد.');
+        showToast('کمپین تخفیف به‌روزرسانی شد.');
       } else {
         await createDiscountCampaign(token, payload);
-        setNotice('کمپین تخفیف ایجاد شد.');
+        showToast('کمپین تخفیف ایجاد شد.');
       }
       reset();
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.');
+      showToastError(err instanceof Error ? err.message : 'ذخیره کمپین انجام نشد.');
     } finally {
       setBusy(false);
     }
@@ -215,22 +212,22 @@ export default function DiscountsAdminPage() {
     setEditingId(item.id);
     setForm(formFromCampaign(item));
     setProductSearch('');
-    setError('');
-    setNotice('');
+    showToastError('');
+    showToast('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleActive = async (item: DiscountCampaign) => {
     if (!token) return;
     setBusy(true);
-    setError('');
-    setNotice('');
+    showToastError('');
+    showToast('');
     try {
       await updateDiscountCampaign(token, item.id, { is_active: !item.is_active });
-      setNotice(item.is_active ? 'کمپین غیرفعال شد.' : 'کمپین فعال شد.');
+      showToast(item.is_active ? 'کمپین غیرفعال شد.' : 'کمپین فعال شد.');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.');
+      showToastError(err instanceof Error ? err.message : 'تغییر وضعیت کمپین انجام نشد.');
     } finally {
       setBusy(false);
     }
@@ -254,8 +251,7 @@ export default function DiscountsAdminPage() {
           <a href="/admin/products" className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-100 via-pink-100 to-fuchsia-100 px-4 py-2.5 text-sm font-bold text-pink-900 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-pink-400 hover:from-rose-200 hover:to-fuchsia-200 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-400 focus-visible:ring-offset-2">بازگشت به صفحه مدیریت محصولات</a>
         </header>
 
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
-        {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800">{notice}</div>}
+        
 
         <form onSubmit={submit} className="space-y-5 rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-200 via-lime-100 to-teal-200 p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
