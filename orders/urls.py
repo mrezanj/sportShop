@@ -18,6 +18,7 @@ urlpatterns = [
     ),
     path("my/", views.my_orders, name="my-orders"),
     path("", views.create_order, name="create-order"),
+    path("<str:order_number>/handoff/", views.handoff_order, name="handoff-order"),
     path("returns/", views.return_requests, name="return-requests"),
     path("discrepancies/", views.discrepancies_list, name="discrepancies-list"),
     path("returns/<int:request_id>/review/", views.review_return, name="review-return"),
