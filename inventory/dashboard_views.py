@@ -50,7 +50,7 @@ def _visible_documents(user):
         visibility |= Q(created_by=user) | Q(
             created_by_type="system",
             document_type="outbound",
-            source_order__status="processing",
+            source_order__isnull=False,
         )
     if user.has_perm("inventory.can_review_inventory_document"):
         visibility |= (
