@@ -2,7 +2,7 @@ from collections import defaultdict
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from orders.models import Order, StockReservation
@@ -163,9 +163,13 @@ def record_order_sale(order, reservations=None, now=None):
         for row in ReservationAllocation.objects.filter(
             batch_id__in=batch_ids,
             reservation__status="active",
-            reservation__expires_at__gt=now,
-            reservation__order__status="pending",
-            reservation__order__reservation_expires_at__gt=now,
+        ).filter(
+            Q(
+                reservation__order__status="pending",
+                reservation__expires_at__gt=now,
+                reservation__order__reservation_expires_at__gt=now,
+            )
+            | Q(reservation__order__status__in=["processing", "paid"]),
         ).values("batch_id").annotate(total=Sum("quantity"))
     }
 
