@@ -18,6 +18,7 @@ ROLE_PERMISSIONS = {
     ],
     "انباردار": [
         "inventory.can_create_inventory_document",
+        "orders.can_handoff_orders",
     ],
     "مشاور": [],
     "مشتری": [],
