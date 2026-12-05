@@ -195,8 +195,8 @@ export default function StaffManagementPage() {
 
             <article className="rounded-xl border border-sky-200 bg-white p-4">
               <h3 className="font-bold text-sky-950">حسابدار</h3>
-              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول کنترل مالی و بررسی صحت اسناد پیش از ارجاع برای تأیید مدیریتی.</p>
-              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> بررسی اسناد ورود و خروج، تطبیق مقادیر و مبالغ با مدارک، ثبت نتیجه بررسی و مشاهده گزارش‌های انبار.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700">مسئول کنترل مالی، بررسی صحت اسناد نیازمند بررسی تخصصی و تطبیق مبالغ و سوابق؛ همچنین ناظر مالی فروش‌های آنلاین.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> بررسی اسناد ورود، خرید و سایر اسناد نیازمند بررسی حسابداری؛ تطبیق مالی اسناد فروش آنلاین و مشاهده گزارش‌های انبار. سند خروج فروش آنلاین برای حسابدار قابل مشاهده و تطبیق است، اما برای تأیید مدیریتی آن نیازی به تأیید حسابدار نیست.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> بررسی اسناد انبار و مشاهده گزارش‌های انبار.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> به‌تنهایی تأیید مدیریتی نهایی یا ثبت عملیات فیزیکی انبار را انجام نمی‌دهد.</p>
             </article>
@@ -206,7 +206,7 @@ export default function StaffManagementPage() {
               <p className="mt-2 text-sm leading-7 text-slate-700">مسئول اجرای عملیات فیزیکی و ثبت دقیق رویدادهای موجودی؛ از دریافت کالا تا آماده‌سازی و تحویل سفارش.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>وظایف:</strong> ثبت ورود کالا و اطلاعات بچ، شمارش و کنترل کالا، جمع‌آوری سفارش، ثبت خروج، ثبت دریافت کالای مرجوعی در قرنطینه و اعلام مغایرت یا ضایعات.</p>
               <p className="mt-2 text-sm leading-7 text-slate-700"><strong>دسترسی‌های فعال:</strong> ایجاد اسناد انبار و ثبت تحویل سفارش آماده‌شده به شرکت حمل‌ونقل؛ مشاهده صف سفارش‌های در حال آماده‌سازی.</p>
-              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> ثبت سند به معنی تأیید نهایی آن نیست؛ سند باید از بررسی حسابدار و تأیید مدیریتی عبور کند.</p>
+              <p className="mt-2 text-sm leading-7 text-slate-700"><strong>محدودیت:</strong> ثبت سند به معنی تأیید نهایی آن نیست؛ اسناد نیازمند بررسی از زنجیره حسابداری و مدیریتی عبور می‌کنند و سند فروش آنلاین مستقیماً برای تأیید مدیریتی ارسال می‌شود.</p>
             </article>
 
             <article className="rounded-xl border border-indigo-200 bg-white p-4">
@@ -239,7 +239,7 @@ export default function StaffManagementPage() {
               </div>
               <div className="rounded-lg bg-sky-50 p-3">
                 <strong className="text-sky-950">خروج فروش و آماده‌سازی سفارش</strong>
-                <p className="mt-2 leading-7 text-slate-700">پس از پرداخت، سفارش برای آماده‌سازی به انبار ارجاع می‌شود: انباردار: جمع‌آوری و ثبت خروج ← حسابدار: بررسی ← مدیر داخلی یا مدیرعامل/رئیس هیئت‌مدیره: تأیید نهایی ← ثبت تحویل به حمل‌ونقل</p>
+                <p className="mt-2 leading-7 text-slate-700">پس از پرداخت، سفارش برای آماده‌سازی به انبار ارجاع می‌شود: انباردار: جمع‌آوری و ارسال سند خروج ← مدیر داخلی یا مدیرعامل/رئیس هیئت‌مدیره: تأیید نهایی و ثبت خروج قطعی ← ثبت تحویل به حمل‌ونقل. حسابدار در تمام مراحل به سند و مبالغ فروش برای مشاهده، تطبیق و گزارش‌گیری دسترسی دارد، اما تأیید حسابدار پیش‌شرط خروج فروش آنلاین نیست.</p>
               </div>
               <div className="rounded-lg bg-amber-50 p-3">
                 <strong className="text-amber-950">مرجوعی و بازگشت کالا</strong>
