@@ -178,6 +178,7 @@ def staff_orders(request):
     queryset = Order.objects.select_related("inventory_sale_document").prefetch_related(
         "items",
         "payments",
+        "status_history__changed_by__groups",
     ).order_by("-created_at", "-id")
 
     queryset = queryset.filter(status="processing")
@@ -202,7 +203,7 @@ def staff_orders(request):
 @permission_classes([IsAuthenticated])
 def order_detail(request, order_number):
     try:
-        order = Order.objects.select_related("inventory_sale_document").prefetch_related("items", "payments").get(
+        order = Order.objects.select_related("inventory_sale_document").prefetch_related("items", "payments", "status_history__changed_by__groups").get(
             order_number=order_number,
             user=request.user,
         )
@@ -221,7 +222,7 @@ def my_orders(request):
     qs = (
         Order.objects.filter(user=request.user)
         .select_related("inventory_sale_document")
-        .prefetch_related("items", "payments")
+        .prefetch_related("items", "payments", "status_history__changed_by__groups")
     )
 
     paginator = PageNumberPagination()
