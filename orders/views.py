@@ -201,7 +201,7 @@ def my_orders(request):
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def handoff_order(request, order_number):
-    if not request.user.has_perm("orders.can_manage_order_status"):
+    if not request.user.has_perm("orders.can_handoff_orders"):
         return Response(
             {"detail": "شما مجوز تحویل سفارش به شرکت حمل‌ونقل را ندارید."},
             status=403,
