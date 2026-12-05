@@ -185,10 +185,14 @@ class InventoryServiceTests(TestCase):
             now=self.now,
         )
 
-        sale_movement = InventoryMovement.objects.get(document=document)
-        self.assertEqual(sale_movement.batch_id, unbatched.id)
-        self.assertEqual(sale_movement.quantity_delta, -3)
-        self.assertEqual(get_batch_physical_quantity(unbatched), 5)
+        sale_item = InventoryDocumentItem.objects.get(document=document)
+        self.assertEqual(sale_item.batch_id, unbatched.id)
+        self.assertEqual(sale_item.quantity, 3)
+        self.assertEqual(document.status, "draft")
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(unbatched), 8)
+        reservation.refresh_from_db()
+        self.assertEqual(reservation.status, "active")
 
     def test_multiple_unbatched_lots_are_allowed_but_named_batches_stay_unique(self):
         first = InventoryBatch.objects.create(
@@ -363,59 +367,26 @@ class InventoryServiceTests(TestCase):
         self.assertEqual(len(single_queries), 3)
         self.assertEqual(len(multiple_queries), 3)
 
-    def test_record_order_sale_creates_outbound_document_and_consumes_reservation(self):
+    def test_record_order_sale_creates_draft_document_without_reducing_stock(self):
         self.create_movement(self.batch, 10)
-
-        reservation = self.create_reservation(
-            quantity=3,
-            batch=self.batch,
-        )
+        reservation = self.create_reservation(quantity=3, batch=self.batch)
         self.create_order_item(reservation)
 
-        document = record_order_sale(
-            reservation.order,
-            now=self.now,
-        )
-
+        document = record_order_sale(reservation.order, now=self.now)
         reservation.refresh_from_db()
-        self.batch.refresh_from_db()
-
-        movement = InventoryMovement.objects.get(
-            document=document,
-        )
+        item = InventoryDocumentItem.objects.get(document=document)
 
         self.assertEqual(document.document_type, "outbound")
-        self.assertEqual(document.status, "approved")
+        self.assertEqual(document.status, "draft")
         self.assertEqual(document.source_order_id, reservation.order_id)
         self.assertEqual(document.reason, "فروش آنلاین سفارش")
-        self.assertEqual(
-            document.notes,
-            "ایجاد خودکار پس از پرداخت موفق سفارش.",
-        )
-        from .models import InventoryDocumentItem, InventoryDocumentLog
-
-        item = InventoryDocumentItem.objects.get(document=document)
         self.assertEqual(item.reason, "فروش آنلاین سفارش")
-        log_notes = set(
-            InventoryDocumentLog.objects.filter(document=document)
-            .values_list("note", flat=True)
-        )
-        self.assertEqual(
-            log_notes,
-            {
-                "سند فروش آنلاین به‌صورت خودکار ایجاد شد.",
-                "سند فروش آنلاین به‌صورت خودکار تأیید شد.",
-            },
-        )
-        self.assertEqual(
-            movement.notes,
-            f"فروش آنلاین سفارش: {reservation.order.order_number}",
-        )
-        self.assertEqual(movement.quantity_delta, -3)
-        self.assertEqual(movement.batch_id, self.batch.id)
-        self.assertEqual(get_batch_physical_quantity(self.batch), 7)
-        self.assertEqual(reservation.status, "consumed")
-        self.assertEqual(reservation.consumed_at, self.now)
+        self.assertEqual(item.batch_id, self.batch.id)
+        self.assertEqual(item.quantity, 3)
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        self.assertEqual(reservation.status, "active")
+        self.assertIsNone(reservation.consumed_at)
 
     def test_record_order_sale_is_idempotent(self):
         self.create_movement(self.batch, 10)
@@ -446,9 +417,11 @@ class InventoryServiceTests(TestCase):
             InventoryMovement.objects.filter(
                 document=first_document,
             ).count(),
-            1,
+            0,
         )
-        self.assertEqual(get_batch_physical_quantity(self.batch), 7)
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        reservation.refresh_from_db()
+        self.assertEqual(reservation.status, "active")
 
     def test_record_order_sale_rejects_incomplete_allocation(self):
         from django.core.exceptions import ValidationError
@@ -561,9 +534,8 @@ class InventoryServiceTests(TestCase):
             ).exists()
         )
 
-    def test_record_order_sale_uses_exact_multi_batch_allocations(self):
+    def test_record_order_sale_preserves_exact_multi_batch_allocations(self):
         self.create_movement(self.batch, 10)
-
         second_batch = InventoryBatch.objects.create(
             variant=self.variant,
             batch_number="BATCH-002",
@@ -571,7 +543,6 @@ class InventoryServiceTests(TestCase):
             created_by=self.user,
         )
         self.create_movement(second_batch, 10)
-
         reservation = self.create_reservation(quantity=5)
         ReservationAllocation.objects.create(
             reservation=reservation,
@@ -585,28 +556,21 @@ class InventoryServiceTests(TestCase):
         )
         self.create_order_item(reservation)
 
-        document = record_order_sale(
-            reservation.order,
-            now=self.now,
-        )
-
-        movements = InventoryMovement.objects.filter(
+        document = record_order_sale(reservation.order, now=self.now)
+        items = InventoryDocumentItem.objects.filter(
             document=document,
         ).order_by("batch_id")
 
-        self.assertEqual(movements.count(), 2)
+        self.assertEqual(items.count(), 2)
         self.assertEqual(
-            list(movements.values_list("batch_id", "quantity_delta")),
-            [
-                (self.batch.id, -2),
-                (second_batch.id, -3),
-            ],
+            list(items.values_list("batch_id", "quantity")),
+            [(self.batch.id, 2), (second_batch.id, 3)],
         )
-        self.assertEqual(get_batch_physical_quantity(self.batch), 8)
-        self.assertEqual(get_batch_physical_quantity(second_batch), 7)
-
+        self.assertFalse(InventoryMovement.objects.filter(document=document).exists())
+        self.assertEqual(get_batch_physical_quantity(self.batch), 10)
+        self.assertEqual(get_batch_physical_quantity(second_batch), 10)
         reservation.refresh_from_db()
-        self.assertEqual(reservation.status, "consumed")
+        self.assertEqual(reservation.status, "active")
 
     def test_physical_quantity_is_sum_of_movements(self):
         self.create_movement(self.batch, 20)
