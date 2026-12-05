@@ -176,12 +176,16 @@ function OrderDetailContent() {
             {formatOrderDate(order.created_at)}
           </p>
 
-          {order.tracking_code && (
-            <div className="mt-3 bg-white border border-indigo-200 rounded-lg p-3 text-sm text-indigo-800">
-              کد رهگیری:{' '}
-              <span className="font-bold" dir="ltr">
-                {order.tracking_code}
-              </span>
+          {order.status === 'shipped' && (
+            <div className="mt-3 rounded-xl border border-indigo-200 bg-white p-3 text-sm text-indigo-900">
+              <p><strong>شرکت حمل‌ونقل:</strong> {order.carrier_name || 'ثبت نشده'}</p>
+              {order.handed_to_carrier_at && (
+                <p className="mt-1"><strong>زمان تحویل بسته:</strong> {formatOrderDate(order.handed_to_carrier_at)}</p>
+              )}
+              {order.tracking_code && (
+                <p className="mt-1"><strong>کد رهگیری:</strong> <span className="font-bold" dir="ltr">{order.tracking_code}</span></p>
+              )}
+              <p className="mt-2 text-xs text-slate-600">پیگیری مراحل بعدی ارسال از طریق شرکت حمل‌ونقل و کد رهگیری انجام می‌شود.</p>
             </div>
           )}
         </div>
