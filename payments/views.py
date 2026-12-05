@@ -170,9 +170,9 @@ def _complete_successful_payment(
 
     transition_order_status(
         order=order,
-        new_status="paid",
+        new_status="processing",
         changed_by=None,
-        note="پرداخت سفارش با موفقیت تأیید شد.",
+        note="پرداخت سفارش تأیید شد؛ سفارش برای آماده‌سازی به انبار ارجاع شد.",
     )
     issue_invoice(order, payment)
     return True
