@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from django.contrib import admin
 from orders.admin import OrderAdmin
-from django.contrib.auth.models import User, Permission
+from django.contrib.auth.models import User, Permission, Group
 from users.models import Profile
 from django.core.management import call_command
 from django.test import TestCase, TransactionTestCase, override_settings
