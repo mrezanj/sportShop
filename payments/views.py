@@ -88,6 +88,21 @@ def _lock_and_validate_reservations(order, now):
     return valid, reservations, variants_by_id
 
 
+def _payment_callback_already_completed(order, authority):
+    """Return whether this callback belongs to an already completed payment."""
+    if order.status == "paid":
+        return True
+
+    if order.status not in {"processing", "shipped", "delivered"} or not authority:
+        return False
+
+    return Payment.objects.filter(
+        order=order,
+        status="success",
+        authority=authority,
+    ).exists()
+
+
 def _remove_paid_order_cart_quantities(order_id, user_id):
     """Remove only purchased quantities after payment locks are released."""
     from cart.models import Cart, CartItem
@@ -494,7 +509,7 @@ def verify_payment(request):
         except Order.DoesNotExist:
             return Response({"error": "سفارش یافت نشد."}, status=404)
 
-        if order.status == "paid":
+        if _payment_callback_already_completed(order, authority):
             return Response({"success": True, "already_paid": True})
 
         if order.status != "pending":
@@ -605,7 +620,7 @@ def verify_payment(request):
             payment.status != "verifying"
             or payment.verification_started_at != verification_started_at
         ):
-            if order.status == "paid":
+            if _payment_callback_already_completed(order, authority):
                 return Response({"success": True, "already_paid": True})
 
             return Response(
