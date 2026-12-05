@@ -263,54 +263,54 @@ def handoff_order(request, order_number):
             status=400,
         )
 
-    with transaction.atomic():
-        try:
-            order = Order.objects.select_for_update().get(
-                order_number=order_number,
-            )
-        except Order.DoesNotExist:
-            return Response({"detail": "سفارش یافت نشد."}, status=404)
+    try:
+        with transaction.atomic():
+            try:
+                order = Order.objects.select_for_update().get(
+                    order_number=order_number,
+                )
+            except Order.DoesNotExist:
+                return Response({"detail": "سفارش یافت نشد."}, status=404)
 
-        if order.status != "processing":
-            return Response(
-                {"detail": "فقط سفارش در حال آماده‌سازی قابل تحویل به حمل‌ونقل است."},
-                status=409,
-            )
-        if not order.payments.filter(status="success").exists():
-            return Response(
-                {"detail": "برای این سفارش پرداخت موفق ثبت نشده است."},
-                status=409,
+            if order.status != "processing":
+                return Response(
+                    {"detail": "فقط سفارش در حال آماده‌سازی قابل تحویل به حمل‌ونقل است."},
+                    status=409,
+                )
+            if not order.payments.filter(status="success").exists():
+                return Response(
+                    {"detail": "برای این سفارش پرداخت موفق ثبت نشده است."},
+                    status=409,
+                )
+
+            sale_document = getattr(order, "inventory_sale_document", None)
+            if sale_document is None or sale_document.status != "approved":
+                return Response(
+                    {"detail": "تا تأیید نهایی سند خروج انبار، امکان تحویل به حمل‌ونقل وجود ندارد."},
+                    status=409,
+                )
+
+            now = timezone.now()
+            order.carrier_name = carrier_name.strip()
+            order.tracking_code = tracking_code.strip()
+            order.handed_to_carrier_at = now
+            order.save(
+                update_fields=[
+                    "carrier_name",
+                    "tracking_code",
+                    "handed_to_carrier_at",
+                    "updated_at",
+                ]
             )
 
-        sale_document = getattr(order, "inventory_sale_document", None)
-        if sale_document is None or sale_document.status != "approved":
-            return Response(
-                {"detail": "تا تأیید نهایی سند خروج انبار، امکان تحویل به حمل‌ونقل وجود ندارد."},
-                status=409,
-            )
-
-        now = timezone.now()
-        order.carrier_name = carrier_name.strip()
-        order.tracking_code = tracking_code.strip()
-        order.handed_to_carrier_at = now
-        order.save(
-            update_fields=[
-                "carrier_name",
-                "tracking_code",
-                "handed_to_carrier_at",
-                "updated_at",
-            ]
-        )
-
-        try:
             transition_order_status(
                 order=order,
                 new_status="shipped",
                 changed_by=request.user,
                 note=f"بسته به {order.carrier_name} تحویل شد. کد رهگیری: {order.tracking_code}",
             )
-        except InvalidOrderStatusTransition as exc:
-            return Response({"detail": str(exc)}, status=409)
+    except InvalidOrderStatusTransition as exc:
+        return Response({"detail": str(exc)}, status=409)
 
     order.refresh_from_db()
     return Response({"success": True, "order": OrderSerializer(order).data})
