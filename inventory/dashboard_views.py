@@ -57,6 +57,14 @@ def _visible_documents(user):
             Q(status="pending_review")
             | Q(reviewed_by=user)
             | Q(history__actor=user)
+            # Accountants retain read access to every system-generated
+            # online-sale document for financial reconciliation, including
+            # documents awaiting managerial approval and completed sales.
+            | Q(
+                created_by_type="system",
+                document_type="outbound",
+                source_order__isnull=False,
+            )
         )
     if user.has_perm("inventory.can_view_inventory_reports"):
         visibility |= Q(status="approved")
