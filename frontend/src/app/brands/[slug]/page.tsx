@@ -30,7 +30,7 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                     <span className={`absolute right-2 top-2 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold text-white shadow ${product.min_discount_kind === 'percent' ? 'bg-rose-600' : product.min_discount_kind === 'fixed' ? 'bg-blue-700' : 'bg-amber-600'}`}>
                       {product.min_discount_kind === 'percent'
                         ? `${product.min_discount_percent.toLocaleString('fa-IR')}٪ تخفیف`
-                        : `${product.min_discount_amount.toLocaleString('fa-IR')} تومان تخفیف`}
+                        : `${formatMoney(product.min_discount_amount)} تومان تخفیف`}
                     </span>
                   )}
                   {product.primary_image ? (
@@ -42,9 +42,9 @@ export default async function BrandPage({ params }: { params: Promise<{ slug: st
                   {product.min_price !== null ? (
                     <div className="mt-2">
                       {product.min_discount_amount > 0 && product.min_original_price !== null && (
-                        <p className="text-xs text-gray-500 line-through">{product.min_original_price.toLocaleString('fa-IR')} تومان</p>
+                        <p className="text-xs text-gray-500 line-through">{formatMoney(product.min_original_price)} تومان</p>
                       )}
-                      <p className="font-bold text-pink-900">{product.min_price.toLocaleString('fa-IR')} تومان</p>
+                      <p className="font-bold text-pink-900">{formatMoney(product.min_price)} تومان</p>
                     </div>
                   ) : <p className="mt-2 text-sm text-gray-400">به زودی</p>}
                 </div>
