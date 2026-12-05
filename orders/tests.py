@@ -1282,6 +1282,21 @@ class OrderStatusTransitionTests(TestCase):
             0,
         )
 
+    def test_shipment_requires_successful_payment_approved_sale_document_and_carrier_details(self):
+        self.order.status = "processing"
+        self.order.save(update_fields=["status", "updated_at"])
+
+        with self.assertRaises(InvalidOrderStatusTransition):
+            transition_order_status(
+                order=self.order,
+                new_status="shipped",
+                changed_by=self.user,
+            )
+
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "processing")
+        self.assertFalse(OrderStatusHistory.objects.filter(order=self.order).exists())
+
     def test_unknown_status_is_rejected(self):
         with self.assertRaises(InvalidOrderStatusTransition):
             transition_order_status(
