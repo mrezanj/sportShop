@@ -5,7 +5,7 @@ from .models import Order, OrderStatusHistory
 
 # وضعیت‌های مجاز بعدی برای هر وضعیت فعلی
 ALLOWED_ORDER_TRANSITIONS = {
-    "pending": {"paid", "cancelled"},
+    "pending": {"paid", "processing", "cancelled"},
     "paid": {"processing"},
     "processing": {"shipped"},
     "shipped": {"delivered"},
