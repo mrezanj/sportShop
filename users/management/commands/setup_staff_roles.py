@@ -16,7 +16,7 @@ ROLE_PERMISSIONS = {
         "inventory.can_review_inventory_document",
         "inventory.can_view_inventory_reports",
     ],
-    "ثبت‌کننده": [
+    "انباردار": [
         "inventory.can_create_inventory_document",
     ],
     "مشاور": [],
@@ -35,6 +35,14 @@ class Command(BaseCommand):
         groups = {}
         for name in (*EXECUTIVE_GROUPS, *ROLE_PERMISSIONS.keys()):
             groups[name], _ = Group.objects.get_or_create(name=name)
+
+        # One-time, repeatable migration from the old registrar role.
+        # Move memberships first so no employee loses their assigned role.
+        legacy_group = Group.objects.filter(name="ثبت‌کننده").first()
+        if legacy_group and legacy_group.pk != groups["انباردار"].pk:
+            groups["انباردار"].user_set.add(*legacy_group.user_set.all())
+            groups["انباردار"].permissions.add(*legacy_group.permissions.all())
+            legacy_group.delete()
 
         # Executive groups receive business permissions without destructive delete
         # access, customer profile access, OTP security records, or Django auth admin.
