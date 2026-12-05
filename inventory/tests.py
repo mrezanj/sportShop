@@ -1061,6 +1061,7 @@ from .document_services import (
 
 class InventoryDocumentWorkflowTests(TestCase):
     def setUp(self):
+        self.client = APIClient()
         self.creator = User.objects.create_user(
             username="inventory_creator",
             password="test-password",
