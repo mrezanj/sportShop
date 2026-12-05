@@ -1416,6 +1416,15 @@ class OrderStatusTransitionTests(TestCase):
         self.assertEqual(history.new_status, "paid")
         self.assertEqual(history.changed_by, self.user)
         self.assertEqual(history.note, "تست تغییر وضعیت")
+        serialized = OrderSerializer(self.order).data
+        self.assertEqual(len(serialized["status_history"]), 1)
+        self.assertEqual(serialized["status_history"][0]["new_status"], "paid")
+        self.assertEqual(serialized["status_history"][0]["actor_role"], "کاربر")
+        self.assertEqual(
+            serialized["status_history"][0]["message"],
+            "پرداخت سفارش با موفقیت تأیید شد.",
+        )
+        self.assertNotIn("note", serialized["status_history"][0])
 
     def test_invalid_transition_is_rejected(self):
         with self.assertRaises(InvalidOrderStatusTransition):
