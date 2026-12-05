@@ -1649,7 +1649,7 @@ class OrderAdminStatusActionTests(TestCase):
             },
         )
 
-    def test_authorized_user_can_complete_valid_status_transitions(self):
+    def test_admin_only_keeps_legacy_processing_transition(self):
         self.client.force_login(self.user)
 
         response = self.post_admin_action("mark_processing", self.order)
@@ -1658,29 +1658,21 @@ class OrderAdminStatusActionTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, "processing")
 
-        response = self.post_admin_action("mark_shipped", self.order)
-        self.assertEqual(response.status_code, 302)
+        # Carrier handoff is now a dedicated operation that requires an
+        # approved stock-exit document, carrier name and tracking code.
+        self.post_admin_action("mark_shipped", self.order)
+        self.post_admin_action("mark_delivered", self.order)
 
         self.order.refresh_from_db()
-        self.assertEqual(self.order.status, "shipped")
-
-        response = self.post_admin_action("mark_delivered", self.order)
-        self.assertEqual(response.status_code, 302)
-
-        self.order.refresh_from_db()
-        self.assertEqual(self.order.status, "delivered")
+        self.assertEqual(self.order.status, "processing")
 
         history = OrderStatusHistory.objects.filter(order=self.order).order_by("id")
-
-        self.assertEqual(history.count(), 3)
-
+        self.assertEqual(history.count(), 1)
         self.assertEqual(
             list(history.values_list("new_status", flat=True)),
-            ["processing", "shipped", "delivered"],
+            ["processing"],
         )
-
-        for record in history:
-            self.assertEqual(record.changed_by, self.user)
+        self.assertEqual(history.first().changed_by, self.user)
 
     def test_unauthorized_user_cannot_change_order_status(self):
         unauthorized_user = User.objects.create_user(
