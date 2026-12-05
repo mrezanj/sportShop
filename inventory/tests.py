@@ -1,4 +1,5 @@
 from datetime import timedelta
+from django.core.exceptions import ValidationError
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from django.db import close_old_connections
@@ -898,7 +899,6 @@ class InventoryServiceTests(TestCase):
 
         reservation = self.create_reservation(quantity=1)
 
-
         with self.assertRaises(ValidationError):
             allocate_stock_reservation(
                 reservation,
@@ -1797,7 +1797,6 @@ class InventoryDocumentWorkflowTests(TestCase):
         submit_inventory_document(user=self.creator, document_id=inbound.id)
         review_inventory_document(user=self.reviewer, document_id=inbound.id)
         approve_inventory_document(user=self.approver, document_id=inbound.id)
-
         order = Order.objects.create(
             user=self.creator,
             first_name="Reserved",
@@ -2697,8 +2696,7 @@ class InventoryDocumentWorkflowTests(TestCase):
             status="pending",
         )
 
-        document = InventoryDocument.objects.create(
-            document_number="SYSTEM-APPROVAL-001",
+        document = InventoryDocument.objects.create(            document_number="SYSTEM-APPROVAL-001",
             document_type="outbound",
             source_order=order,
             created_by_type="system",
